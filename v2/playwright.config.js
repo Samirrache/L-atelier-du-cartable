@@ -8,7 +8,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
     baseURL,
-    launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+    launchOptions: { args: ['--font-render-hinting=none'], executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
     command: 'node tests/preview.js',
