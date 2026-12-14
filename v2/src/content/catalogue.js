@@ -1,20 +1,13 @@
 import { grades } from '../domain/family.js'
 
+import { alignment } from './references.js'
+
 export const year = '2026-2027'
-export const version = 1
+export const version = 2
 export const subjects = {
-  maths: 'Mathématiques', francais: 'Français', culture: 'Repères et sciences',
+  maths: 'Mathématiques', francais: 'Français', culture: 'Culture générale',
 }
 export const difficulties = ['Facile', 'Intermédiaire', 'Difficile']
-
-// Repères bibliographiques, sans requête réseau. Ne pas confondre le contrôle
-// du résultat d'un exercice et la validation de sa progression annuelle.
-export const sources = {
-  c2: 'BO n° 41 du 31 octobre 2024 · français et mathématiques',
-  c3: 'BO n° 16 du 17 avril 2025 · français et mathématiques',
-  cycles: 'BO n° 31 du 30 juillet 2020 · cycles 2, 3 et 4',
-  sciences: 'BO n° 25 du 22 juin 2023 · sciences et technologie du cycle 3',
-}
 
 export const chapters = {
   numbers: 'Nombres et calculs', problems: 'Problèmes', measures: 'Grandeurs et mesures',
@@ -75,12 +68,9 @@ export function catalogue(grade) {
   if (index < 0) throw new RangeError('Classe inconnue')
   return definitions.filter(([, , levels]) => levels.includes(grade))
     .map(([id, label, , chapter, subject = 'maths', status = 'disponible']) => {
-      const source = subject === 'culture'
-        ? (chapter === 'science' && index >= 3 && index <= 5 ? 'sciences' : 'cycles')
-        : index < 3 ? 'c2' : index < 6 ? 'c3' : 'cycles'
       return {
         id, label, chapter, subject, grade, status, version, year,
-        reference: sources[source], review: 'Relecture enseignante et actualité des textes à confirmer',
+        ...alignment(grade,subject,chapter),
         origin: id === 'arrondi' ? 'V2' : 'V1 adaptée',
       }
     })

@@ -305,3 +305,23 @@ input:not([type=radio]), select {
   #pages svg + svg { break-before:page; }
 }
 #reading {list-style: decimal; padding-inline-start: 2rem; font-size: 1.15rem; line-height: 1.6} #reading li {margin-block:1rem}
+
+#paper .pencil { font-size: .94rem; font-style: italic; }
+#about { line-height: 1.55; }
+#about .about-intro {
+  display:flex; align-items:center; gap:14px; margin-block:14px 20px;
+  padding:18px; border-radius:18px; background:#e0eafe; color:#1e3a8a;
+}
+.about-intro img { width:48px; }
+.about-intro span { font-size:.94rem; }
+#about > h3 { margin-top:1.55rem; color:#1e3a8a; }
+#about h4 { margin-top:1rem; font-weight:800; }
+#about .source-note { border-left:4px solid #e8ad39; padding-left:14px; }
+#about a {
+  display:flex; align-items:center; min-height:44px; padding-block:8px;
+  color:#1e40af; text-decoration:underline; text-underline-offset:3px;
+}
+#about li + li { border-top:1px solid #e5eaf2; }
+#about footer { margin-top:20px; padding:16px; border-radius:16px; background:#f5f7fb; text-align:center; }
+#about footer strong { font:1.45rem "Patrick Hand", cursive; color:#1e3a8a; }
+#about footer p { margin:4px 0; font-size:.96rem; }

@@ -70,12 +70,12 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
     }
   }
   console.log(counts)
-  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(31645)
+  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(33238)
 })
 test('banque épuisée et historique déséquilibré, sans doublons évitables',()=>{
   const opts={grade:'CP',level:0,notions:['sciences'],count:100}
   const keys=Object.keys(generate(opts).history)
-  const result=generate(opts,{[keys[0]]:4,[keys[1]]:1},()=>0)
+  const result=generate(opts,Object.fromEntries(keys.map((key,i)=>[key,i===1?1:4])),()=>0)
   expect(result.fresh).toBe(0)
   expect(result.questions.every((q,i,list)=>q.signature!==list[i-1]?.signature)).toBe(true)
 })

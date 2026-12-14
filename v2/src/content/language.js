@@ -14,9 +14,12 @@ const adjectives = [
 ]
 
 const graphies = [
-  [['bateau','a','o'],['banane','a','e'],['lapin','a','i'],['pomme','o','a'],['cheval','e','u']],
-  [['maison','ai','oi'],['tortue','or','ar'],['mouton','ou','on'],['voiture','oi','ou'],['fleur','eu','ou']],
-  [['éléphant','é','a'],['étoile','é','u'],['fenêtre','ê','a'],['crayon','ay','ei'],['soleil','eil','ail']],
+  [['bateau','a','o'],['banane','a','e'],['lapin','a','i'],['pomme','o','a'],['cheval','e','u'],
+    ['domino','o','a'],['tomate','a','i'],['salade','a','u'],['citron','i','a'],['moto','o','i']],
+  [['maison','ai','oi'],['tortue','or','ar'],['mouton','ou','on'],['voiture','oi','ou'],['fleur','eu','ou'],
+    ['hibou','ou','an'],['poisson','oi','ai'],['pigeon','on','ou'],['pinceau','eau','ou'],['ballon','on','in']],
+  [['éléphant','é','a'],['étoile','é','u'],['fenêtre','ê','a'],['crayon','ay','ei'],['soleil','eil','ail'],
+    ['écureuil','euil','eil'],['abeille','eille','aille'],['montagne','gn','gu'],['château','â','i'],['oiseau','oi','ou']],
 ]
 
 const words = [
@@ -31,15 +34,18 @@ const tenseNames = {
 
 function conjugation(grade, level) {
   const advanced = ['5e','4e','3e'].includes(grade)
-  const tense = (advanced ? ['imparfait','passe_simple','conditionnel'] :
+  const tense = (advanced ? ['imparfait','conditionnel','passe_simple'] :
     ['present','futur','imparfait'])[level]
+  const prep = tense==='imparfait' ? 'à l’' : 'au '
   const pool = grade === 'CE1' ? ['chanter','jouer','être','avoir'] : Object.keys(verbs)
   return pool.filter(verb => verbs[verb][tense]).flatMap(verb =>
     ['je','tu','il','nous','vous','elles'].map((subject, index) => {
       const answer = verbs[verb][tense][index]
       const prefix = subject === 'je' && /^[aeéioûu]/.test(answer) ? 'j’' : subject+' '
+      const instruction = article => `Conjugue « ${verb} » ${article}${tenseNames[tense]} avec « ${subject} ».`
       return {
-        data:{verb,subject,tense}, prompt:`Conjugue « ${verb} » au ${tenseNames[tense]} avec « ${subject} ».`,
+        // La correction de l’article ne doit pas créer une fausse nouveauté.
+        key:instruction('au '), data:{verb,subject,tense}, prompt:instruction(prep),
         answer, explanation:`À la ${['1re','2e','3e'][index%3]} personne du ${index<3?'singulier':'pluriel'}, on écrit « ${prefix}${answer} ».`,
       }
     }))
@@ -60,8 +66,7 @@ export function language(id, grade, level) {
       return { data:{masked,options}, prompt:`Complète « ${masked} » avec « ${options[0]} » ou « ${options[1]} ».`,
         answer:missing, explanation:`La graphie « ${missing} » donne le mot « ${word} ».`, type:'gap' }
     })
-    case 'alphabet': return words[level].map((_,i,list) => {
-      const items = [0,2,5].map(offset=>list[(i+offset)%list.length])
+    case 'alphabet': return triples(words[level]).map(items => {
       const sorted = items.toSorted((a,b)=>a.localeCompare(b,'fr'))
       if (items[0]===sorted[0]) items.reverse()
       return { data:{items}, prompt:`Range dans l’ordre alphabétique : ${items.join(', ')}.`,
@@ -70,4 +75,15 @@ export function language(id, grade, level) {
     })
     default: throw new RangeError('Notion inconnue')
   }
+}
+
+// Une seule entrée pour chacune des 56 combinaisons de trois mots.
+function triples(list) {
+  const groups = []
+  for (let i=0; i<list.length-2; i++) {
+    for (let j=i+1; j<list.length-1; j++) {
+      for (let k=j+1; k<list.length; k++) groups.push([list[i],list[j],list[k]])
+    }
+  }
+  return groups
 }

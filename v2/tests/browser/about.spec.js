@@ -1,0 +1,50 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { sources } from '../../src/content/references.js'
+
+test('sources hors ligne depuis Parents, consultation volontaire au clavier et petit écran', async ({page,context,baseURL})=>{
+  const outside=[]
+  context.on('request',req=>{
+    if(new URL(req.url()).origin!==baseURL) outside.push(req.url())
+  })
+  await page.goto('/')
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await context.setOffline(true)
+  await page.reload()
+  await page.getByRole('link',{name:'Parents'}).click()
+  const about=page.locator('#about')
+  await about.locator('summary').focus()
+  await page.keyboard.press('Enter')
+  await expect(about.locator('footer')).toBeVisible()
+  for (const text of ['Créé par Samir RACHEDI','2026-2027','14 décembre 2026','Version 2',
+    '29 notions de mathématiques, 4 de français et 2 thèmes de culture générale',
+    'non affiliée au ministère de l’Éducation nationale','restent à vérifier',
+    'Il ne remplace en aucun cas l’enseignement scolaire','la pratique de l’écriture manuscrite sur papier.',
+    'Parce que chaque enfant mérite d’apprendre à son rythme.', 'Une application gratuite, sans publicité et sans abonnement.']) {
+    await expect(about).toContainText(text)
+  }
+  const links=about.locator('a')
+  await expect(links).toHaveCount(12)
+  expect(await links.evaluateAll(items=>items.map(a=>a.href))).toEqual(Object.values(sources).map(s=>s.url))
+  for(const link of await links.all()) {
+    await expect(link).toHaveAttribute('target','_blank')
+    await expect(link).toHaveAttribute('rel','noopener noreferrer')
+    await expect(link).toHaveAttribute('href',/^https:\/\/(eduscol|www)\.education\.gouv\.fr\//)
+  }
+  await page.setViewportSize({width:360,height:800})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
+  const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
+  expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([])
+  for (const width of [390,900]) {
+    await page.setViewportSize({width,height:4200})
+    await page.evaluate(()=>document.fonts.ready)
+    await about.screenshot({path:'test-results/sources-'+width+'.png'})
+  }
+  await page.getByRole('link',{name:'Accueil',exact:true}).click()
+  await page.locator('[href="#fiches"]').click()
+  await expect(page.locator('.pencil')).toHaveText('Un crayon, une feuille et c’est parti ! Continue à t’entraîner à écrire à la main.')
+  await page.locator('#paper-subject').selectOption('culture')
+  await expect(page.locator('#coverage')).toContainText('Hors progression annuelle')
+  expect(outside).toEqual([])
+  expect(await page.pageErrors()).toEqual([])
+})

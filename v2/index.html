@@ -66,6 +66,7 @@
       <section id="paper" class="family" hidden>
         <h2 tabindex="-1"><img src="/icons/printer.svg" alt="">Mes fiches</h2>
         <p id="paper-context"></p>
+        <p class="pencil">Un crayon, une feuille et c’est parti ! Continue à t’entraîner à écrire à la main.</p>
         <form class="panel" id="builder" autocomplete="off">
           <div class="field-grid">
             <label>Classe de la fiche<select id="paper-grade"></select></label>
@@ -182,6 +183,32 @@
             <h3>Prochainement</h3>
             <p>Bilans pédagogiques, devoirs, sauvegarde et restauration seront disponibles dans de prochains lots.</p>
           </section>
+          <details id="about" class="panel">
+            <summary>À propos et sources pédagogiques</summary>
+            <div class="about-intro">
+              <img src="/icons/backpack.svg" alt="">
+              <div><h3>L’Atelier du Cartable</h3><span>Version 2 · Lot 4 · Année scolaire <span id="school-year"></span></span></div>
+            </div>
+            <p>L’Atelier du Cartable est un outil pédagogique complémentaire, conçu pour aider les enfants à apprendre, à s’entraîner et à progresser à leur rythme.</p>
+            <p>Il ne remplace en aucun cas l’enseignement scolaire, les méthodes pédagogiques des enseignants ni la pratique de l’écriture manuscrite sur papier.</p>
+            <p>L’utilisation du crayon, du cahier et des fiches imprimées reste essentielle au développement des apprentissages.</p>
+            <h3>Ce que couvrent les fiches</h3>
+            <p id="scope"></p>
+            <p>La couverture est partielle et varie selon la classe. Les questions de culture générale ne suivent pas une progression annuelle.</p>
+            <h3>Sources pédagogiques</h3>
+            <p class="source-note">Dernière tentative de vérification le <time datetime="2026-12-14">14 décembre 2026</time>. Les documents étaient inaccessibles. Les correspondances avec les programmes restent à vérifier et les contenus attendent une relecture enseignante.</p>
+            <p>Seule l’ouverture des liens officiels dans un nouvel onglet nécessite Internet.</p>
+            <h4>Éduscol</h4>
+            <ul id="eduscol"></ul>
+            <h4>Bulletin officiel</h4>
+            <ul id="bulletins"></ul>
+            <p>L’Atelier du Cartable est une application indépendante, non affiliée au ministère de l’Éducation nationale.</p>
+            <footer>
+              <strong>Créé par Samir RACHEDI</strong>
+              <p>« Parce que chaque enfant mérite d’apprendre à son rythme. »</p>
+              <p>« Une application gratuite, sans publicité et sans abonnement. »</p>
+            </footer>
+          </details>
           <details class="panel">
             <summary>Paramètres, technique et confidentialité</summary>
             <p>Les profils et le code de protection restent dans ce navigateur. Privilégiez un pseudonyme. Aucune transmission des informations des enfants.</p>

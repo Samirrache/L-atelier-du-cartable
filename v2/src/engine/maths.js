@@ -69,7 +69,7 @@ export function maths(id, grade, level) {
       case 'monnaie': {
         const price = x
         const qty = [2,3,5][level]
-        const paid = [20,50,50][level]
+        const paid = [[20,50],[50,100],[50,100]][level][Math.floor(i/8)%2]
         return result({price,qty,paid}, `On achète ${qty} cahiers à ${price} € chacun avec un billet de ${paid} €. Combien doit-on rendre ?`,
           `${paid-price*qty} €`, `Coût : ${qty} × ${price} = ${price*qty} €. Monnaie : ${paid} − ${price*qty} = ${paid-price*qty} €.`)
       }
@@ -110,11 +110,11 @@ export function maths(id, grade, level) {
           `Quotient ${q}, reste ${r}`, `${dividend} = ${divisor} × ${q} + ${r} et le reste est inférieur à ${divisor}.`)
       }
       case 'proportion': {
-        const quantity = 2 + i%4
+        const quantity = 2 + Math.floor(i/8)%4
         const price = quantity*x
         const target = [quantity*2,quantity*3+1,quantity*5-1][level]
         return result({price,quantity,target}, `${quantity} cahiers coûtent ${price} €. Au même prix unitaire, combien coûtent ${target} cahiers ?`,
-          `${x*target} €`, `Un cahier coûte ${price} ÷ ${quantity} = ${x} €. On multiplie ensuite ${x} par ${target}.`)
+          `${x*target} €`, `Un cahier coûte ${price} ÷ ${quantity} = ${x} €. Pour ${target} cahiers : ${target} × ${x} = ${target*x} €.`)
       }
       case 'rectangle': {
         const width = x + level*8
@@ -146,7 +146,7 @@ function college(id, level, i, x, y, grade) {
       const k = [1,2,4][level]
       const p = 1 + Math.floor(i/7)%(d-1)
       const q = 1 + Math.floor(i/9)%(d*k-1)
-      return result({p,q,d,k}, `Calcule ${p}/${d} + ${q}/${d*k}. Donne une fraction de dénominateur ${d*k}.`,
+      return result({p,q,d,k}, `Calcule ${p}/${d} + ${q}/${d*k}. Écris la réponse sous forme de fraction de dénominateur ${d*k}.`,
         `${p*k+q}/${d*k}`, `${p}/${d} = ${p*k}/${d*k}. On additionne les numérateurs : ${p*k} + ${q}.`,
         k===1 ? [...pair(p,q),d,k] : [p,q,d,k])
     }
@@ -190,9 +190,10 @@ function college(id, level, i, x, y, grade) {
       const b = level===2 ? 3*y : y
       const target = level===2 ? -y : y
       const d = (a-c)*target+b
-      const rhs = c ? `${c}x ${d<0?'−':'+'} ${Math.abs(d)}` : d
+      const constant = d===0 ? '' : ` ${d<0?'−':'+'} ${Math.abs(d)}`
+      const rhs = c ? `${c===1?'':c}x${constant}` : d
       return result({a,b,c,d}, `Résous : ${a}x + ${b} = ${rhs}.`, 'x = '+target,
-        `On regroupe les termes : ${a-c}x = ${d-b}. On divise les deux membres par ${a-c}.`)
+        `On soustrait ${c ? (c===1?'x':c+'x')+' puis ' : ''}${b} aux deux membres : ${a-c}x = ${d-b}. On divise les deux membres par ${a-c}.`)
     }
     case 'developper': {
       const k = 2+level*3+i%3

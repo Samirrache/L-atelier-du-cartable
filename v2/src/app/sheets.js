@@ -34,7 +34,9 @@ function refreshTopics() {
     return label
   }))
   const other = topics.filter(t=>t.status!=='disponible').map(t=>t.label+' ('+t.status+')')
-  el('coverage').textContent = available.length+' notions disponibles. ' + other.join(' · ')
+  const note = subject.value==='culture' ? 'Hors progression annuelle.' :
+    'Correspondance avec le programme annuel à vérifier.'
+  el('coverage').textContent = [available.length+' notions disponibles.',note,...other].join(' · ')
 }
 
 function printOptions() {
