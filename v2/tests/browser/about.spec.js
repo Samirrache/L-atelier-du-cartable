@@ -11,10 +11,15 @@ test('sources hors ligne depuis Parents, consultation volontaire au clavier et p
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
   await context.setOffline(true)
   await page.reload()
+  await expect(page.locator('nav [aria-current="page"]')).toHaveText('Accueil')
   await page.getByRole('link',{name:'Parents'}).click()
   const about=page.locator('#about')
-  await about.locator('summary').focus()
-  await page.keyboard.press('Enter')
+  const summary=about.locator('summary')
+  await expect(summary).toBeVisible()
+  await summary.focus()
+  await expect(summary).toBeFocused()
+  await summary.press('Enter')
+  await expect(about).toHaveJSProperty('open',true)
   await expect(about.locator('footer')).toBeVisible()
   for (const text of ['Créé par Samir RACHEDI','2026-2027','14 décembre 2026','Version 2',
     '29 notions de mathématiques, 4 de français et 2 thèmes de culture générale',

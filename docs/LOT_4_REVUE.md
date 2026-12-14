@@ -99,3 +99,7 @@ Dans v2, avec Node 24, Chromium et Poppler, le 14 décembre 2026.
 - Les contrôles PDF de référence sont locaux. Le workflow GitHub existant exécute la construction et les tests Vitest et Playwright. Son résultat est lié dans la PR.
 
 Plafond provisoire de 100 questions maintenu. Aucun backend, compte, déploiement, service payant ou fusion. Coût nul. Validation documentaire et relecture qualifiée toujours requises.
+
+### Stabilisation du test clavier
+
+Le [premier passage CI de cette revue](https://github.com/Samirrache/L-atelier-du-cartable/actions/runs/49268339961/job/151579796632) a échoué sur la visibilité de la signature après Entrée (28 autres tests navigateur réussis). L’ancien scénario envoyait la touche sans attendre l’initialisation de la navigation et sans vérifier le focus. Le test attend désormais l’accueil actif puis la visibilité de la commande, vérifie le focus, envoie Entrée et contrôle l’ouverture native du panneau avant de lire la signature. Aucun changement de comportement de l’application. Cinq répétitions locales consécutives du scénario corrigé ont réussi.
