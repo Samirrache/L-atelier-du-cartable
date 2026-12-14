@@ -1,0 +1,22 @@
+@import "tailwindcss" source(none);
+@source "../index.html";
+
+@font-face {
+  font-family: Nunito;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2");
+}
+@font-face {
+  font-family: Fredoka;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2");
+}
+@font-face {
+  font-family: "Patrick Hand";
+  font-display: swap;
+  src: url("@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2");
+}
+body { font-family: Nunito, sans-serif; }
+h1, h2 { font-family: Fredoka, sans-serif; }
