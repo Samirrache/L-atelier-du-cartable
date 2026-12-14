@@ -1,0 +1,84 @@
+{
+  "chanter": {
+    "present": ["chante","chantes","chante","chantons","chantez","chantent"],
+    "futur": ["chanterai","chanteras","chantera","chanterons","chanterez","chanteront"],
+    "imparfait": ["chantais","chantais","chantait","chantions","chantiez","chantaient"],
+    "passe_simple": ["chantai","chantas","chanta","chantâmes","chantâtes","chantèrent"]
+  },
+  "jouer": {
+    "present": ["joue","joues","joue","jouons","jouez","jouent"],
+    "futur": ["jouerai","joueras","jouera","jouerons","jouerez","joueront"],
+    "imparfait": ["jouais","jouais","jouait","jouions","jouiez","jouaient"],
+    "passe_simple": ["jouai","jouas","joua","jouâmes","jouâtes","jouèrent"]
+  },
+  "manger": {
+    "present": ["mange","manges","mange","mangeons","mangez","mangent"],
+    "futur": ["mangerai","mangeras","mangera","mangerons","mangerez","mangeront"],
+    "imparfait": ["mangeais","mangeais","mangeait","mangions","mangiez","mangeaient"],
+    "passe_simple": ["mangeai","mangeas","mangea","mangeâmes","mangeâtes","mangèrent"]
+  },
+  "lancer": {
+    "present": ["lance","lances","lance","lançons","lancez","lancent"],
+    "futur": ["lancerai","lanceras","lancera","lancerons","lancerez","lanceront"],
+    "imparfait": ["lançais","lançais","lançait","lancions","lanciez","lançaient"],
+    "passe_simple": ["lançai","lanças","lança","lançâmes","lançâtes","lancèrent"]
+  },
+  "finir": {
+    "present": ["finis","finis","finit","finissons","finissez","finissent"],
+    "futur": ["finirai","finiras","finira","finirons","finirez","finiront"],
+    "imparfait": ["finissais","finissais","finissait","finissions","finissiez","finissaient"],
+    "passe_simple": ["finis","finis","finit","finîmes","finîtes","finirent"]
+  },
+  "être": {
+    "present": ["suis","es","est","sommes","êtes","sont"],
+    "futur": ["serai","seras","sera","serons","serez","seront"],
+    "imparfait": ["étais","étais","était","étions","étiez","étaient"],
+    "passe_simple": ["fus","fus","fut","fûmes","fûtes","furent"],
+    "conditionnel": ["serais","serais","serait","serions","seriez","seraient"]
+  },
+  "avoir": {
+    "present": ["ai","as","a","avons","avez","ont"],
+    "futur": ["aurai","auras","aura","aurons","aurez","auront"],
+    "imparfait": ["avais","avais","avait","avions","aviez","avaient"],
+    "passe_simple": ["eus","eus","eut","eûmes","eûtes","eurent"],
+    "conditionnel": ["aurais","aurais","aurait","aurions","auriez","auraient"]
+  },
+  "aller": {
+    "present": ["vais","vas","va","allons","allez","vont"],
+    "futur": ["irai","iras","ira","irons","irez","iront"],
+    "imparfait": ["allais","allais","allait","allions","alliez","allaient"],
+    "passe_simple": ["allai","allas","alla","allâmes","allâtes","allèrent"],
+    "conditionnel": ["irais","irais","irait","irions","iriez","iraient"]
+  },
+  "faire": {
+    "present": ["fais","fais","fait","faisons","faites","font"],
+    "futur": ["ferai","feras","fera","ferons","ferez","feront"],
+    "imparfait": ["faisais","faisais","faisait","faisions","faisiez","faisaient"],
+    "passe_simple": ["fis","fis","fit","fîmes","fîtes","firent"],
+    "conditionnel": ["ferais","ferais","ferait","ferions","feriez","feraient"]
+  },
+  "dire": {
+    "present": ["dis","dis","dit","disons","dites","disent"],
+    "futur": ["dirai","diras","dira","dirons","direz","diront"],
+    "imparfait": ["disais","disais","disait","disions","disiez","disaient"],
+    "passe_simple": ["dis","dis","dit","dîmes","dîtes","dirent"]
+  },
+  "prendre": {
+    "present": ["prends","prends","prend","prenons","prenez","prennent"],
+    "futur": ["prendrai","prendras","prendra","prendrons","prendrez","prendront"],
+    "imparfait": ["prenais","prenais","prenait","prenions","preniez","prenaient"],
+    "passe_simple": ["pris","pris","prit","prîmes","prîtes","prirent"]
+  },
+  "venir": {
+    "present": ["viens","viens","vient","venons","venez","viennent"],
+    "futur": ["viendrai","viendras","viendra","viendrons","viendrez","viendront"],
+    "imparfait": ["venais","venais","venait","venions","veniez","venaient"],
+    "passe_simple": ["vins","vins","vint","vînmes","vîntes","vinrent"]
+  },
+  "voir": {
+    "present": ["vois","vois","voit","voyons","voyez","voient"],
+    "futur": ["verrai","verras","verra","verrons","verrez","verront"],
+    "imparfait": ["voyais","voyais","voyait","voyions","voyiez","voyaient"],
+    "passe_simple": ["vis","vis","vit","vîmes","vîtes","virent"]
+  }
+}

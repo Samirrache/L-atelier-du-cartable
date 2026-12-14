@@ -22,6 +22,7 @@ test.afterEach(async ({ page }) => {
 
 async function ready(page) {
   await page.goto('/#parents')
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
   await create(page, 'Lilo')
   await page.goto('/')
   await page.reload()
@@ -96,7 +97,8 @@ test('parcours hors ligne, rubriques, historique et retour sans faux résultats'
   for (const [title] of cards) {
     await page.getByRole('link', {name: new RegExp(title)}).click()
     await expect(page.getByRole('heading', {name: title})).toBeFocused()
-    await expect(page.locator('#pending p')).toHaveText('Cette rubrique sera disponible prochainement.')
+    if (title === 'Mes fiches') await expect(page.locator('#builder')).toBeVisible()
+    else await expect(page.locator('#pending p')).toHaveText('Cette rubrique sera disponible prochainement.')
     await page.getByRole('link', {name:'Retour à l’accueil'}).click()
     await expect(page.locator('#greeting')).toBeFocused()
   }

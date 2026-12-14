@@ -63,6 +63,79 @@
           <img src="/icons/star.svg" alt="">
         </a>
       </div>
+      <section id="paper" class="family" hidden>
+        <h2 tabindex="-1"><img src="/icons/printer.svg" alt="">Mes fiches</h2>
+        <p id="paper-context"></p>
+        <form class="panel" id="builder" autocomplete="off">
+          <div class="field-grid">
+            <label>Classe de la fiche<select id="paper-grade"></select></label>
+            <label>Matière<select id="paper-subject"></select></label>
+          </div>
+          <fieldset>
+            <legend>Notions à travailler</legend>
+            <div id="topics"></div>
+          </fieldset>
+          <div class="field-grid">
+            <label>Nombre de questions
+              <input id="amount" type="number" inputmode="numeric" min="1" value="8" required>
+            </label>
+            <label>Difficulté<select id="difficulty"></select></label>
+          </div>
+          <p>Choisis au moins une question par notion. Les petites banques peuvent entraîner des reprises.</p>
+          <button class="action">Générer la fiche</button>
+          <details>
+            <summary>Couverture et relecture</summary>
+            <p id="coverage"></p>
+            <p>Catalogue partiel 2026–2027. Certaines notions servent à réviser les acquis des années précédentes. Relecture enseignante et actualité des textes à confirmer.</p>
+          </details>
+        </form>
+        <section class="panel" id="print-options">
+          <h3>Présentation</h3>
+          <div class="field-grid">
+            <label>Imprimer ou exporter
+              <select id="mode">
+                <option value="both">Fiche et corrigé</option>
+                <option value="sheet">Fiche seule</option>
+                <option value="answers">Corrigé seul</option>
+              </select>
+            </label>
+            <label>Couleurs
+              <select id="palette"><option value="color">Couleur</option><option value="mono">Noir et blanc</option></select>
+            </label>
+          </div>
+          <label class="check"><input id="score" type="checkbox">Afficher le barème (1 point par question)</label>
+          <details>
+            <summary>Personnaliser l’en-tête facultatif</summary>
+            <label>Titre<input id="paper-title" maxlength="70" spellcheck="false" autocomplete="off"></label>
+            <div class="field-grid">
+              <label>Prénom<input id="paper-name" maxlength="32" spellcheck="false" autocomplete="off"></label>
+              <label>Date<input id="paper-date" maxlength="24" placeholder="Ex. lundi 14 décembre" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <p>Ces champs restent sur cet écran. Les impressions et fichiers téléchargés peuvent contenir des informations personnelles.</p>
+          </details>
+        </section>
+        <p id="paper-error" role="alert"></p>
+        <section id="preview" hidden>
+          <h3 tabindex="-1">Aperçu A4</h3>
+          <p id="stats" role="status"></p>
+          <div class="paper-buttons">
+            <button id="print" class="action">Imprimer</button>
+            <button id="pdf" class="action">Télécharger le PDF</button>
+            <button id="again" class="cancel">Régénérer</button>
+          </div>
+          <p>Pour imprimer, choisis le format A4 sans en-tête ni pied de page du navigateur.</p>
+          <details><summary>Lire en texte agrandi</summary><ol id="reading"></ol></details>
+          <div id="pages"></div>
+          <details>
+            <summary>Signaler une erreur pédagogique (affiche la réponse)</summary>
+            <label>Question concernée<select id="issue-index"></select></label>
+            <label>Rapport sans données personnelles<textarea id="issue" readonly></textarea></label>
+            <button id="copy" class="cancel">Copier le rapport</button>
+            <p id="copied" role="status"></p>
+          </details>
+        </section>
+        <a class="cancel" href="#accueil">Retour à l’accueil</a>
+      </section>
       <section id="pending" hidden>
         <h2 tabindex="-1"></h2>
         <p>Cette rubrique sera disponible prochainement.</p>
