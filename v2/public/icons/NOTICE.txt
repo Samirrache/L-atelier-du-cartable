@@ -1,0 +1,5 @@
+Noto Emoji — Google Inc. (Apache 2.0)
+https://github.com/googlefonts/noto-emoji
+Adaptation SVG via @iconify-json/noto 1.2.10
+
+Lucide 1.91.0 — https://lucide.dev

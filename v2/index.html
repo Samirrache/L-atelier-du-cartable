@@ -6,28 +6,164 @@
     <meta name="referrer" content="no-referrer">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
     <meta name="theme-color" content="#24364b">
-    <title>L’Atelier du Cartable V2 — Diagnostic technique</title>
+    <title>L’Atelier du Cartable V2 — Accueil</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icon-192.png">
     <link rel="stylesheet" href="/src/style.css">
     <script type="module" src="/src/app/main.js"></script>
   </head>
-  <body class="bg-[#f5f7fb] text-[#24364b]">
-    <main class="mx-auto max-w-xl p-6">
-      <h1 class="text-2xl font-bold">L’Atelier du Cartable V2</h1>
-      <p>Diagnostic technique · Lot 1</p>
-      <section class="my-6 rounded-xl bg-white p-5 space-y-3" aria-label="État du navigateur">
-        <p id="offline" role="status">Vérification du mode hors connexion…</p>
-        <p id="storage" role="status">Vérification du stockage…</p>
-        <button id="persist" hidden class="rounded-lg bg-blue-800 p-3 text-white">Demander un stockage persistant</button>
+  <body>
+    <header class="frame">
+      <img src="/icons/backpack.svg" alt="">
+      <div>
+        <h1>L’Atelier du Cartable</h1>
+        <p>Apprendre en s’amusant</p>
+      </div>
+      <img class="avatar" src="/icons/lion.svg" alt="Avatar lion du profil fictif">
+    </header>
+    <main class="frame">
+      <noscript>Activez JavaScript pour utiliser la navigation.</noscript>
+      <div id="home">
+        <section class="welcome" aria-labelledby="greeting">
+          <div>
+            <h2 tabindex="-1" id="greeting">Bonjour Lilo ! <img src="/icons/waving-hand.svg" alt=""></h2>
+            <p>Prêt pour une nouvelle aventure ?</p>
+          </div>
+          <span>CE2 · Mon espace</span>
+        </section>
+        <div class="cards">
+          <a href="#lecons">
+            <img src="/icons/open-book.svg" alt="">
+            <span><strong>Mes leçons</strong><span>Découvrir et comprendre</span></span>
+          </a>
+          <a href="#entrainement">
+            <img src="/icons/pencil.svg" alt="">
+            <span><strong>M’entraîner</strong><span>Apprendre à mon rythme</span></span>
+          </a>
+          <a href="#fiches">
+            <img src="/icons/printer.svg" alt="">
+            <span><strong>Mes fiches</strong><span>Créer et imprimer</span></span>
+          </a>
+          <a href="#evaluation">
+            <img src="/icons/memo.svg" alt="">
+            <span><strong>M’évaluer</strong><span>Tester mes connaissances</span></span>
+          </a>
+          <a href="#revisions">
+            <img src="/icons/bullseye.svg" alt="">
+            <span><strong>Mes révisions</strong><span>Consolider mes acquis</span></span>
+          </a>
+          <a href="#erreurs">
+            <img src="/icons/ledger.svg" alt="">
+            <span><strong>Mes erreurs</strong><span>Comprendre et progresser</span></span>
+          </a>
+        </div>
+        <a class="latest" href="#reussites">
+          <img src="/icons/trophy.svg" alt="">
+          <span><strong>Mes dernières réussites</strong><span>Continue comme ça !</span></span>
+          <img src="/icons/star.svg" alt="">
+        </a>
+      </div>
+      <section id="pending" hidden>
+        <h2 tabindex="-1"></h2>
+        <p>Cette rubrique sera disponible prochainement.</p>
+        <a class="back" href="#accueil">Retour à l’accueil</a>
       </section>
-      <h2 class="text-xl font-bold">Confidentialité</h2>
-      <p>Ce diagnostic ne demande aucune donnée personnelle. Aucun suivi ni synchronisation.
-        Les données locales sont accessibles aux personnes utilisant ce navigateur.
-        Elles peuvent disparaître en navigation privée, après effacement ou en cas de perte de l’appareil.
-        La persistance ne remplace pas une sauvegarde.</p>
-      <p class="mt-3">Le serveur de fichiers peut recevoir des informations techniques de connexion.</p>
-      <noscript>Activez JavaScript pour lancer le diagnostic.</noscript>
+      <section id="technical" hidden aria-label="Informations techniques">
+        <section class="my-6 rounded-xl bg-white p-5 space-y-3" aria-label="État du navigateur">
+          <p id="offline" role="status">Vérification du mode hors connexion…</p>
+          <p id="storage" role="status">Vérification du stockage…</p>
+          <button id="persist" hidden class="rounded-lg bg-blue-800 p-3 text-white">Demander un stockage persistant</button>
+        </section>
+        <h2 class="text-xl font-bold">Confidentialité</h2>
+        <p>Ce diagnostic ne demande aucune donnée personnelle. Aucun suivi ni synchronisation.
+          Les données locales sont accessibles aux personnes utilisant ce navigateur.
+          Elles peuvent disparaître en navigation privée, après effacement ou en cas de perte de l’appareil.
+          La persistance ne remplace pas une sauvegarde.</p>
+        <p class="mt-3">Le serveur de fichiers peut recevoir des informations techniques de connexion.</p>
+      </section>
     </main>
+    <nav aria-label="Navigation principale">
+      <div class="frame">
+        <a href="#accueil">
+          <svg aria-hidden="true"
+            class="lucide lucide-house"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+            <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          </svg>
+          Accueil
+        </a>
+        <a href="#progression">
+          <svg aria-hidden="true"
+            class="lucide lucide-chart-no-axes-column"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 21v-6" />
+            <path d="M12 21V3" />
+            <path d="M19 21V9" />
+          </svg>
+          Progression
+        </a>
+        <a href="#reussites">
+          <svg aria-hidden="true"
+            class="lucide lucide-trophy"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" />
+            <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" />
+            <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" />
+            <path d="M4 22h16" />
+            <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" />
+            <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" />
+          </svg>
+          Réussites
+        </a>
+        <a href="#parents">
+          <svg aria-hidden="true"
+            class="lucide lucide-users"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <circle cx="9" cy="7" r="4" />
+          </svg>
+          Parents
+        </a>
+      </div>
+    </nav>
   </body>
 </html>

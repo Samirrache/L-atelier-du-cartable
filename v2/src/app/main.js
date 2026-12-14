@@ -1,3 +1,4 @@
+import './navigation.js'
 import { openStorage, storageMessage } from '../storage/database.js'
 import { registerOffline } from './offline.js'
 
