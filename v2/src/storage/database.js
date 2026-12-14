@@ -1,3 +1,4 @@
+import { applyChange } from '../domain/family.js'
 import { databaseName, migrations, storeName, validKey } from './schema.js'
 
 export function storageMessage(error) {
@@ -35,6 +36,8 @@ export function openStorage(onChange = () => {}) {
       db.onclose = onChange
       resolve({
         close: () => db.close(),
+        family: () => family(db),
+        change: command => family(db, structuredClone(command)),
         forProfile(profileId) {
           if (!validKey(profileId)) throw new TypeError('Identifiant invalide')
           return {
@@ -53,11 +56,20 @@ function snapshot(db, profileId, key, change) {
   return new Promise((resolve, reject) => {
     if (!validKey(key)) throw new TypeError('Clé invalide')
     if (change) change.value = structuredClone(change.value)
-    const tx = db.transaction(storeName, change ? 'readwrite' : 'readonly')
+    const tx = db.transaction(['family', storeName], change ? 'readwrite' : 'readonly')
     const store = tx.objectStore(storeName)
     let result, failure
     tx.oncomplete = () => resolve(result)
     tx.onabort = () => reject(failure ?? tx.error ?? new DOMException('Écriture annulée', 'AbortError'))
+    // Seuls les identifiants réellement supprimés sont interdits, sans
+    // réserver rétroactivement de préfixe dans les données du schéma 2.
+    const deleted = tx.objectStore('family').get(['deleted', profileId])
+    deleted.onsuccess = () => {
+      if (deleted.result) {
+        failure = new DOMException('Profil supprimé', 'ConflictError')
+        tx.abort()
+      }
+    }
     const request = store.get([profileId, key])
     request.onsuccess = () => {
       try {
@@ -74,6 +86,35 @@ function snapshot(db, profileId, key, change) {
         if (!Number.isSafeInteger(revision + 1) || change.value === undefined) throw new TypeError('Données invalides')
         result = revision + 1
         store.put({ profileId, key, revision: result, value: change.value })
+      } catch (error) {
+        failure = error
+        tx.abort()
+      }
+    }
+  })
+}
+
+// La suppression du profil et de toutes ses données forme une opération indivisible.
+function family(db, command) {
+  return new Promise((resolve, reject) => {
+    const removing = command?.type === 'delete'
+    const tx = db.transaction(removing ? ['family', storeName] : 'family', command ? 'readwrite' : 'readonly')
+    const registry = tx.objectStore('family')
+    let result, failure
+    tx.oncomplete = () => resolve(result)
+    tx.onabort = () => reject(failure ?? tx.error)
+    const request = registry.get('local')
+    request.onsuccess = () => {
+      try {
+        result = request.result ?? { children: [], active: null, lock: null }
+        if (!command) return
+        applyChange(result, command)
+        if (removing) {
+          registry.put(true, ['deleted', command.id])
+          const range = IDBKeyRange.bound([command.id], [command.id, []], false, true)
+          tx.objectStore(storeName).delete(range)
+        }
+        registry.put(result, 'local')
       } catch (error) {
         failure = error
         tx.abort()

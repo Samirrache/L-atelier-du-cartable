@@ -19,6 +19,7 @@ export const migrations = [
       row.continue()
     }
   },
+  db => db.createObjectStore('family'),
 ]
 
 export function validKey(id) {

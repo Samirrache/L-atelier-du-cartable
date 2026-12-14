@@ -1,3 +1,4 @@
+import { create } from './family.js'
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
@@ -20,7 +21,11 @@ test.afterEach(async ({ page }) => {
 })
 
 async function ready(page) {
+  await page.goto('/#parents')
+  await create(page, 'Lilo')
   await page.goto('/')
+  await page.reload()
+  await expect(page.locator('#greeting')).toHaveText('Bonjour Lilo !')
   await page.waitForFunction(() => !!navigator.serviceWorker.controller)
   await page.evaluate(async () => {
     await document.fonts.ready
@@ -40,7 +45,7 @@ test('charte de référence et textes contractuels', async ({ page }) => {
   await check('#greeting', 'color', '#1e3a8a')
   await expect(page.locator('#greeting')).toHaveText('Bonjour Lilo !')
   await expect(page.locator('.welcome p')).toHaveText('Prêt pour une nouvelle aventure ?')
-  await expect(page.locator('.welcome span')).toHaveText('CE2 · Mon espace')
+  await expect(page.locator('.welcome > span')).toHaveText('CE2 · Mon espace')
   await expect(page.locator('.cards a')).toHaveCount(6)
   for (const [i, [title, description, icon, color]] of cards.entries()) {
     const card = page.locator('.cards a').nth(i)
@@ -92,12 +97,17 @@ test('parcours hors ligne, rubriques, historique et retour sans faux résultats'
     await page.getByRole('link', {name: new RegExp(title)}).click()
     await expect(page.getByRole('heading', {name: title})).toBeFocused()
     await expect(page.locator('#pending p')).toHaveText('Cette rubrique sera disponible prochainement.')
-    await page.getByText('Retour à l’accueil').click()
+    await page.getByRole('link', {name:'Retour à l’accueil'}).click()
     await expect(page.locator('#greeting')).toBeFocused()
   }
   for (const label of tabs.slice(1)) {
     await page.getByRole('link', {name: label, exact: true}).click()
     await expect(page.locator('[aria-current="page"]')).toHaveText(label)
+    if (label === 'Parents') {
+      await expect(page.locator('#parents h2').first()).toHaveText('Espace parents')
+      await expect(page.locator('#add')).toBeVisible()
+      continue
+    }
     await expect(page.locator('#pending h2')).toHaveText(label)
     await expect(page.locator('#pending p')).toBeVisible()
   }
@@ -123,8 +133,12 @@ test('clavier et petits écrans', async ({page}) => {
     await expect(link).toHaveCSS('outline-style', 'solid')
   }
   await page.keyboard.press('Enter')
-  await expect(page.locator('#pending h2')).toBeFocused()
-  await page.keyboard.press('Tab')
+  await expect(page.locator('#parents h2').first()).toBeFocused()
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('Tab')
+    if (await page.locator('#parents a.back-home:focus').count()) break
+  }
+  await expect(page.locator('#parents a.back-home')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('#greeting')).toBeFocused()
   for (const width of [320, 360, 640, 860]) {
@@ -137,7 +151,7 @@ test('accessibilité automatisée accueil, rubrique et parents', async ({page}) 
   await ready(page)
   for (const hash of ['accueil', 'lecons', 'parents']) {
     await page.locator('a[href="#' + hash + '"]').filter({visible:true}).click()
-    if (hash !== 'accueil') await expect(page.locator('#pending')).toBeVisible()
+    if (hash !== 'accueil') await expect(page.locator(hash === 'parents' ? '#parents' : '#pending')).toBeVisible()
     const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
     expect(result.violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([])
   }

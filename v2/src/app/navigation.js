@@ -2,28 +2,30 @@ const home = document.querySelector('#home')
 const pending = document.querySelector('#pending')
 const heading = pending.querySelector('h2')
 const tabs = document.querySelectorAll('nav a')
-const links = [...tabs, ...document.querySelectorAll('.cards a')]
+const links = [...tabs, ...document.querySelectorAll('.cards a'), document.querySelector('.switch')]
+const parents = document.querySelector('#parents')
+const profiles = document.querySelector('#profiles')
 
-function render(moveFocus) {
-  const link = links.find(item => item.hash === location.hash) ?? tabs[0]
-  const title = (link.querySelector('strong') ?? link).textContent.trim()
-  const atHome = link === tabs[0]
-
-  document.title = title + ' — L’Atelier du Cartable V2'
-  home.hidden = !atHome
-  pending.hidden = atHome
-  heading.textContent = title
-  document.querySelector('#technical').hidden = link.hash !== '#parents'
-  for (const tab of tabs) {
-    if (tab === link) tab.setAttribute('aria-current', 'page')
-    else tab.removeAttribute('aria-current')
+export function navigate(onRoute) {
+  function render(moveFocus) {
+    const link = links.find(item => item.hash === location.hash) ?? tabs[0]
+    const section = link.hash === '#parents' ? parents : link.hash === '#profils' ? profiles :
+      link === tabs[0] ? home : pending
+    if (section === pending) heading.textContent = (link.querySelector('strong') ?? link).textContent.trim()
+    for (const view of [home, pending, parents, profiles]) view.hidden = view !== section
+    const target = section.querySelector('h2')
+    const title = section === home ? 'Accueil' : target.textContent
+    document.title = title + ' — L’Atelier du Cartable V2'
+    for (const tab of tabs) {
+      if (tab === link) tab.setAttribute('aria-current', 'page')
+      else tab.removeAttribute('aria-current')
+    }
+    onRoute()
+    if (moveFocus) {
+      target.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    }
   }
-  if (moveFocus) {
-    const target = atHome ? document.querySelector('#greeting') : heading
-    target.focus({ preventScroll: true })
-    window.scrollTo(0, 0)
-  }
+  render(false)
+  window.addEventListener('hashchange', () => render(true))
 }
-
-render(false)
-window.addEventListener('hashchange', () => render(true))

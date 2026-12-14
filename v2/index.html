@@ -19,17 +19,17 @@
         <h1>L’Atelier du Cartable</h1>
         <p>Apprendre en s’amusant</p>
       </div>
-      <img class="avatar" src="/icons/lion.svg" alt="Avatar lion du profil fictif">
+      <a class="switch" href="#profils" aria-label="Changer de profil"><img class="avatar" src="/icons/backpack.svg" alt=""></a>
     </header>
     <main class="frame">
       <noscript>Activez JavaScript pour utiliser la navigation.</noscript>
       <div id="home">
         <section class="welcome" aria-labelledby="greeting">
           <div>
-            <h2 tabindex="-1" id="greeting">Bonjour Lilo ! <img src="/icons/waving-hand.svg" alt=""></h2>
+            <h2 tabindex="-1" id="greeting"><span id="hello">Bonjour !</span> <img src="/icons/waving-hand.svg" alt=""></h2>
             <p>Prêt pour une nouvelle aventure ?</p>
           </div>
-          <span>CE2 · Mon espace</span>
+          <span id="level">Mode invité</span>
         </section>
         <div class="cards">
           <a href="#lecons">
@@ -68,19 +68,123 @@
         <p>Cette rubrique sera disponible prochainement.</p>
         <a class="back" href="#accueil">Retour à l’accueil</a>
       </section>
-      <section id="technical" hidden aria-label="Informations techniques">
+      <section id="profiles" class="family" hidden>
+        <h2 tabindex="-1">Qui utilise le cartable ?</h2>
+        <p>Choisis ton profil ou continue sans enregistrer tes activités.</p>
+        <p id="choice-status" role="status"></p>
+        <div id="choices" class="choices"></div>
+        <button id="guest" class="panel row">
+          <img src="/icons/backpack.svg" alt="">
+          <span><strong>Mode invité</strong>Sans historique ni progression</span>
+        </button>
+        <a class="action" href="#parents">Gérer les profils</a>
+        <a class="cancel back-home" href="#accueil">Retour à l’accueil</a>
+      </section>
+      <section id="parents" class="family" hidden>
+        <h2 tabindex="-1">Espace parents</h2>
+        <form class="panel" id="unlock" hidden autocomplete="off">
+          <img class="emblem" src="/icons/backpack.svg" alt="">
+          <h3>Accès protégé</h3>
+          <label>Code PIN à quatre chiffres
+            <input id="code" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off">
+          </label>
+          <button class="action">Déverrouiller</button>
+          <button class="cancel" type="button" id="forgot">Code oublié ?</button>
+        </form>
+        <p id="feedback" role="status"></p>
+        <div id="settings" hidden>
+          <section class="panel">
+            <h3>Profils enfants</h3>
+            <div id="children"></div>
+            <button id="add" class="action">Créer un profil</button>
+          </section>
+          <section class="panel">
+            <h3>Protection parentale</h3>
+            <p id="protection"></p>
+            <button id="configure" class="action"></button>
+            <button id="disable" class="cancel">Désactiver le PIN</button>
+            <p>Ce code évite les manipulations accidentelles. Il ne chiffre pas les données et ne constitue pas une authentification forte.</p>
+          </section>
+          <section class="panel">
+            <h3>Prochainement</h3>
+            <p>Bilans pédagogiques, devoirs, sauvegarde et restauration seront disponibles dans de prochains lots.</p>
+          </section>
+          <details class="panel">
+            <summary>Paramètres, technique et confidentialité</summary>
+            <p>Les profils et le code de protection restent dans ce navigateur. Privilégiez un pseudonyme. Aucune transmission des informations des enfants.</p>
+      <section id="technical" aria-label="Informations techniques">
         <section class="my-6 rounded-xl bg-white p-5 space-y-3" aria-label="État du navigateur">
           <p id="offline" role="status">Vérification du mode hors connexion…</p>
           <p id="storage" role="status">Vérification du stockage…</p>
           <button id="persist" hidden class="rounded-lg bg-blue-800 p-3 text-white">Demander un stockage persistant</button>
         </section>
         <h2 class="text-xl font-bold">Confidentialité</h2>
-        <p>Ce diagnostic ne demande aucune donnée personnelle. Aucun suivi ni synchronisation.
+        <p>Aucun suivi ni synchronisation.
           Les données locales sont accessibles aux personnes utilisant ce navigateur.
           Elles peuvent disparaître en navigation privée, après effacement ou en cas de perte de l’appareil.
           La persistance ne remplace pas une sauvegarde.</p>
         <p class="mt-3">Le serveur de fichiers peut recevoir des informations techniques de connexion.</p>
       </section>
+          </details>
+        </div>
+        <a class="cancel back-home" href="#accueil">Retour à l’accueil</a>
+      </section>
+      <dialog id="editor" aria-labelledby="edit-title">
+        <form autocomplete="off">
+          <h2 id="edit-title"></h2>
+          <label>Prénom ou pseudonyme
+            <input spellcheck="false" autocorrect="off" id="nickname" maxlength="32" required pattern=".*\S.*" autocomplete="off">
+          </label>
+          <fieldset>
+            <legend>Avatar</legend>
+            <div id="animals"></div>
+          </fieldset>
+          <label>Classe
+            <select id="grade"></select>
+          </label>
+          <p role="alert"></p>
+          <button class="action">Enregistrer</button>
+          <button class="cancel" type="button">Annuler</button>
+        </form>
+      </dialog>
+      <dialog id="remove" aria-labelledby="remove-title">
+        <form>
+          <h2 id="remove-title">Supprimer ce profil ?</h2>
+          <p id="warning"></p>
+          <p role="alert"></p>
+          <button class="cancel" type="button" autofocus>Annuler</button>
+          <button class="danger">Supprimer définitivement</button>
+        </form>
+      </dialog>
+      <dialog id="pin" aria-labelledby="pin-title">
+        <form autocomplete="off">
+          <h2 id="pin-title"></h2>
+          <label id="current-label">Code actuel
+            <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off">
+          </label>
+          <label id="new-label">Nouveau PIN à quatre chiffres
+            <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password">
+          </label>
+          <label id="confirm-label">Confirmer le nouveau PIN
+            <input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password">
+          </label>
+          <label id="rescue-label">Clé de secours
+            <input type="password" maxlength="32" minlength="32" required autocomplete="off">
+          </label>
+          <p id="recovery-info">La clé désactive uniquement le PIN. Les profils et leurs données sont conservés. Sans la clé, ne supprimez pas les données du navigateur.</p>
+          <p role="alert"></p>
+          <button class="action"></button>
+          <button class="cancel" type="button">Annuler</button>
+        </form>
+      </dialog>
+      <dialog id="key" aria-labelledby="key-title">
+        <h2 id="key-title">Clé de secours</h2>
+        <p>Conservez cette clé en lieu sûr, hors de l’appareil. Elle permet de désactiver le PIN oublié. Elle ne sera plus affichée.</p>
+        <code></code>
+        <p role="alert"></p>
+        <button id="accept-key" class="action">J’ai noté la clé, activer le PIN</button>
+        <button class="cancel">Annuler</button>
+      </dialog>
     </main>
     <nav aria-label="Navigation principale">
       <div class="frame">

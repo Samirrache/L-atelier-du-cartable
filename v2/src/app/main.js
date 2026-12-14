@@ -1,4 +1,4 @@
-import './navigation.js'
+import { startFamily } from './parents.js'
 import { openStorage, storageMessage } from '../storage/database.js'
 import { registerOffline } from './offline.js'
 
@@ -8,14 +8,16 @@ const offline = document.querySelector('#offline')
 
 async function diagnose() {
   try {
-    await openStorage(() => {
+    const db = await openStorage(() => {
       persist.hidden = true
       storage.textContent = 'Stockage fermé. Rouvrez l’application avant de continuer.'
     })
     storage.textContent = 'Stockage local disponible. Sa conservation dépend du navigateur.'
     persist.hidden = !navigator.storage?.persist
+    await startFamily(db)
   } catch (error) {
     storage.textContent = storageMessage(error)
+    startFamily(null)
   }
 }
 
@@ -38,4 +40,5 @@ if (import.meta.env.DEV) {
 } else {
   offline.textContent = 'Origine non autorisée. Utilisez le serveur de prévisualisation V2.'
   storage.textContent = 'Stockage désactivé.'
+  startFamily(null)
 }
