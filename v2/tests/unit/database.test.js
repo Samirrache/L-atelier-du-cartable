@@ -58,9 +58,9 @@ it('annule toute la migration si une ligne est incompatible', async () => {
 })
 
 it('refuse le retour à un schéma plus ancien', async () => {
-  ;(await legacy([first], 3)).close()
+  ;(await legacy([first], 4)).close()
   await expect(openStorage()).rejects.toMatchObject({ name: 'VersionError' })
-  expect((await indexedDB.databases())[0].version).toBe(3)
+  expect((await indexedDB.databases())[0].version).toBe(4)
 })
 
 it('signale un autre onglet bloquant', async () => {

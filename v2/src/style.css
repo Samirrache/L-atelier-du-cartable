@@ -57,7 +57,7 @@ main { margin-bottom: auto; padding-bottom: 22px; }
 h2 { font-size: 1.55rem; font-weight: 600; line-height: 1.25; }
 .welcome h2 { color: #1e3a8a; }
 .welcome img { display: inline-block; width: 1em; vertical-align: -.1em; }
-.welcome span {
+.welcome > span {
   display: inline-block;
   background: #ffffffc9;
   color: #1e3a8a;
@@ -163,7 +163,7 @@ html { scroll-padding-bottom: 100px; }
   header p, strong + span { font-size: 1rem; }
   .welcome, .latest, #pending { padding: 22px 28px; }
   .welcome { display: flex; align-items: center; justify-content: space-between; font-size: 1.08rem; }
-  .welcome span { margin-top: 0; font-size: .95rem; padding: 7px 16px; }
+  .welcome > span { margin-top: 0; font-size: .95rem; padding: 7px 16px; }
   h2 { font-size: 2rem; }
   strong { font-size: 1.38rem; }
   .cards a { padding: 18px; gap: 10px; min-height: 162px; }
@@ -186,4 +186,70 @@ html { scroll-padding-bottom: 100px; }
 }
 @media (max-width: 380px) {
   .cards strong + span { min-height: 2lh; }
+}
+
+.switch { margin-left: auto; border-radius: 50%; flex-shrink: 0; }
+.switch img { min-width: 44px; }
+.welcome div { min-width: 0; }
+.welcome > span { flex-shrink: 0; }
+.family, dialog { color: #24364b; }
+.family { max-width: 680px; margin: auto; }
+.family h2 { color: #1e3a8a; }
+.family h3, summary { font: 550 1.24rem Fredoka, sans-serif; }
+.family p, dialog p { color: #475569; margin-block: 10px; }
+.panel, dialog {
+  background: white;
+  padding: clamp(16px, 3vw, 24px);
+  border-radius: var(--radius);
+  box-shadow: 0 3px 12px #24364b09;
+}
+.panel { margin-block: 16px; }
+summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+.choices, #animals { display: grid; gap: 12px; }
+.choices { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.choice { background: #e0eafe; border-radius: 20px; padding: 18px 8px; }
+.choice:nth-child(even) { background: #dcfce7; }
+.choice img, .emblem { width: 60px; margin: 0 auto 10px; }
+.choice[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--blue); }
+.choice span { display: block; color: #334155; font-weight: 700; }
+.row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
+.row img { width: 44px; }
+.row > span { flex: 1; min-width: 0; }
+#children .row { border-top: 1px solid #e2e8f0; margin-top: 14px; padding-top: 12px; flex-wrap: wrap; }
+#children .row > span { flex-basis: 110px; }
+.action, .cancel, .danger {
+  min-height: 44px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  display: inline-block;
+  margin: 8px 6px 0 0;
+  font-weight: 800;
+}
+.action { background: #2563eb; color: white; }
+.cancel { color: #1e3a8a; background: #e0eafe; }
+.danger { background: #fff1f2; color: #9f1239; }
+#children button { margin: 0; padding: 9px; }
+#unlock { text-align: center; }
+#code { max-width: 12rem; margin-inline: auto; text-align: center; letter-spacing: .5em; }
+#feedback:not(:empty), dialog [role=alert]:not(:empty) {
+  color: #1e3a8a; background: #e0eafe; padding: 12px; border-radius: 14px;
+}
+dialog { margin: auto; width: min(440px, 100% - 24px); max-height: 92dvh; }
+dialog::backdrop { background: #142a4666; }
+dialog code { display: block; padding: 12px; background: #f5f7fb; }
+label, fieldset { display: block; margin-block: 14px; font-weight: 800; }
+input:not([type=radio]), select {
+  display: block; background: #f5f7fb; border: 1px solid #64748b;
+  border-radius: 12px; width: 100%; padding: 10px; margin-top: 5px;
+}
+#animals { grid-template-columns: repeat(4, 1fr); margin-top: 6px; gap: 8px; }
+#animals label { margin: 0; position: relative; }
+#animals input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#animals img { width: 100%; padding: 8px; background: #f5f7fb; border-radius: 14px; }
+#animals :checked + img { background: #e0eafe; box-shadow: inset 0 0 0 3px var(--blue); }
+#animals :focus-visible + img { outline: 3px solid #1e40af; outline-offset: 2px; }
+@media (max-width: 520px) {
+  #children .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #children .row > img { grid-area: 1 / 1; }
+  #children .row > span { grid-area: 1 / 1 / 2 / 3; margin-left: 54px; }
 }

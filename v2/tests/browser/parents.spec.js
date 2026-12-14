@@ -1,0 +1,268 @@
+import { chromium, test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { create, registry } from './family.js'
+
+test.use({ viewport: { width:390, height:844 }, hasTouch:true, reducedMotion:'reduce' })
+test.afterEach(async ({page}) => {
+  if (!page.isClosed()) expect(await page.pageErrors()).toEqual([])
+})
+
+async function capture(page, name) {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.all([...document.images].map(img => img.decode()))
+    window.scrollTo(0,0)
+  })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await page.screenshot({path:'test-results/' + name + '.png'})
+}
+
+async function audit(page) {
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
+  expect(result.violations.map(v => [v.id,v.nodes.map(n => n.target)])).toEqual([])
+}
+
+const tab = (page, name) => page.locator('nav').getByRole('link',{name})
+async function enter(page) {
+  await page.goto('/#parents')
+  await expect(page.locator('#add')).toBeVisible()
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+}
+
+test('tactile hors ligne, création, sélection, invité et fermeture', async ({ context, page, baseURL }) => {
+  const requests = []
+  context.on('request', req => requests.push(req))
+  await enter(page)
+  await context.setOffline(true)
+  await page.reload()
+  await create(page, 'Moka', 'CM1', 'Panda')
+  await page.locator('#add').tap()
+  await page.locator('#nickname').fill('Pistache')
+  await page.getByRole('radio',{name:'Renard'}).check()
+  await page.locator('#grade').selectOption('CE1')
+  await capture(page,'creation')
+  await audit(page)
+  await page.locator('#editor .action').tap()
+  await expect(page.locator('#children')).toContainText('Pistache')
+  await page.setViewportSize({width:390,height:1360})
+  await capture(page,'parents')
+  await page.setViewportSize({width:390,height:844})
+  await audit(page)
+  await tab(page,'Accueil').tap()
+  await expect(page.locator('#greeting')).toHaveText('Bonjour Pistache !')
+  await expect(page.locator('#level')).toHaveText('CE1 · Mon espace')
+  await expect(page.locator('.avatar')).toHaveAttribute('src','/icons/fox.svg')
+  await capture(page,'accueil')
+  await page.locator('.switch').tap()
+  await expect(page.locator('#profiles')).toBeVisible()
+  await capture(page,'selection')
+  await audit(page)
+  await page.getByRole('button',{name:/Moka/}).tap()
+  await expect(page.locator('#greeting')).toHaveText('Bonjour Moka !')
+  const before = await registry(page)
+  await page.locator('.switch').tap()
+  await page.locator('#guest').tap()
+  await expect(page.locator('#level')).toHaveText('Mode invité')
+  await capture(page,'invite')
+  await page.locator('.cards a').first().tap()
+  await expect(page.locator('#pending p')).toContainText('prochainement')
+  expect(await registry(page)).toEqual(before)
+  expect(await page.pageErrors()).toEqual([])
+  await page.close()
+  const fresh = await context.newPage()
+  await fresh.goto('/')
+  await expect(fresh.locator('#greeting')).toHaveText('Bonjour Moka !')
+  expect(await fresh.pageErrors()).toEqual([])
+  for (const req of requests) {
+    expect(new URL(req.url()).origin).toBe(baseURL)
+    expect(req.method()).toBe('GET')
+    expect(req.url()).not.toMatch(/Moka|Pistache|\?/)
+  }
+})
+
+test('classe, saisie littérale et confirmation irréversible', async ({page}) => {
+  await enter(page)
+  await create(page,'Nuage')
+  const before = await registry(page)
+  await page.getByRole('button',{name:'Modifier Nuage'}).click()
+  await page.locator('#grade').selectOption('3e')
+  await page.locator('#nickname').fill('<b>Nuage</b>')
+  await page.locator('#editor .action').click()
+  await expect(page.locator('#children')).toContainText('<b>Nuage</b>')
+  expect(await page.locator('#children b').count()).toBe(0)
+  expect((await registry(page)).children[0]).toMatchObject({id:before.active,grade:'3e'})
+  await page.locator('#children .danger').click()
+  await expect(page.locator('#remove .cancel')).toBeFocused()
+  await page.keyboard.press('Escape')
+  expect((await registry(page)).children).toHaveLength(1)
+  await page.locator('#children .danger').click()
+  await page.locator('#remove .danger').click()
+  await expect(page.locator('#children')).toHaveText('Aucun profil sur cet appareil.')
+  await page.reload()
+  await expect(page.locator('#children')).toHaveText('Aucun profil sur cet appareil.')
+})
+
+async function setPin(page, value, old) {
+  await page.locator('#configure').click()
+  if (old) await page.locator('#current-label input').fill(old)
+  await page.locator('#new-label input').fill(value)
+  await page.locator('#confirm-label input').fill(value)
+  await page.locator('#pin .action').click()
+  await expect(page.locator('#key')).toBeVisible()
+  const key = await page.locator('#key code').textContent()
+  await page.locator('#accept-key').click()
+  await expect(page.locator('#key')).toBeHidden()
+  return key
+}
+
+test('PIN local, limitation persistante, modification, désactivation et secours', async ({page}) => {
+  await enter(page)
+  await create(page,'Moka')
+  const original = await registry(page)
+  await setPin(page,'0246')
+  const {lock} = await registry(page)
+  expect(Object.values(lock)).not.toContain('0246')
+  await tab(page,'Accueil').click()
+  await tab(page,'Parents').click()
+  await expect(page.locator('#add')).toBeHidden()
+  await capture(page,'pin')
+  await audit(page)
+  await page.locator('#code').fill('0000')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#feedback')).toContainText('incorrect')
+  await page.reload()
+  await expect(page.locator('#unlock')).toBeVisible()
+  expect((await registry(page)).lock.failures).toBe(1)
+  await expect.poll(async () => Date.now() >= (await registry(page)).lock.until).toBe(true)
+  await page.locator('#code').fill('0246')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#add')).toBeVisible()
+  await setPin(page,'1357','0246')
+  await page.locator('#disable').click()
+  await page.locator('#current-label input').fill('1357')
+  await page.locator('#pin .action').click()
+  await expect(page.locator('#disable')).toBeHidden()
+  const key = await setPin(page,'0420')
+  expect(Object.values((await registry(page)).lock)).not.toContain(key)
+  await page.reload()
+  await page.locator('#forgot').click()
+  await page.locator('#rescue-label input').fill(key)
+  await page.locator('#pin .action').click()
+  await expect(page.locator('#add')).toBeVisible()
+  expect(await registry(page)).toEqual(original)
+})
+
+test('annuler la conservation de la clé ne crée aucun verrou', async ({page}) => {
+  await enter(page)
+  await page.locator('#configure').click()
+  for (const id of ['new','confirm']) await page.locator('#'+id+'-label input').fill('0123')
+  await page.locator('#pin .action').click()
+  await expect(page.locator('#key')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await expect(page.locator('#add')).toBeVisible()
+  expect(await registry(page)).toBeUndefined()
+})
+
+test('deux onglets, suppression pendant une édition et refus du formulaire périmé', async ({page,context}) => {
+  await enter(page)
+  await create(page,'Lune')
+  const other = await context.newPage()
+  await enter(other)
+  await other.locator('#children .cancel').click()
+  await other.locator('#nickname').fill('Soleil')
+  await page.locator('#children .danger').click()
+  await page.locator('#remove .danger').click()
+  await expect(other.locator('#children')).toContainText('Aucun profil')
+  await other.locator('#editor .action').click()
+  await expect(other.locator('#feedback')).toContainText('concurrente')
+  expect((await registry(other)).children).toEqual([])
+  expect(await other.pageErrors()).toEqual([])
+})
+
+test('clavier et accès verrouillé dans un autre onglet', async ({page,context}) => {
+  await enter(page)
+  const other = await context.newPage()
+  await enter(other)
+  await other.locator('#add').click()
+  await other.locator('#nickname').fill('Nébuleuse')
+  await setPin(page,'1234')
+  await expect(other.locator('#editor')).toBeHidden()
+  await expect(other.locator('#unlock')).toBeVisible()
+  expect((await registry(other)).children).toEqual([])
+  await page.reload()
+  await page.locator('#code').fill('1234')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#add')).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(page.locator('#add')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.locator('#nickname').fill('Nébuleuse')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('ArrowRight')
+  await page.locator('#editor .action').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#children')).toContainText('Nébuleuse')
+  expect((await registry(page)).children[0].avatar).toBe('fox')
+  await page.locator('.switch').click()
+  await page.goBack()
+  await expect(page.locator('#unlock')).toBeVisible()
+})
+
+test('invité sans profil, aucune écriture familiale ni pédagogique', async ({page}) => {
+  await page.goto('/')
+  await expect(page.locator('#level')).toHaveText('Mode invité')
+  await page.locator('.switch').click()
+  await page.locator('#guest').click()
+  await page.locator('.cards a').first().click()
+  await expect(page.locator('#pending')).toBeVisible()
+  expect(await registry(page)).toBeUndefined()
+  expect(await page.evaluate(() => new Promise(resolve => {
+    const req = indexedDB.open('atelier-cartable-v2')
+    req.onsuccess = () => {
+      const count = req.result.transaction('snapshots').objectStore('snapshots').count()
+      count.onsuccess = () => resolve(count.result)
+      req.result.close()
+    }
+  }))).toBe(0)
+})
+
+test('concurrence native, deux créations puis deux éditions du même profil', async ({ context, page }) => {
+  const other = await context.newPage()
+  const pages = [page, other]
+  await Promise.all(pages.map(enter))
+  await Promise.all([create(page, 'Plume'), create(other, 'Soleil')])
+  for (const p of pages) await expect(p.locator('#children .row')).toHaveCount(2)
+  await Promise.all(pages.map(async (p,i) => {
+    await p.getByRole('button', {name:'Modifier Plume'}).click()
+    await p.locator('#nickname').fill(i ? 'Moka' : 'Rubis')
+  }))
+  await Promise.all(pages.map(p => p.locator('#editor .action').click()))
+  await expect.poll(async () => (await Promise.all(pages.map(p => p.locator('#feedback').innerText())))
+    .filter(text => text.includes('concurrente')).length).toBe(1)
+  const {children} = await registry(page)
+  expect(children.map(child => child.revision).sort()).toEqual([1,2])
+  expect(await other.pageErrors()).toEqual([])
+})
+
+test('persistance du profil après arrêt et redémarrage du navigateur hors ligne', async ({baseURL}, info) => {
+  const launch = () => chromium.launchPersistentContext(info.outputPath('navigateur'), {
+    baseURL, executablePath:process.env.CHROMIUM_PATH,
+  })
+  const first = await launch()
+  try {
+    const page = await first.newPage()
+    await enter(page)
+    await create(page, 'Étoile', '6e', 'Hibou')
+  } finally { await first.close() }
+  const next = await launch()
+  try {
+    await next.setOffline(true)
+    const page = await next.newPage()
+    await page.goto('/')
+    await expect(page.locator('#greeting')).toHaveText('Bonjour Étoile !')
+    await expect(page.locator('#level')).toHaveText('6e · Mon espace')
+    await expect(page.locator('.avatar')).toHaveAttribute('src','/icons/owl.svg')
+    expect(await page.pageErrors()).toEqual([])
+  } finally { await next.close() }
+})
