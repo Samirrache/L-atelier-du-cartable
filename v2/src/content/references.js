@@ -1,3 +1,5 @@
+import { evidence } from './evidence.js'
+
 // Bibliographie fournie pour 2026–2027. Aucune consultation automatique.
 export const sources = {
   cycle2: { label:'Enseigner au cycle 2', url:'https://eduscol.education.gouv.fr/4347/enseigner-au-cycle-2' },
@@ -14,9 +16,16 @@ export const sources = {
   science: { label:'Sciences et technologie · 11 juin 2026', url:'https://www.education.gouv.fr/bo/2026/Hebdo24/MENE2611650A' },
 }
 
+export const documents = {
+  m2:'Mathématiques, cycle 2 (2024)', f2:'Français, cycle 2 (2024)',
+  m3:'Mathématiques, cycle 3 (2025)', f3:'Français, cycle 3 (2025)',
+  m4:'Mathématiques, cycle 4 (2026)', f4:'Français, cycle 4 (2026)',
+  old:'Programme du cycle 4 (2020)', calendar:'Calendrier Éduscol (juillet 2026)',
+}
+
 // Le calendrier oriente le contrôle documentaire. Une question de culture
 // générale ne vaut jamais preuve de couverture d’un attendu de la classe.
-export function alignment(grade, subject, chapter) {
+export function alignment(grade, subject, chapter, id, status) {
   const culture = subject === 'culture'
   let source = 'cycles', effectiveFrom = 2020
   if (culture) {
@@ -37,10 +46,18 @@ export function alignment(grade, subject, chapter) {
     source = 'c4'
     effectiveFrom = 2026
   }
+  const available = status==='disponible'
+  const note = available ? evidence(grade,subject,id,source) : {}
+  const cycleOnly = ['4e','3e'].includes(grade)
+  const verification = !available ? 'Texte officiel à contrôler' :
+    note.document==='calendar' ? 'P1 calendrier seulement · P2 à contrôler' :
+    culture ? 'P1 contexte thématique uniquement' :
+    cycleOnly ? 'P1 cycle ou acquis antérieur · année à confirmer' :
+    note.position==='Révision' ? 'P1 révision documentée' : 'P1 objectif annuel documenté'
   return {
     source, reference:sources[source].label, url:sources[source].url, effectiveFrom,
-    scope:culture ? 'Culture générale hors progression annuelle' : 'Rattachement annuel proposé',
-    verification:'Texte officiel à contrôler',
-    review:'Relecture enseignante requise',
+    scope:culture ? 'Culture générale hors progression annuelle' :
+      !available ? 'Piste non contrôlée' : cycleOnly ? 'Cycle 4 sans attribution annuelle' : note.position,
+    verification, ...note, review:'Relecture enseignante requise',
   }
 }

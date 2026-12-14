@@ -1,5 +1,7 @@
 # Lot 4 — Moteur et fiches A4
 
+> **Historique.** Le [rapport P1](LOT_4_P1.md) actualise la couverture, les exercices, les preuves et les essais après réception des huit PDF. Les liens relatifs ci-dessous ouvrent les exemples actuels. Pour les tirages et les chiffres antérieurs, voir [l’état avant P1](https://github.com/Samirrache/L-atelier-du-cartable/tree/2f60d04718a13490338d0af87929f01a21037dac/docs/lot-4).
+
 Brouillon issu de 6c88e696db2d0bbba5e13027bbc4192ff0874f5f. Budget 0 €. Aucun déploiement, service externe, compte, résultat scolaire ni début du mode interactif. Les références graphiques, le cahier et la V1 restent inchangés.
 
 ## Audit statique de la V1

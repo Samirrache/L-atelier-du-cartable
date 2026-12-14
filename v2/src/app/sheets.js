@@ -28,14 +28,15 @@ function refreshTopics() {
     const text = document.createElement('span')
     const chapter = document.createElement('small')
     text.textContent = topic.label
-    chapter.textContent = chapters[topic.chapter]
+    chapter.textContent = chapters[topic.chapter]+' · '+topic.position
     text.append(chapter)
     label.append(box,text)
     return label
   }))
   const other = topics.filter(t=>t.status!=='disponible').map(t=>t.label+' ('+t.status+')')
   const note = subject.value==='culture' ? 'Hors progression annuelle.' :
-    'Correspondance avec le programme annuel à vérifier.'
+    ['4e','3e'].includes(grade.value) ? 'Repères de cycle, année à confirmer.' :
+    'Couverture partielle. Voir les sources dans Parents.'
   el('coverage').textContent = [available.length+' notions disponibles.',note,...other].join(' · ')
 }
 

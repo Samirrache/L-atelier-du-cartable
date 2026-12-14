@@ -1,5 +1,7 @@
 # Lot 4 — Revue pédagogique et rubrique Parents
 
+> **Historique.** Le [rapport P1](LOT_4_P1.md) actualise la couverture, les exercices, les preuves et les essais après réception des huit PDF. Les liens relatifs ci-dessous ouvrent les exemples actuels. Pour les tirages et les chiffres antérieurs, voir [l’état avant P1](https://github.com/Samirrache/L-atelier-du-cartable/tree/2f60d04718a13490338d0af87929f01a21037dac/docs/lot-4).
+
 14 décembre 2026 · PR nº4 · révision de d2e1187 · année scolaire 2026–2027
 
 Cette revue actualise les chiffres du [rapport initial](LOT_4.md) et conserve son audit V1. [Addendum](ADDENDUM_LOT_4.md) · [Catalogue par classe et difficulté](lot-4/catalogue-2026-2027.csv) · [Documents requis](lot-4/SOURCES_2026_2027.md) · [Capture mobile](lot-4/sources-390.png) · [Capture large](lot-4/sources-900.png).

@@ -15,7 +15,8 @@ test('calendrier proposé pour les neuf classes, sans certification de programme
   grades.forEach((grade,index)=>{
     for (const t of catalogue(grade)) {
       expect(t.year).toBe('2026-2027')
-      expect(t.verification).toBe('Texte officiel à contrôler')
+      if(t.status==='disponible') expect(t.verification).toMatch(/^P1 /)
+      else expect(t.verification).toBe('Texte officiel à contrôler')
       expect(t.review).toContain('requise')
       expect(t.url).toBe(sources[t.source].url)
       if (t.status==='disponible') ids.add(t.id)
@@ -33,8 +34,8 @@ test('calendrier proposé pour les neuf classes, sans certification de programme
   expect(maxQuestions).toBe(100)
 })
 
-test('élision, accents, conditionnels et irrégularités des treize verbes',()=>{
-  const stems = ['chanter','jouer','manger','lancer','finir','ser','aur','ir','fer','dir','prendr','viendr','verr']
+test('élision, accents, conditionnels et irrégularités des quinze verbes',()=>{
+  const stems = ['chanter','jouer','manger','lancer','finir','ser','aur','ir','fer','dir','prendr','viendr','verr','pourr','voudr']
   expect(Object.keys(verbs)).toHaveLength(stems.length)
   Object.values(verbs).forEach((row,i)=>{
     expect(row.conditionnel).toEqual(['ais','ais','ait','ions','iez','aient'].map(s=>stems[i]+s))

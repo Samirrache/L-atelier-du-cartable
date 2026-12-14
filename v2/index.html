@@ -87,7 +87,7 @@
           <details>
             <summary>Couverture et relecture</summary>
             <p id="coverage"></p>
-            <p>Catalogue partiel 2026–2027. Certaines notions servent à réviser les acquis des années précédentes. Relecture enseignante et actualité des textes à confirmer.</p>
+            <p>Catalogue partiel 2026–2027. Certaines notions servent à réviser les acquis des années précédentes. Les exercices restent à relire par des enseignants.</p>
           </details>
         </form>
         <section class="panel" id="print-options">
@@ -196,7 +196,13 @@
             <p id="scope"></p>
             <p>La couverture est partielle et varie selon la classe. Les questions de culture générale ne suivent pas une progression annuelle.</p>
             <h3>Sources pédagogiques</h3>
-            <p class="source-note">Dernière tentative de vérification le <time datetime="2026-12-14">14 décembre 2026</time>. Les documents étaient inaccessibles. Les correspondances avec les programmes restent à vérifier et les contenus attendent une relecture enseignante.</p>
+            <p class="source-note">Le <time datetime="2026-12-14">14 décembre 2026</time>, nous avons étudié sept programmes et le calendrier d’application. <span id="review-counts"></span> Les repères annuels de 4e et de 3e restent à vérifier. Les exercices attendent une relecture enseignante.</p>
+            <p>Pour la culture générale, les programmes d’histoire-géographie et de sciences des cycles 2 et 3 restent à consulter. Au cycle 4, les références situent les thèmes des quiz.</p>
+            <div class="field-grid">
+              <label>Classe à consulter<select id="source-grade"></select></label>
+              <label>Notion<select id="source-topic"></select></label>
+            </div>
+            <div id="source-detail" aria-live="polite" aria-atomic="true"></div>
             <p>Seule l’ouverture des liens officiels dans un nouvel onglet nécessite Internet.</p>
             <h4>Éduscol</h4>
             <ul id="eduscol"></ul>

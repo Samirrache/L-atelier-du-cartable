@@ -116,9 +116,9 @@ const facts = {
       ['Quelle est l’unité de force du Système international ?', 'Le newton (N)', 'Une force se mesure par exemple avec un dynamomètre.'],
       ['Quelle est l’unité de puissance du Système international ?', 'Le watt (W)', 'Un watt correspond à un joule par seconde.'],
       ['Quelle est la formule chimique du dihydrogène ?', 'H2', 'Chaque molécule contient deux atomes d’hydrogène.'],
-      ['Quel gaz du sang passe dans l’air des alvéoles pulmonaires pour être rejeté lors de l’expiration ?', 'Le dioxyde de carbone', 'Ce gaz est produit notamment par la respiration des cellules.'],
-      ['Quel organe sécrète l’insuline ?', 'Le pancréas', 'Certaines cellules du pancréas libèrent cette hormone dans le sang.'],
-      ['Quelle grandeur sanguine l’insuline contribue-t-elle à diminuer ?', 'La glycémie', 'La glycémie est la concentration en glucose dans le sang.'],
+      ['Quel gaz du sang passe dans l’air des alvéoles pulmonaires pour être rejeté lors de l’expiration ?', 'Le dioxyde de carbone', 'Le sang apporte ce gaz aux poumons pour qu’il soit rejeté.'],
+      ['Quel système transporte le dioxygène des poumons vers les muscles ?', 'Le système circulatoire', 'Le sang transporte le dioxygène dans les vaisseaux sanguins.'],
+      ['Quelle transformation des aliments libère des nutriments dans le tube digestif ?', 'La digestion', 'Les nutriments peuvent ensuite passer dans le sang à travers la paroi de l’intestin grêle.'],
       ['Comment appelle-t-on la distance parcourue par la lumière dans le vide en une année ?', 'Une année-lumière', 'C’est une unité de longueur employée en astronomie.'],
       ['Quelle unité du Système international mesure la résistance électrique ?', 'L’ohm', 'Une résistance d’un ohm sous un volt est parcourue par un courant d’un ampère.'],
       ['Quelle grandeur obtient-on en divisant la masse d’un corps par son volume ?', 'La masse volumique', 'Elle peut s’exprimer en kilogrammes par mètre cube.'],
@@ -127,8 +127,53 @@ const facts = {
   ],
 }
 
+// Au collège, séparer les périodes historiques et réserver les questions
+// de masse volumique et de notation chimique à partir de la quatrième.
+const history = facts.reperes[2]
+const science = facts.sciences[2]
+const fifthHistory = [
+  facts.reperes[1][6], history[4], facts.reperes[1][5],
+  ['Quel océan longe la côte est de l’Afrique ?', 'L’océan Indien', 'Il borde notamment le Kenya et la Tanzanie.'],
+  ['Sur quel continent se trouve la Chine ?', 'L’Asie', 'La Chine occupe une partie de l’Asie orientale.'],
+  ['Quel est le nom actuel de Constantinople ?', 'Istanbul', 'La ville se situe en Turquie, sur le Bosphore.'],
+  history[9], facts.reperes[1][15],
+  ['À quel siècle appartient l’année 800 ?', 'Au VIIIe siècle', 'Le VIIIe siècle va de 701 à 800.'],
+  ['Quel roi de France est surnommé le Roi-Soleil ?', 'Louis XIV', 'Il choisit le soleil comme emblème.'],
+  ['Comment appelle-t-on les ateliers qui reproduisaient les livres à la main dans les monastères médiévaux ?', 'Les scriptoria', 'Les moines copistes y copiaient des manuscrits.'],
+  ['Quel roi de France remporte la bataille de Marignan en 1515 ?', 'François Ier', 'Cette victoire a lieu en Italie au début de son règne.'],
+  history[15], history[17],
+  ['À quel siècle appartient l’année 1492 ?', 'Au XVe siècle', 'Le XVe siècle commence en 1401 et finit en 1500.'],
+  ['Quel navigateur portugais rejoint l’Inde en 1498 en contournant l’Afrique ?', 'Vasco de Gama', 'Il atteint Calicut après avoir doublé le cap de Bonne-Espérance.'],
+  ['Dans quel empire Charlemagne fait-il aménager son palais d’Aix-la-Chapelle ?', 'L’Empire carolingien', 'Charlemagne y installe sa résidence principale.'],
+  ['À quelle religion se rattache la Réforme de Luther au XVIe siècle ?', 'Au christianisme', 'Ce mouvement est à l’origine du protestantisme luthérien.'],
+]
+const fourthHistory = [
+  history[5], history[3], history[4], facts.reperes[1][7], facts.reperes[1][2], facts.reperes[1][10],
+  history[8], history[10], facts.reperes[1][14], facts.reperes[1][4],
+  ['En quelle année Napoléon Ier est-il sacré empereur ?', '1804', 'La cérémonie se déroule le 2 décembre à Paris.'],
+  ['Quel océan borde la côte ouest des États-Unis continentaux ?', 'L’océan Pacifique', 'La Californie se situe sur sa rive orientale.'],
+  history[16], history[17],
+  ['À quel siècle appartient l’année 1848 ?', 'Au XIXe siècle', 'Ce siècle s’étend de 1801 à 1900.'],
+  ['Quelle République française est proclamée le 4 septembre 1870 ?', 'La Troisième République', 'Elle succède au Second Empire.'],
+  ['Quel texte français sur les droits est adopté le 26 août 1789 ?', 'La Déclaration des droits de l’homme et du citoyen', 'Ce texte affirme notamment l’égalité en droits.'],
+  ['Quel canal permet de passer par bateau de l’Atlantique au Pacifique à travers l’Amérique centrale ?', 'Le canal de Panama', 'Il traverse l’isthme de Panama.'],
+]
+const fifthScience = [
+  science[4], facts.sciences[1][0], facts.sciences[1][1], facts.sciences[1][2], facts.sciences[1][5], facts.sciences[1][14],
+  facts.sciences[1][8], facts.sciences[1][11], facts.sciences[1][12], facts.sciences[1][13], facts.sciences[1][15], facts.sciences[1][16],
+  science[11], science[12], science[13],
+  ['Dans un mélange d’eau et de sel dissous, quelle substance est le solvant ?', 'L’eau', 'Le sel se dissout dans l’eau. Le sel est le soluté.'],
+  ['Quelle masse obtient-on en faisant fondre entièrement 100 g de glace sans perte ?', '100 g', 'La masse se conserve lors du changement d’état.'],
+  ['Une lampe en bon état reliée à une pile adaptée dans un circuit simple peut-elle briller si le circuit est ouvert ?', 'Non', 'L’ouverture du circuit empêche le courant de circuler.'],
+]
+const selected = {
+  '5e': {reperes:fifthHistory, sciences:fifthScience},
+  '4e': {reperes:fourthHistory, sciences:science},
+}
+
 export function world(id, grade, level) {
   const cycle = ['CP','CE1','CE2'].includes(grade) ? 0 : ['CM1','CM2','6e'].includes(grade) ? 1 : 2
-  return facts[id][cycle].slice(level*6,level*6+6).map(([prompt,answer,explanation]) =>
+  const rows = selected[grade]?.[id] ?? facts[id][cycle]
+  return rows.slice(level*6,level*6+6).map(([prompt,answer,explanation]) =>
     ({ data:{prompt}, prompt, answer, explanation }))
 }

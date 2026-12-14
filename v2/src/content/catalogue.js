@@ -3,7 +3,7 @@ import { grades } from '../domain/family.js'
 import { alignment } from './references.js'
 
 export const year = '2026-2027'
-export const version = 2
+export const version = 3
 export const subjects = {
   maths: 'Mathématiques', francais: 'Français', culture: 'Culture générale',
 }
@@ -69,8 +69,9 @@ export function catalogue(grade) {
   return definitions.filter(([, , levels]) => levels.includes(grade))
     .map(([id, label, , chapter, subject = 'maths', status = 'disponible']) => {
       return {
-        id, label, chapter, subject, grade, status, version, year,
-        ...alignment(grade,subject,chapter),
+        id, label:grade==='6e' && id==='priorites' ? 'Calculs avec parenthèses' : label,
+        chapter, subject, grade, status, version, year,
+        ...alignment(grade,subject,chapter,id,status),
         origin: id === 'arrondi' ? 'V2' : 'V1 adaptée',
       }
     })

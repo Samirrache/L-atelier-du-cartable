@@ -6,9 +6,35 @@ Dossier de développement uniquement, hors de v2/ et de tout précache.
 
 ## État des preuves
 
-Les sept arrêtés du BO, les trois pages de cycle Éduscol et la page du calendrier ont été consultés par ChatGPT le 14/12/2026. Les 15 PDF listés ci-dessous ont été ouverts dans le lecteur web (liens et nombre de pages vérifiés). Le téléchargement des octets originaux dans l'environnement de travail a échoué ; aucun PDF original n'est donc archivé ici à cette date. La page générale des repères annuels (6910) n'a pas pu être ouverte lors de cette vérification ; ne pas la déclarer consultée.
+**Mise à jour P1 du 14 décembre 2026.** Les huit PDF transmis ont été lus localement. Les [empreintes SHA-256](SHA256SUMS.txt) concordent pour les 289 pages réparties entre sept programmes et le calendrier. Le [rapport documentaire](../../LOT_4_P1.md) et le [catalogue](../../lot-4/catalogue-2026-2027.csv) distinguent les objectifs annuels, révisions, objectifs de cycle et rapprochements thématiques. Aucune relecture enseignante qualifiée n’est attestée.
 
-Ce dossier est un index de sources et une synthèse documentaire, pas une copie officielle des programmes, ni une validation des 131 rattachements notion-classe, ni une validation enseignante. Les états du catalogue restent à contrôler. Les dates de consultation de ChatGPT ne sont pas celles de Codex.
+L’index initial (commit `2f60d04`) rapporte que ChatGPT a consulté les sept arrêtés, les trois pages de cycle et le calendrier, et ouvert les quinze PDF dans le lecteur web le 14 décembre. Le présent contrôle local porte sur les huit fichiers reçus uniquement. L’accès à la page 6910 des repères annuels reste à confirmer. Les annexes P2 restent à obtenir.
+
+### Provenance et intégrité
+
+Fichier transmis le 14 décembre 2026, `Cartable_Programmes_2026-2027_P1.zip`, SHA-256 `6adbbdede599f35642fa9862d1771bae01be46e779a2dab36ffd17cf8e2a3bdd`. Les empreintes vérifient l’identité des octets reçus avec le lot fourni. Elles ne constituent pas une signature du ministère.
+
+| Document reçu | Éditeur et référence | Usage 2026–2027 |
+|---|---|---|
+| Français et mathématiques 2024, cycle 2 | Ministère, MENE2415135A, annexes 3 et 4 | CP à CE2 |
+| Français et mathématiques 2025, cycle 3 | Ministère, MENE2504620A | CM1, CM2 et 6e |
+| Français et mathématiques 2026, cycle 4 | Ministère, MENE2602912A, annexes 1 et 2 | 5e uniquement |
+| Cycle 4 de 2020 | Ministère, MENE2018714A, annexe 3 | Français et mathématiques de 4e et 3e, contexte des quiz de cycle 4 |
+| Calendrier de juillet 2026 | Éduscol, document 129025, sans NOR | Pages 1 et 2 pour les rentrées du CP à la 3e, page 3 pour le lycée et la légende |
+
+Le titre interne du calendrier mentionne par erreur un livret d’EMC de 5e. Le titre visible, la date 07.2026 et les trois tableaux identifient le calendrier. Lire les flèches dans leur colonne d’année en conservant la mise en page.
+
+Reproduire le contrôle depuis ce dossier avec Python 3 et les utilitaires Poppler, hors connexion. Le script compare le ZIP, son manifeste et les huit fichiers avec les empreintes enregistrées, contrôle les paginations et détecte toute page sans texte extractible. Il ne génère aucun fichier.
+
+```sh
+python3 verifier_p1.py /chemin/Cartable_Programmes_2026-2027_P1.zip
+```
+
+### Réutilisation
+
+Aucune licence explicite de redistribution intégrale identifiée dans les pièces reçues. Le programme 2020 porte une mention de droits du ministère. L’accès aux mentions légales du ministère et d’Éduscol a été refusé par le proxy (403). La possibilité de republier tous les éléments des huit originaux, notamment les éventuels apports de tiers, reste à établir. Pour la suite du contrôle juridique, consulter les articles L321-1, L321-2 et L322-1 du code des relations entre le public et l’administration et les conditions propres aux éditeurs.
+
+Les originaux ont été extraits et étudiés en dehors du dépôt. La bibliothèque versionnée conserve les liens, l’attribution, les dates, les empreintes et les notes de synthèse rédigées pour le projet. Ne déposer les PDF eux-mêmes qu’après confirmation des droits. Les PDF et les extractions de texte sont exclus de la distribution de l’application.
 
 ## Calendrier vérifié
 
@@ -43,7 +69,7 @@ Le nouveau français/mathématiques du cycle 4 s'applique en 4e en 2027, puis en
 
 ## Annexes PDF originales — liens directs vérifiés
 
-Tous les fichiers sont à récupérer : aucun original n'est stocké dans ce commit. Les noms locaux sont proposés pour faciliter l'archivage. Priorité P1 : français/mathématiques, calendrier ; P2 : repères et sciences, pour les extensions et la culture générale.
+Les noms P1 sont ceux du ZIP contrôlé. Les noms P2 restent proposés. Les URL proviennent de l’index initial. Le calendrier fixe les dates de transition, sans fournir les objectifs disciplinaires manquants.
 
 | Priorité | Nom local proposé | Pages | PDF original |
 |---|---|---:|---|

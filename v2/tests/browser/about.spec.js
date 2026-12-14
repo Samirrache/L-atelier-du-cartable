@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs'
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { sources } from '../../src/content/references.js'
@@ -52,4 +53,65 @@ test('sources hors ligne depuis Parents, consultation volontaire au clavier et p
   await expect(page.locator('#coverage')).toContainText('Hors progression annuelle')
   expect(outside).toEqual([])
   expect(await page.pageErrors()).toEqual([])
+})
+
+test('les 131 fiches documentaires se consultent hors ligne sans archiver les originaux', async ({page,context})=>{
+  await page.setViewportSize({width:360,height:800})
+  await page.goto('/#parents')
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await context.setOffline(true)
+  await page.reload()
+  await page.locator('#about summary').click()
+  await expect(page.locator('#review-counts')).toContainText('48 objectifs')
+  await expect(page.locator('#review-counts')).toContainText('33 révisions')
+  const result = await page.evaluate(async ()=>{
+    const grade = document.querySelector('#source-grade')
+    const topic = document.querySelector('#source-topic')
+    const detail = document.querySelector('#source-detail')
+    const notes = {}
+    for(const g of grade.options) {
+      grade.value=g.value
+      grade.dispatchEvent(new Event('change'))
+      for(const t of topic.options) {
+        topic.value=t.value
+        topic.dispatchEvent(new Event('change'))
+        if(document.documentElement.scrollWidth>innerWidth) throw new Error(t.value)
+        notes[g.value+'-'+t.value]=detail.textContent
+      }
+    }
+    const urls = []
+    for(const name of await caches.keys()) {
+      const cache = await caches.open(name)
+      for (const req of await cache.keys()) {
+        const response = await cache.match(req)
+        urls.push(req.url)
+        if(response.headers.get('Content-Type')?.includes('application/pdf')) throw new Error(req.url)
+      }
+    }
+    return {notes,urls}
+  })
+  expect(Object.keys(result.notes)).toHaveLength(131)
+  expect(result.notes['CM1-fraction']).toContain('Mathématiques, cycle 3 (2025), p. 6')
+  expect(result.notes['5e-relatifs']).toContain('cycle 4 (2026), p. 8')
+  expect(result.notes['4e-pythagore']).toContain('cycle 4 (2020), p. 135')
+  expect(result.notes['CE2-sciences']).toContain('Seul le calendrier')
+  expect(result.urls.length).toBeGreaterThan(5)
+  expect(result.urls.join('\n')).not.toMatch(/\.pdf($|[?#\n])|\.zip|\.csv|\/docs\/|\/programmes\/|education\.gouv\.fr/i)
+  expect(await page.pageErrors()).toEqual([])
+})
+
+test('le build et le manifeste de précache excluent la bibliothèque documentaire',()=>{
+  const files = readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.isFile())
+  const worker = readFileSync('dist/sw-v2.js','utf8')
+  const manifest = JSON.parse(worker.split('\n')[0].slice('const assets = '.length))
+  expect(Object.keys(manifest).length).toBe(files.length-1)
+  for(const entry of files) {
+    const path = entry.parentPath+'/'+entry.name
+    const bytes = readFileSync(path)
+    expect(path).not.toMatch(/programmes|SHA256SUMS|\.(pdf|zip|csv|md)$/i)
+    expect(bytes.subarray(0,5).toString()).not.toBe('%PDF-')
+    if(/\.(js|html|css)$/.test(path)){
+      expect(bytes.toString()).not.toMatch(/docs\/programmes|calendrier-2026\.pdf|20\d\d-c[234][^/]*?\.pdf|Cartable_Programmes_|JVBERi0[A-Za-z0-9+/]{64}/)
+    }
+  }
 })
