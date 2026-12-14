@@ -63,6 +63,80 @@
           <img src="/icons/star.svg" alt="">
         </a>
       </div>
+      <section id="paper" class="family" hidden>
+        <h2 tabindex="-1"><img src="/icons/printer.svg" alt="">Mes fiches</h2>
+        <p id="paper-context"></p>
+        <p class="pencil">Un crayon, une feuille et c’est parti ! Continue à t’entraîner à écrire à la main.</p>
+        <form class="panel" id="builder" autocomplete="off">
+          <div class="field-grid">
+            <label>Classe de la fiche<select id="paper-grade"></select></label>
+            <label>Matière<select id="paper-subject"></select></label>
+          </div>
+          <fieldset>
+            <legend>Notions à travailler</legend>
+            <div id="topics"></div>
+          </fieldset>
+          <div class="field-grid">
+            <label>Nombre de questions
+              <input id="amount" type="number" inputmode="numeric" min="1" value="8" required>
+            </label>
+            <label>Difficulté<select id="difficulty"></select></label>
+          </div>
+          <p>Choisis au moins une question par notion. Les petites banques peuvent entraîner des reprises.</p>
+          <button class="action">Générer la fiche</button>
+          <details>
+            <summary>Couverture et relecture</summary>
+            <p id="coverage"></p>
+            <p>Catalogue partiel 2026–2027. Certaines notions servent à réviser les acquis des années précédentes. Les exercices restent à relire par des enseignants.</p>
+          </details>
+        </form>
+        <section class="panel" id="print-options">
+          <h3>Présentation</h3>
+          <div class="field-grid">
+            <label>Imprimer ou exporter
+              <select id="mode">
+                <option value="both">Fiche et corrigé</option>
+                <option value="sheet">Fiche seule</option>
+                <option value="answers">Corrigé seul</option>
+              </select>
+            </label>
+            <label>Couleurs
+              <select id="palette"><option value="color">Couleur</option><option value="mono">Noir et blanc</option></select>
+            </label>
+          </div>
+          <label class="check"><input id="score" type="checkbox">Afficher le barème (1 point par question)</label>
+          <details>
+            <summary>Personnaliser l’en-tête facultatif</summary>
+            <label>Titre<input id="paper-title" maxlength="70" spellcheck="false" autocomplete="off"></label>
+            <div class="field-grid">
+              <label>Prénom<input id="paper-name" maxlength="32" spellcheck="false" autocomplete="off"></label>
+              <label>Date<input id="paper-date" maxlength="24" placeholder="Ex. lundi 14 décembre" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <p>Ces champs restent sur cet écran. Les impressions et fichiers téléchargés peuvent contenir des informations personnelles.</p>
+          </details>
+        </section>
+        <p id="paper-error" role="alert"></p>
+        <section id="preview" hidden>
+          <h3 tabindex="-1">Aperçu A4</h3>
+          <p id="stats" role="status"></p>
+          <div class="paper-buttons">
+            <button id="print" class="action">Imprimer</button>
+            <button id="pdf" class="action">Télécharger le PDF</button>
+            <button id="again" class="cancel">Régénérer</button>
+          </div>
+          <p>Pour imprimer, choisis le format A4 sans en-tête ni pied de page du navigateur.</p>
+          <details><summary>Lire en texte agrandi</summary><ol id="reading"></ol></details>
+          <div id="pages"></div>
+          <details>
+            <summary>Signaler une erreur pédagogique (affiche la réponse)</summary>
+            <label>Question concernée<select id="issue-index"></select></label>
+            <label>Rapport sans données personnelles<textarea id="issue" readonly></textarea></label>
+            <button id="copy" class="cancel">Copier le rapport</button>
+            <p id="copied" role="status"></p>
+          </details>
+        </section>
+        <a class="cancel" href="#accueil">Retour à l’accueil</a>
+      </section>
       <section id="pending" hidden>
         <h2 tabindex="-1"></h2>
         <p>Cette rubrique sera disponible prochainement.</p>
@@ -109,6 +183,38 @@
             <h3>Prochainement</h3>
             <p>Bilans pédagogiques, devoirs, sauvegarde et restauration seront disponibles dans de prochains lots.</p>
           </section>
+          <details id="about" class="panel">
+            <summary>À propos et sources pédagogiques</summary>
+            <div class="about-intro">
+              <img src="/icons/backpack.svg" alt="">
+              <div><h3>L’Atelier du Cartable</h3><span>Version 2 · Lot 4 · Année scolaire <span id="school-year"></span></span></div>
+            </div>
+            <p>L’Atelier du Cartable est un outil pédagogique complémentaire, conçu pour aider les enfants à apprendre, à s’entraîner et à progresser à leur rythme.</p>
+            <p>Il ne remplace en aucun cas l’enseignement scolaire, les méthodes pédagogiques des enseignants ni la pratique de l’écriture manuscrite sur papier.</p>
+            <p>L’utilisation du crayon, du cahier et des fiches imprimées reste essentielle au développement des apprentissages.</p>
+            <h3>Ce que couvrent les fiches</h3>
+            <p id="scope"></p>
+            <p>La couverture est partielle et varie selon la classe. Les questions de culture générale ne suivent pas une progression annuelle.</p>
+            <h3>Sources pédagogiques</h3>
+            <p class="source-note">Le <time datetime="2026-12-14">14 décembre 2026</time>, nous avons étudié sept programmes et le calendrier d’application. <span id="review-counts"></span> Les repères annuels de 4e et de 3e restent à vérifier. Les exercices attendent une relecture enseignante.</p>
+            <p>Pour la culture générale, les programmes d’histoire-géographie et de sciences des cycles 2 et 3 restent à consulter. Au cycle 4, les références situent les thèmes des quiz.</p>
+            <div class="field-grid">
+              <label>Classe à consulter<select id="source-grade"></select></label>
+              <label>Notion<select id="source-topic"></select></label>
+            </div>
+            <div id="source-detail" aria-live="polite" aria-atomic="true"></div>
+            <p>Seule l’ouverture des liens officiels dans un nouvel onglet nécessite Internet.</p>
+            <h4>Éduscol</h4>
+            <ul id="eduscol"></ul>
+            <h4>Bulletin officiel</h4>
+            <ul id="bulletins"></ul>
+            <p>L’Atelier du Cartable est une application indépendante, non affiliée au ministère de l’Éducation nationale.</p>
+            <footer>
+              <strong>Créé par Samir RACHEDI</strong>
+              <p>« Parce que chaque enfant mérite d’apprendre à son rythme. »</p>
+              <p>« Une application gratuite, sans publicité et sans abonnement. »</p>
+            </footer>
+          </details>
           <details class="panel">
             <summary>Paramètres, technique et confidentialité</summary>
             <p>Les profils et le code de protection restent dans ce navigateur. Privilégiez un pseudonyme. Aucune transmission des informations des enfants.</p>

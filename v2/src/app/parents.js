@@ -1,6 +1,7 @@
 import { avatars, grades } from '../domain/family.js'
 import { makeLock, attempt } from '../domain/pin.js'
 import { storageMessage } from '../storage/database.js'
+import { initSheets } from './sheets.js'
 import { navigate } from './navigation.js'
 
 const el = selector => document.querySelector(selector)
@@ -58,10 +59,12 @@ export async function startFamily(db) {
   let epoch = 0
   let pending = false
   const channel = db && 'BroadcastChannel' in window ? new BroadcastChannel('cartable-v2-family') : null
+  const syncSheets = initSheets(db)
   setupFields()
 
   function render() {
     const current = !guest && state.children.find(item => item.id === state.active)
+    syncSheets(current || null)
     el('#hello').textContent = current ? 'Bonjour ' + current.name + ' !' : 'Bonjour !'
     el('#level').textContent = current ? current.grade + ' · Mon espace' : 'Mode invité'
     el('.avatar').src = avatarPath(current ? current.avatar : 'backpack')
@@ -280,6 +283,7 @@ export async function startFamily(db) {
   }
   el('#guest').onclick = () => {
     guest = true
+    syncSheets(null,true)
     location.hash = 'accueil'
   }
   el('#add').onclick = () => editProfile()

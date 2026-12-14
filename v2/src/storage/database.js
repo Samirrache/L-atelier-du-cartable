@@ -42,6 +42,7 @@ export function openStorage(onChange = () => {}) {
           if (!validKey(profileId)) throw new TypeError('Identifiant invalide')
           return {
             read: key => snapshot(db, profileId, key),
+            commitActive: (key, revision, value) => snapshot(db, profileId, key, { revision, value, active:true }),
             commit: (key, revision, value) => snapshot(db, profileId, key, { revision, value }),
           }
         },
@@ -68,6 +69,15 @@ function snapshot(db, profileId, key, change) {
       if (deleted.result) {
         failure = new DOMException('Profil supprimé', 'ConflictError')
         tx.abort()
+      }
+    }
+    if (change?.active) {
+      const selection = tx.objectStore('family').get('local')
+      selection.onsuccess = () => {
+        if (selection.result?.active !== profileId) {
+          failure = new DOMException('Profil changé', 'ConflictError')
+          tx.abort()
+        }
       }
     }
     const request = store.get([profileId, key])

@@ -1,0 +1,78 @@
+import { grades } from '../domain/family.js'
+
+import { alignment } from './references.js'
+
+export const year = '2026-2027'
+export const version = 3
+export const subjects = {
+  maths: 'Mathématiques', francais: 'Français', culture: 'Culture générale',
+}
+export const difficulties = ['Facile', 'Intermédiaire', 'Difficile']
+
+export const chapters = {
+  numbers: 'Nombres et calculs', problems: 'Problèmes', measures: 'Grandeurs et mesures',
+  geometry: 'Géométrie', algebra: 'Calcul littéral', reading: 'Lecture et lexique',
+  grammar: 'Étude de la langue', world: 'Espace et temps', science: 'Sciences',
+}
+
+const primary = grades.slice(0, 5)
+const ce = grades.slice(1, 3)
+const cm = grades.slice(3, 5)
+const middle = grades.slice(5)
+const upper = grades.slice(7)
+const cp = ['CP']
+
+const definitions = [
+  ['addition', 'Additions', primary, 'numbers'],
+  ['soustraction', 'Soustractions', primary, 'numbers'],
+  ['complement', 'Compléments', cp, 'numbers'],
+  ['comparaison', 'Comparer deux nombres', cp, 'numbers'],
+  ['suite', 'Suites de nombres', cp, 'numbers'],
+  ['billes', 'Réunir deux collections', cp, 'problems'],
+  ['produit', 'Multiplications', [...ce, ...cm], 'numbers'],
+  ['decomposition', 'Décomposer un entier', ce, 'numbers'],
+  ['double', 'Doubles et moitiés', ce, 'numbers'],
+  ['monnaie', 'Rendre la monnaie', ce, 'problems'],
+  ['conversion', 'Conversions', [...ce, ...cm], 'measures'],
+  ['decimaux', 'Addition de décimaux', [...cm, '6e'], 'numbers'],
+  ['echelle', 'Multiplier par 10, 100 ou 1 000', [...cm, '6e'], 'numbers'],
+  ['fraction', 'Fraction d’une quantité', [...cm, ...middle], 'numbers'],
+  ['division', 'Division euclidienne', [...cm, '6e'], 'numbers'],
+  ['proportion', 'Prix proportionnels', [...cm, ...middle], 'problems'],
+  ['rectangle', 'Aire et périmètre', [...cm, '6e'], 'geometry'],
+  ['priorites', 'Priorités opératoires', middle, 'numbers'],
+  ['somme', 'Addition de fractions', middle, 'numbers'],
+  ['duree', 'Durées', [...cm, ...middle], 'measures'],
+  ['remise', 'Pourcentages', middle, 'problems'],
+  ['angle', 'Angles d’un triangle', middle, 'geometry'],
+  ['relatifs', 'Entiers relatifs', grades.slice(6), 'numbers'],
+  ['equation', 'Équations du premier degré', upper, 'algebra'],
+  ['developper', 'Développer et factoriser', upper, 'algebra'],
+  ['pythagore', 'Théorème de Pythagore', upper, 'geometry'],
+  ['puissances', 'Puissances de dix', upper, 'numbers'],
+  ['scientifique', 'Écriture scientifique', upper, 'numbers'],
+  ['arrondi', 'Arrondir un décimal', middle, 'numbers'],
+  ['graphie', 'Compléter un mot', cp, 'reading', 'francais'],
+  ['alphabet', 'Ordre alphabétique', primary, 'reading', 'francais'],
+  ['accord', 'Accord de l’adjectif', grades.slice(1), 'grammar', 'francais'],
+  ['conjugaison', 'Conjuguer un verbe', grades.slice(1), 'grammar', 'francais'],
+  ['reperes', 'Repères dans le temps et l’espace', grades, 'world', 'culture'],
+  ['sciences', 'Observer et comprendre', grades, 'science', 'culture'],
+  ['analyse', 'Analyse grammaticale', grades.slice(1), 'grammar', 'francais', 'à vérifier'],
+  ['homophones', 'Homophones', grades.slice(1), 'grammar', 'francais', 'à vérifier'],
+  ['audio', 'Compréhension orale', grades, 'reading', 'francais', 'à développer'],
+]
+
+export function catalogue(grade) {
+  const index = grades.indexOf(grade)
+  if (index < 0) throw new RangeError('Classe inconnue')
+  return definitions.filter(([, , levels]) => levels.includes(grade))
+    .map(([id, label, , chapter, subject = 'maths', status = 'disponible']) => {
+      return {
+        id, label:grade==='6e' && id==='priorites' ? 'Calculs avec parenthèses' : label,
+        chapter, subject, grade, status, version, year,
+        ...alignment(grade,subject,chapter,id,status),
+        origin: id === 'arrondi' ? 'V2' : 'V1 adaptée',
+      }
+    })
+}
