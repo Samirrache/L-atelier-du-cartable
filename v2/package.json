@@ -1,0 +1,27 @@
+{
+  "name": "atelier-cartable-v2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node pwa/build.js",
+    "preview": "vite preview",
+    "test": "vitest run tests/unit",
+    "e2e": "playwright test",
+    "check": "npm test && npm run build && npm run e2e"
+  },
+  "devDependencies": {
+    "@fontsource-variable/fredoka": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource/patrick-hand": "5.3.1",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
+    "fake-indexeddb": "6.2.9",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}
