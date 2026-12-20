@@ -110,6 +110,8 @@ function snapshot(db, profileId, key, change, active = false, draftKey) {
           if (previous?.value?.version!==1 || previous.value.status!=='question' ||
               next.id!==previous.value.id || next.revision!==revision) conflict()
           if (!validStoredDraft(previous,next)) throw new TypeError('Brouillon incompatible avec la séance')
+          if (current && previous.value.mode==='game' && next.writer!==draft.writer &&
+              next.base!==draft.updated) conflict()
           // Un retardateur dans un autre onglet ne doit pas écraser une saisie plus récente.
           // Une autre vue ne peut effacer les aides déjà consultées.
           if (current && ((draft.hints ?? 0)>(next.hints ?? 0) || (draft.work?.length && !next.work?.length))) conflict()

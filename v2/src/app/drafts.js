@@ -29,7 +29,7 @@ export function bindDraft(form, view, client, profileId, reload) {
   const retry = document.createElement('button')
   retry.type = 'button'
   retry.className = 'cancel'
-  retry.textContent = 'Relire la séance'
+  retry.textContent = view.mode==='game'?'Relire la partie':'Relire la séance'
   retry.hidden = true
   retry.onclick = reload
   form.append(retry)
@@ -88,7 +88,7 @@ export function bindDraft(form, view, client, profileId, reload) {
     if (worker?.scriptURL!==location.origin+'/sw-v2.js') return
     const {id,revision} = view
     try {
-      worker.postMessage({type:'save-interactive-draft-v1',profileId,draft:{id,revision,updated,fields,hints,work}})
+      worker.postMessage({type:'save-interactive-draft-v1',profileId,draft:{id,revision,updated,fields,hints,work,...view.lineage}})
       relayed = updated
     } catch { /* La transaction de la page a déjà été lancée. */ }
   }

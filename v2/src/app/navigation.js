@@ -4,12 +4,14 @@ const heading = pending.querySelector('h2')
 const tabs = document.querySelectorAll('nav a')
 const links = [...tabs, ...document.querySelectorAll('.cards a'), document.querySelector('.switch')]
 const interactive = document.querySelector('#interactive')
+const games = document.querySelector('#games')
 const paper = document.querySelector('#paper')
 const parents = document.querySelector('#parents')
 const profiles = document.querySelector('#profiles')
 
 export function interactiveTitle(hash) {
   const link = links.find(item => item.hash === hash)
+  document.querySelector('#games-link').hidden = hash!=='#entrainement'
   const title = link.querySelector('strong').textContent
   interactive.querySelector('h2').replaceChildren(link.querySelector('img').cloneNode(),title)
   document.title = title + ' — L’Atelier du Cartable V2'
@@ -17,13 +19,13 @@ export function interactiveTitle(hash) {
 
 export function navigate(onRoute) {
   function render(moveFocus) {
-    const link = links.find(item => item.hash === location.hash) ?? tabs[0]
-    const section = link.hash === '#parents' ? parents : link.hash === '#profils' ? profiles :
+    const link = location.hash==='#jeux'?document.querySelector('#games-link'):links.find(item => item.hash === location.hash) ?? tabs[0]
+    const section = link.hash==='#jeux'?games:link.hash === '#parents' ? parents : link.hash === '#profils' ? profiles :
       ['#entrainement','#evaluation'].includes(link.hash) ? interactive :
       link.hash === '#fiches' ? paper : link === tabs[0] ? home : pending
     if (section === interactive) interactiveTitle(link.hash)
     if (section === pending) heading.textContent = (link.querySelector('strong') ?? link).textContent.trim()
-    for (const view of [home, pending, parents, profiles, paper, interactive]) view.hidden = view !== section
+    for (const view of [home, pending, parents, profiles, paper, interactive, games]) view.hidden = view !== section
     const target = section.querySelector('h2')
     const title = section === home ? 'Accueil' : target.textContent
     document.title = title + ' — L’Atelier du Cartable V2'

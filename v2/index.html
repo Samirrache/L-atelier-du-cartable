@@ -65,6 +65,7 @@
       </div>
       <section id="interactive" class="family" hidden>
         <h2 tabindex="-1"></h2>
+        <a id="games-link" href="#jeux" hidden><img src="/icons/bullseye.svg" alt=""><strong>Atelier des jeux</strong><span aria-hidden="true">→</span></a>
         <div id="session-stage"></div>
         <form id="session-setup" class="panel" autocomplete="off" hidden>
           <fieldset id="session-modes">
@@ -102,6 +103,17 @@
         <p id="session-alert" role="alert" tabindex="-1"></p>
         <a class="back-home" href="#accueil">Retour à l’accueil</a>
       </section>
+      <section id="games" class="family" hidden>
+        <h2 tabindex="-1"><img src="/icons/bullseye.svg" alt="">Atelier des jeux</h2>
+        <div id="game-stage"></div>
+        <p id="game-alert" role="alert" tabindex="-1"></p>
+        <div id="game-print" aria-hidden="true"></div>
+      </section>
+      <dialog id="game-confirm" aria-labelledby="game-confirm-title">
+        <h2 id="game-confirm-title"></h2>
+        <button type="button" class="cancel" autofocus>Continuer à jouer</button>
+        <button type="button" class="danger"></button>
+      </dialog>
       <dialog id="stop-session" aria-labelledby="stop-title">
         <h2 id="stop-title">Abandonner la séance ?</h2>
         <p>Les réponses de cette séance seront effacées. Tu ne recevras aucune note.</p>
