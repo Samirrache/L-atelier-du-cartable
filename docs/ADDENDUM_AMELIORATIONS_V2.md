@@ -1,12 +1,14 @@
 # L’Atelier du Cartable — V2
-## Addendum fonctionnel : 24 décisions complémentaires
+## Addendum fonctionnel : 25 décisions complémentaires
 **14 décembre 2026 — Créé par Samir RACHEDI**
 
-Statut : 21 améliorations retenues, 3 refusées, issues des échanges de conception du 14 décembre 2026. Le présent addendum complète le [cahier des charges historique](CAHIER_DES_CHARGES_V2.md) et l'[addendum du lot 4](ADDENDUM_LOT_4.md). Il ne réécrit pas les 22 décisions historiques, ne constitue pas une recette et n’autorise aucun développement, aucune fusion ni aucun déploiement.
+Mise à jour du 20 décembre 2026 : ajout de la décision A25, sans modification du périmètre des lots déjà validés.
+
+Statut : 22 améliorations retenues, 3 refusées, issues des échanges de conception du 14 décembre 2026 et de la décision complémentaire A25. Le présent addendum complète le [cahier des charges historique](CAHIER_DES_CHARGES_V2.md) et l'[addendum du lot 4](ADDENDUM_LOT_4.md). Il ne réécrit pas les 22 décisions historiques, ne constitue pas une recette et n’autorise aucun développement, aucune fusion ni aucun déploiement.
 
 ## 1. Registre des décisions
 
-Les numéros A01 à A24 sont indépendants des 22 décisions historiques. Les rattachements aux lots sont une organisation de travail proposée ; ils ne changent pas le périmètre de la PR 4 en cours.
+Les numéros A01 à A25 sont indépendants des 22 décisions historiques. Les rattachements aux lots sont une organisation de travail proposée ; ils ne changent pas le périmètre de la PR 4 en cours.
 
 | ID | Décision | Statut | Lot de rattachement |
 |---|---|---|---|
@@ -34,6 +36,7 @@ Les numéros A01 à A24 sont indépendants des 22 décisions historiques. Les ra
 | A22 | Mode d’impression économie d’encre supplémentaire | Refusée | Aucun |
 | A23 | Guide des parents | Retenue | 12 |
 | A24 | Nous contacter par e-mail | Retenue | 12 |
+| A25 | Partager le lien de l’application | Retenue | 12 |
 
 ## 2. Exigences fonctionnelles détaillées
 
@@ -109,6 +112,9 @@ Dans Parents, à côté de Nous contacter et À propos : consulter un guide int�
 ### A24 — Nous contacter
 Dans Parents : e-mail volontaire vers une adresse dédiée à définir et valider avant publication. Motifs : problème technique, erreur pédagogique, suggestion, question, petit mot. Message libre et inclusion facultative de la version ; préparer un e-mail dans la messagerie du parent, jamais envoyer automatiquement. Capture jointe manuellement si souhaitée ; conseiller de masquer toute donnée d’enfant. Ne préremplir aucun prénom, réponse, résultat, historique, identifiant de profil ou autre donnée personnelle d’enfant. Aucun serveur de contact, formulaire distant, télémétrie ni collecte automatique. Internet requis pour l’envoi effectif. Prévoir une solution de copie de l’adresse et du message si aucune messagerie n’est configurée ; ne pas annoncer un envoi réussi sans preuve. Adresse dédiée non encore choisie, ne pas inventer de coordonnées. Mettre à jour la notice de confidentialité pour expliquer l’échange volontaire par e-mail.
 
+### A25 — Partager le lien de l’application
+Dans Parents et À propos : proposer un bouton de partage volontaire du lien public canonique de la V2, une fois l’adresse finale validée. Utiliser le partage natif de l’appareil lorsque disponible et offrir une solution de copie du lien (y compris en cas d’indisponibilité du partage natif). Message proposé : « Découvrez L’Atelier du Cartable, une application éducative gratuite du CP à la 3e pour apprendre, s’entraîner et créer des fiches à imprimer. » Aucun prénom, résultat, identifiant de profil, paramètre de suivi ni autre donnée d’enfant. Aucun envoi automatique, service de partage tiers intégré, télémétrie ou collecte ajoutée. Le partage reste déclenché par une action de l’utilisateur ; l’envoi effectif dépend de l’application choisie. Vérifier les alternatives de copie, le fonctionnement sur mobile et ordinateur, l’absence de données personnelles dans le texte ou le lien et les cas d’annulation. Réalisation au lot 12, après validation de l’URL publique. La mesure éventuelle de popularité se limite aux statistiques agrégées déjà disponibles chez l’hébergeur, sans ajouter de mécanisme de suivi à l’application.
+
 ## 3. Intégration dans les douze lots existants
 
 | Lot | Plan complémentaire et dépendances |
@@ -122,7 +128,7 @@ Dans Parents : e-mail volontaire vers une adresse dédiée à définir et valide
 | 9 | Récompenses déjà prévues, compatibles avec A02/A06/A17, sans obligation ni classement. |
 | 10 | A07, A08, A15 (affichage et conseils), A18 (accès parents), A19 (intégration des favoris). |
 | 11 | A21, accessibilité et sauvegarde des nouvelles entités, migrations et mise à jour sans perte. |
-| 12 | A23, A24, vérification de la couverture et des nouvelles fonctionnalités, recette finale et publication seulement sur autorisation. |
+| 12 | A23, A24, A25, vérification de la couverture et des nouvelles fonctionnalités, recette finale et publication seulement sur autorisation. |
 
 Les extensions du lot 4 ne doivent pas retarder sa clôture documentaire actuelle : leur calendrier précis et leurs PR seront décidés séparément selon les dépendances et le quota de développement. Aucun treizième lot n’est imposé. Les écrans montrés en discussion sont des maquettes de principe, non des remplacements de l’accueil officiel.
 
