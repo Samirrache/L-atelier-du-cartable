@@ -80,6 +80,7 @@ Pour reproduire la recette, exécuter `npm run check` dans `v2/` avec Node 24 et
 4. **Données du relais.** Le tableau de champs est recopié après validation pour exclure d’éventuelles propriétés supplémentaires. Le gestionnaire du worker a été testé avec des messages simulés de différentes origines, sources et révisions.
 5. **Recette de division.** Après abandon et rechargement, une première assertion cherchait un champ de division dans la nouvelle séance par défaut du profil CP. Le test sélectionne de nouveau la division en CM2 avant de vérifier que le champ est vide.
 6. **Compilation du service worker.** La première intégration du code compilé au préambule du worker interrompait son démarrage. La séparation explicite des deux instructions a rétabli son installation. Le démarrage hors ligne, l’intégrité des ressources et le report des mises à jour ont été rejoués avec succès.
+7. **Synchronisation du test de changement de profil.** La [première CI](https://github.com/Samirrache/L-atelier-du-cartable/actions/runs/50633074033) sur `70c4c69` a signalé un échec parmi les 48 scénarios Playwright. Le test ouvrait directement la rubrique pendant le changement de profil. Il attend désormais l’accueil et vérifie le pseudonyme sélectionné avant d’emprunter la carte. Cinq répétitions locales consécutives du scénario corrigé ont réussi. Cette correction concerne uniquement le test et la documentation.
 
 ### Contre-audit indépendant
 
