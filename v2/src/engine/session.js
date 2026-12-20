@@ -1,3 +1,6 @@
+import { interactiveCatalogue } from '../content/activities.js'
+import { illustrate } from './activities.js'
+import { guided } from './work.js'
 import { generate } from './sheet.js'
 import { choicesFor } from '../content/choices.js'
 import { isCorrect, responseText } from './answers.js'
@@ -14,10 +17,12 @@ export function startSession(previous, options, id, random = Math.random) {
     throw new DOMException('Une séance est déjà en cours', 'ConflictError')
   }
   const history = previous?.history ?? {}
-  const draw = generate({grade,notions,count,level}, history, random)
-  const questions = draw.questions.map(question=>({
-    ...question, choices:choicesFor(question,random),
-  }))
+  const draw = generate({grade,notions,count,level}, history, random, interactiveCatalogue)
+  const questions = draw.questions.map(question=>{
+    const visual = illustrate(question,random)
+    const prompt = question.notion==='ordre' ? question.prompt+' '+visual.items.join(' ; ')+'.' : question.prompt
+    return {...question,prompt,...(visual && {visual}),choices:choicesFor(question,random)}
+  })
   const session = {
     version:1, id, mode, grade, level, notions:[...notions], questions,
     status:'question', index:0, responses:[], history:{...history}, fresh:0,
@@ -39,12 +44,17 @@ function nextQuestion(session) {
   present(session)
 }
 
-function mark(session, input) {
+function mark(session, input, draft) {
   const question = session.questions[session.index]
   const answer = responseText(input)
   if (question.choices && !question.choices.includes(answer)) throw new TypeError('Choix non proposé')
   const correct = isCorrect(question,answer)
-  session.responses.push({answer, correct, earned:correct ? question.points : 0})
+  const response = {answer, correct, earned:correct ? question.points : 0}
+  if (session.mode!=='assessment') {
+    if (draft?.hints) response.hints = draft.hints
+    if (draft?.work?.length && guided({mode:session.mode,question})) response.steps = [...draft.work]
+  }
+  session.responses.push(response)
   if (session.responses.length===session.questions.length) {
     session.status='completed'
     const earned = session.responses.reduce((total,r)=>total+r.earned,0)
@@ -58,7 +68,7 @@ function mark(session, input) {
   }
 }
 
-export function transition(previous, action, input) {
+export function transition(previous, action, input, draft) {
   if (!previous || !['question','feedback'].includes(previous.status)) {
     throw new DOMException('Séance inactive','InvalidStateError')
   }
@@ -67,7 +77,7 @@ export function transition(previous, action, input) {
     return {id:previous.id, version:previous.version, status:'abandoned', history:previous.history}
   }
   const session = {...previous, history:{...previous.history}, responses:[...previous.responses]}
-  if (action==='answer' && session.status==='question') mark(session,input)
+  if (action==='answer' && session.status==='question') mark(session,input,draft)
   else if (action==='next' && session.status==='feedback') nextQuestion(session)
   else throw new DOMException('Étape inattendue','InvalidStateError')
   return session
@@ -76,6 +86,7 @@ export function transition(previous, action, input) {
 function promptFor(q) {
   const {prompt, type, notion, subject, difficulty, points, choices} = q
   return {prompt, type:choices && type!=='gap' ? 'choice' : type, notion, subject, difficulty, points,
+    ...(q.visual && {visual:structuredClone(q.visual)}),
     ...(choices && {choices:[...choices]})}
 }
 
@@ -83,6 +94,7 @@ function correction(session, index) {
   const q = session.questions[index]
   const response = session.responses[index]
   return {...promptFor(q), submitted:response.answer, correct:response.correct,
+    ...(response.hints && {hints:response.hints}), ...(response.steps && {steps:[...response.steps]}),
     earned:response.earned, expected:q.answer, explanation:q.explanation}
 }
 

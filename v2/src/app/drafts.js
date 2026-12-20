@@ -19,10 +19,12 @@ export function bindDraft(form, view, client, profileId, reload) {
       else input.value = draft.fields[i]
     })
   }
-  note.textContent = draft?.fields.some(Boolean) ? 'Brouillon retrouvé. Tu peux continuer.' : empty
+  let hints = draft?.hints
+  let work = draft?.work
+  note.textContent = (draft?.fields.some(Boolean) || hints || work) ? 'Brouillon retrouvé. Tu peux continuer.' : empty
 
   let updated = draft?.updated ?? 0
-  let fields = draft?.fields ?? inputs.map(()=>'')
+  let fields = draft?.fields ?? (choice?['']:inputs.map(input=>input.value))
   let dirty = false, timer, writing, last = -Infinity, relayed
   const retry = document.createElement('button')
   retry.type = 'button'
@@ -37,10 +39,10 @@ export function bindDraft(form, view, client, profileId, reload) {
     dirty = false
     last = performance.now()
     const stamp = updated
-    writing = client.saveDraft(view,fields,stamp).then(()=>{
+    writing = client.saveDraft(view,fields,stamp,{hints,work}).then(()=>{
       if (stamp===updated) {
-        view.draft = {updated,fields}
-        note.textContent = fields.some(Boolean) ? saved : 'Saisie effacée.'
+        view.draft = {updated,fields,hints,work}
+        note.textContent = (fields.some(Boolean) || hints || work) ? saved : 'Saisie effacée.'
         retry.hidden = true
       }
     },error=>{
@@ -56,8 +58,16 @@ export function bindDraft(form, view, client, profileId, reload) {
   }
 
   form.oninput = () => {
-    const values = new FormData(form).getAll('answer')
-    if (values.length===fields.length && values.every((text,i)=>text===fields[i])) return
+    const data = new FormData(form)
+    const values = data.getAll('answer')
+    if (choice && !values.length) values.push('')
+    const level = Number(form.dataset.hints) || undefined
+    const entries = data.getAll('work')
+    const same = (a,b)=>a.length===b.length && a.every((value,i)=>value===b[i])
+    if (level===hints && same(entries,work ?? []) && same(values,fields)) return
+    const assisted = level!==hints
+    hints = level
+    work = entries.length ? entries : undefined
     fields = values
     updated = Math.max(updated+1,Math.trunc((performance.timeOrigin+performance.now())*1000))
     dirty = true
@@ -65,7 +75,7 @@ export function bindDraft(form, view, client, profileId, reload) {
     // Première frappe immédiate. Regrouper la suite sans attendre la fin
     // d’une longue saisie, et vider la file avant de masquer le document.
     const delay = 300-(performance.now()-last)
-    if (choice || guest || delay<=0) flush()
+    if (assisted || choice || guest || delay<=0) flush()
     else {
       clearTimeout(timer)
       timer = setTimeout(flush,delay)
@@ -78,7 +88,7 @@ export function bindDraft(form, view, client, profileId, reload) {
     if (worker?.scriptURL!==location.origin+'/sw-v2.js') return
     const {id,revision} = view
     try {
-      worker.postMessage({type:'save-interactive-draft-v1',profileId,draft:{id,revision,updated,fields}})
+      worker.postMessage({type:'save-interactive-draft-v1',profileId,draft:{id,revision,updated,fields,hints,work}})
       relayed = updated
     } catch { /* La transaction de la page a déjà été lancée. */ }
   }

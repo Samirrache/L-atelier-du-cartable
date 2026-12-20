@@ -1,7 +1,10 @@
 import { bindDraft } from './drafts.js'
 import { interactiveTitle } from './navigation.js'
 import { grades } from '../domain/family.js'
-import { catalogue, difficulties, subjects } from '../content/catalogue.js'
+import { node, button } from './elements.js'
+import { exercise, assistance, reviewSteps } from './workshop.js'
+import { interactiveCatalogue } from '../content/activities.js'
+import { difficulties, subjects } from '../content/catalogue.js'
 import { maxQuestions } from '../engine/sheet.js'
 import { responseText } from '../engine/answers.js'
 import { storageMessage } from '../storage/database.js'
@@ -26,20 +29,6 @@ const formats = {
   scientifique:'Utilise * pour multiplier et ^ pour la puissance.',
 }
 
-function node(tag, text, className) {
-  const item = document.createElement(tag)
-  if (text) item.textContent = text
-  if (className) item.className = className
-  return item
-}
-
-function button(label, click, style='action') {
-  const item = node('button',label,style)
-  item.type = 'button'
-  item.onclick = click
-  return item
-}
-
 function option(type, value, label) {
   const wrapper = node('label')
   const input = node('input')
@@ -50,7 +39,7 @@ function option(type, value, label) {
 }
 
 function refreshTopics() {
-  const topics = catalogue(grade.value).filter(t=>t.status==='disponible' &&
+  const topics = interactiveCatalogue(grade.value).filter(t=>t.status==='disponible' &&
     (subject.value==='all' || t.subject===subject.value))
   const items = topics.map(t=>option('checkbox',t.id,t.label))
   items[0].querySelector('input').checked = true
@@ -68,12 +57,14 @@ function progress(view) {
   return block
 }
 
-function responseForm(question, submit) {
+function responseForm(view, submit) {
+  const {question} = view
   const form = node('form')
   form.autocomplete = 'off'
   const prompt = node('h3',question.prompt,'session-prompt')
   prompt.id = 'session-prompt'
   form.append(prompt)
+  const custom = exercise(form,view)
   if (question.choices) {
     const answers = node('fieldset')
     answers.append(node('legend','Choisis ta réponse'))
@@ -89,7 +80,7 @@ function responseForm(question, submit) {
       fields.append(label)
     }
     form.append(fields)
-  } else {
+  } else if (!custom) {
     const input = node('input')
     Object.assign(input,{name:'answer',required:true,maxLength:256,spellcheck:false,autocapitalize:'off'})
     input.setAttribute('autocorrect','off')
@@ -104,6 +95,7 @@ function responseForm(question, submit) {
     }
   }
   form.append(node('button','Valider ma réponse','action'))
+  assistance(form,view)
   form.onsubmit = event => {
     event.preventDefault()
     submit(new FormData(form).getAll('answer').join(' ; '))
@@ -116,6 +108,7 @@ function correction(item) {
   box.append(node('strong',item.correct?'Bonne réponse !':'À revoir',item.correct?'right':'wrong'),
     node('p','Ta réponse · '+item.submitted),node('b','Réponse attendue · '+item.expected),
     node('p',item.explanation,'explanation'))
+  reviewSteps(box,item)
   return box
 }
 
@@ -243,8 +236,10 @@ export function initInteractive(db) {
         button('Question suivante',()=>run(c=>c.next(view),display)))
     } else {
       const question = view.question
-      panel.append(node('p',subjects[question.subject]+' · '+question.difficulty+' · Question '+view.presented))
-      panel.append(responseForm(question,answer=>{
+      panel.append(node('p',subjects[question.subject]+' · '+question.difficulty+' · Question '+view.presented))
+      panel.append(responseForm(view,answer=>{
+        if (!answer && question.notion==='ordre') return message('Échange deux étiquettes pour commencer ton classement.')
+        if (!answer && question.notion==='droite') return message('Choisis une graduation de A à E.')
         try { responseText(answer) }
         catch { return message('Saisis une réponse sans caractère de contrôle.') }
         afterSaving(c=>c.answer(view,answer),display)
@@ -274,7 +269,7 @@ export function initInteractive(db) {
     const token = version
     const current = client
     alert.textContent = ''
-    const controls = [...section.querySelectorAll('button, #session-stage input')]
+    const controls = [...section.querySelectorAll('button:enabled, #session-stage input:enabled, #session-stage select:enabled')]
     controls.forEach(item=>item.disabled=true)
     try {
       await pending?.catch(()=>{})

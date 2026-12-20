@@ -1,5 +1,5 @@
 import { openStorage } from '../src/storage/database.js'
-import { sessionKey, draftKey, validDraft } from '../src/storage/drafts.js'
+import { sessionKey, draftKey, validDraft, contextOf } from '../src/storage/drafts.js'
 
 // assets et version sont injectés à la compilation.
 const nameV2 = 'atelier-cartable-v2-shell-' + version
@@ -56,8 +56,8 @@ async function finishDraft({profileId,draft}) {
     const session = record?.value
     if (session?.version!==1 || session.status!=='question') return
     const question = session.questions[session.index]
-    if (!validDraft({id:session.id,revision:record.revision,question},draft)) return
-    await profile.saveDraft(sessionKey,draftKey,{...draft,fields:[...draft.fields]})
+    if (!validDraft({id:session.id,mode:session.mode,revision:record.revision,question},draft)) return
+    await profile.saveDraft(sessionKey,draftKey,{id:draft.id,revision:draft.revision,updated:draft.updated,fields:[...draft.fields],...contextOf(draft)})
   } finally { db.close() }
 }
 
@@ -66,8 +66,8 @@ self.addEventListener('message',event=>{
       event.data?.type!=='save-interactive-draft-v1') return
   const {profileId,draft} = event.data
   if (!draft || typeof profileId!=='string') return
-  const {id,revision,updated,fields} = draft
+  const {id,revision,updated,fields,hints,work} = draft
   // La page reste responsable de l’indicateur de sauvegarde. Un relais
   // arrivé après validation ou suppression est rejeté sans rien recréer.
-  event.waitUntil(finishDraft({profileId,draft:{id,revision,updated,fields}}).catch(()=>{}))
+  event.waitUntil(finishDraft({profileId,draft:{id,revision,updated,fields,hints,work}}).catch(()=>{}))
 })

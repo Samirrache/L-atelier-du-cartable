@@ -1,3 +1,4 @@
+import { validStoredDraft } from './drafts.js'
 import { applyChange, conflict } from '../domain/family.js'
 import { databaseName, migrations, storeName, validKey } from './schema.js'
 
@@ -108,9 +109,13 @@ function snapshot(db, profileId, key, change, active = false, draftKey) {
           const next = change.draft
           if (previous?.value?.version!==1 || previous.value.status!=='question' ||
               next.id!==previous.value.id || next.revision!==revision) conflict()
+          if (!validStoredDraft(previous,next)) throw new TypeError('Brouillon incompatible avec la séance')
           // Un retardateur dans un autre onglet ne doit pas écraser une saisie plus récente.
+          // Une autre vue ne peut effacer les aides déjà consultées.
+          if (current && ((draft.hints ?? 0)>(next.hints ?? 0) || (draft.work?.length && !next.work?.length))) conflict()
           if (current && next.updated<=draft.updated) {
-            if (next.updated===draft.updated && JSON.stringify(next.fields)===JSON.stringify(draft.fields)) return
+            if (next.updated===draft.updated && next.hints===draft.hints &&
+                JSON.stringify(next.work)===JSON.stringify(draft.work) && JSON.stringify(next.fields)===JSON.stringify(draft.fields)) return
             conflict()
           }
           store.put({profileId,key:draftKey,revision:(saved.result?.revision ?? 0)+1,value:next})

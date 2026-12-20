@@ -24,12 +24,12 @@ const unitNames = {
   '€':['€','euro','euros'], centimes:['centime','centimes','c','ct','cts'],
   cm:['cm','centimètre','centimètres'], 'cm²':['cm²','cm2','cm^2','centimètre carré','centimètres carrés'],
   m:['m','mètre','mètres'], g:['g','gramme','grammes'], min:['min','minute','minutes'],
-  h:['h','heure','heures'], '°':['°','degré','degrés'], billes:['bille','billes'],
+  h:['h','heure','heures'], '°':['°','degré','degrés'], billes:['bille','billes'], enfants:['enfant','enfants'],
 }
 
 function quantity(text, expected, notion) {
   const [number, label] = expected.split(' ')
-  const unit = notion==='billes' ? 'billes' : label
+  const unit = ['billes','objets'].includes(notion) ? 'billes' : label
   const suffix = unitNames[unit]?.find(name=>text.endsWith(name) && /\d$/.test(text.slice(0,-name.length).trim()))
   const numeric = suffix ? text.slice(0,-suffix.length).trim() : text
   const target = decimal(number)
@@ -58,6 +58,7 @@ export function isCorrect(question, input) {
   if (question.subject==='francais') return french(question,text,expected)
   if (question.subject==='culture' || question.notion==='comparaison') return text===expected
   switch (question.notion) {
+    case 'associer': case 'ordre': case 'horloge': case 'droite': return text===expected
     case 'equation': return decimal(text.replace(/^x *= */,''))===decimal(expected.slice(4))
     case 'division': {
       // « 12,3 » seul peut désigner un nombre décimal, pas deux résultats.
