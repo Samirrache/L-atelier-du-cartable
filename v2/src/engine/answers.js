@@ -1,0 +1,93 @@
+// Les valeurs attendues proviennent du générateur partagé avec les fiches.
+// Aucun calcul ni code saisi par l’élève n’est exécuté.
+const normalize = value => value.normalize('NFC').trim().replace(/\s+/gu, ' ')
+  .replaceAll('−','-').replaceAll("'",'’').toLocaleLowerCase('fr')
+
+export function responseText(input) {
+  if (typeof input !== 'string' || input.length > 256 || !input.trim() ||
+      /[\p{Cc}\p{Cf}]/u.test(input)) throw new TypeError('Réponse vide ou invalide')
+  return input.trim().normalize('NFC')
+}
+
+// Comparaison exacte par chiffres, y compris au-delà de la précision de Number.
+// Un espace intérieur n’est admis qu’entre des groupes de milliers.
+function decimal(text) {
+  if (!/^[+-]? *(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d+)?$/.test(text)) return null
+  const [whole, fraction=''] = text.replaceAll(' ','').split(/[.,]/)
+  const digits = whole.replace(/^[+-]?0*/, '') || '0'
+  const rest = fraction.replace(/0+$/, '')
+  const negative = whole.startsWith('-') && (digits!=='0' || rest)
+  return (negative ? '-' : '') + digits + '.' + rest
+}
+
+const unitNames = {
+  '€':['€','euro','euros'], centimes:['centime','centimes','c','ct','cts'],
+  cm:['cm','centimètre','centimètres'], 'cm²':['cm²','cm2','cm^2','centimètre carré','centimètres carrés'],
+  m:['m','mètre','mètres'], g:['g','gramme','grammes'], min:['min','minute','minutes'],
+  h:['h','heure','heures'], '°':['°','degré','degrés'], billes:['bille','billes'],
+}
+
+function quantity(text, expected, notion) {
+  const [number, label] = expected.split(' ')
+  const unit = notion==='billes' ? 'billes' : label
+  const suffix = unitNames[unit]?.find(name=>text.endsWith(name) && /\d$/.test(text.slice(0,-name.length).trim()))
+  const numeric = suffix ? text.slice(0,-suffix.length).trim() : text
+  const target = decimal(number)
+  if (target===null) throw new RangeError('Format de correction inconnu')
+  return decimal(numeric) === target
+}
+
+function french({notion, data}, text, expected) {
+  switch (notion) {
+    case 'conjugaison': {
+      const pronoun = data.subject==='je' && /^[aeéioûu]/.test(expected) ? 'j’' : data.subject+' '
+      if (data.verb==='pouvoir' && data.subject==='je' && data.tense==='present' &&
+          ['puis','je puis'].includes(text)) return true
+      return text===expected || text===pronoun+expected
+    }
+    case 'accord': return text===expected || text===data.noun+' '+expected
+    case 'alphabet': return text.split(/[, ;]+/).join(', ')===expected
+    case 'graphie': return text===expected || text===data.masked.replace('…',expected)
+    default: throw new RangeError('Correction indisponible')
+  }
+}
+
+export function isCorrect(question, input) {
+  const text = normalize(responseText(input))
+  const expected = normalize(question.answer)
+  if (question.subject==='francais') return french(question,text,expected)
+  if (question.subject==='culture' || question.notion==='comparaison') return text===expected
+  switch (question.notion) {
+    case 'equation': return decimal(text.replace(/^x *= */,''))===decimal(expected.slice(4))
+    case 'division': {
+      // « 12,3 » seul peut désigner un nombre décimal, pas deux résultats.
+      if (/^\d+,\d+$/.test(text)) return false
+      const match = text.match(/^(?:q(?:uotient)? *[=:]? *)?(\d+) *(?:[,;]| +) *(?:r(?:este)? *[=:]? *)?(\d+)$/)
+      return Boolean(match && 'quotient '+Number(match[1])+', reste '+Number(match[2])===expected)
+    }
+    case 'decomposition': {
+      // Les rangs nuls peuvent être omis. Conserver la décomposition demandée.
+      const parts = text.split(/ *\+ */)
+      if (parts.length<2 || !parts.every(x=>/^\d+$/.test(x))) return false
+      let position = 0
+      for (const rank of expected.split(' + ')) {
+        if (Number(parts[position])===Number(rank)) position++
+        else if (rank!=='0') return false
+      }
+      return position===parts.length
+    }
+    case 'somme':
+      // Le dénominateur est explicitement imposé dans la consigne.
+      return text.replace(/ *\/ */g,'/')===expected
+    case 'developper':
+      return !/\d \d/.test(text) && text.replaceAll(' ','').replace(/(\d)[*×](?=[x(])/g,'$1')===expected.replaceAll(' ','')
+    case 'puissances': return text.replace(/ *\^ */g,'^')===expected
+    case 'scientifique': {
+      const parts = text.match(/^(.+?) *[×*x] *10 *\^ *([+-]?\d+)$/)
+      const [mantissa, power] = expected.split(' × 10^')
+      return Boolean(parts && decimal(parts[1])===decimal(mantissa) && Number(parts[2])===Number(power))
+    }
+    case 'angle': return quantity(text, expected.replace('°',' °'), question.notion)
+    default: return quantity(text, expected, question.notion)
+  }
+}

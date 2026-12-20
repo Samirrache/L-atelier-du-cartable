@@ -42,7 +42,10 @@ export function openStorage(onChange = () => {}) {
           if (!validKey(profileId)) throw new TypeError('Identifiant invalide')
           return {
             read: key => snapshot(db, profileId, key),
-            commitActive: (key, revision, value) => snapshot(db, profileId, key, { revision, value, active:true }),
+            readActive: key => snapshot(db, profileId, key, null, true),
+            commitActive: (key, revision, value) => snapshot(db, profileId, key, { revision, value }, true),
+            finishActive: (key, revision, value, archiveKey, archive) =>
+              snapshot(db, profileId, key, { revision, value, archiveKey, archive }, true),
             commit: (key, revision, value) => snapshot(db, profileId, key, { revision, value }),
           }
         },
@@ -53,10 +56,10 @@ export function openStorage(onChange = () => {}) {
 
 // Une seule enveloppe par agrégat pour enregistrer état et effets ensemble.
 // La révision attendue est obligatoire, y compris à la création (0).
-function snapshot(db, profileId, key, change) {
+function snapshot(db, profileId, key, change, active = false) {
   return new Promise((resolve, reject) => {
     if (!validKey(key)) throw new TypeError('Clé invalide')
-    if (change) change.value = structuredClone(change.value)
+    if (change) change = structuredClone(change)
     const tx = db.transaction(['family', storeName], change ? 'readwrite' : 'readonly')
     const store = tx.objectStore(storeName)
     let result, failure
@@ -71,7 +74,7 @@ function snapshot(db, profileId, key, change) {
         tx.abort()
       }
     }
-    if (change?.active) {
+    if (active) {
       const selection = tx.objectStore('family').get('local')
       selection.onsuccess = () => {
         if (selection.result?.active !== profileId) {
@@ -95,6 +98,13 @@ function snapshot(db, profileId, key, change) {
         if (revision !== change.revision) throw new DOMException('Conflit', 'ConflictError')
         if (!Number.isSafeInteger(revision + 1) || change.value === undefined) throw new TypeError('Données invalides')
         result = revision + 1
+        // Un échec de l’archivage annule aussi la dernière réponse.
+        if (Object.hasOwn(change, 'archiveKey')) {
+          if (!validKey(change.archiveKey) || change.archiveKey===key || change.archive===undefined) {
+            throw new TypeError('Archive invalide')
+          }
+          store.add({profileId, key:change.archiveKey, revision:1, value:change.archive})
+        }
         store.put({ profileId, key, revision: result, value: change.value })
       } catch (error) {
         failure = error
