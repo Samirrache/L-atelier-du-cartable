@@ -1,4 +1,4 @@
-import { applyChange } from '../domain/family.js'
+import { applyChange, conflict } from '../domain/family.js'
 import { databaseName, migrations, storeName, validKey } from './schema.js'
 
 export function storageMessage(error) {
@@ -42,10 +42,12 @@ export function openStorage(onChange = () => {}) {
           if (!validKey(profileId)) throw new TypeError('Identifiant invalide')
           return {
             read: key => snapshot(db, profileId, key),
-            readActive: key => snapshot(db, profileId, key, null, true),
-            commitActive: (key, revision, value) => snapshot(db, profileId, key, { revision, value }, true),
-            finishActive: (key, revision, value, archiveKey, archive) =>
-              snapshot(db, profileId, key, { revision, value, archiveKey, archive }, true),
+            readActive: (key, draftKey) => snapshot(db, profileId, key, null, true, draftKey),
+            saveDraft: (key, draftKey, draft) => snapshot(db, profileId, key, { draft }, true, draftKey),
+            commitActive: (key, revision, value, clear) =>
+              snapshot(db, profileId, key, { revision, value, clear }, true, clear?.key),
+            finishActive: (key, revision, value, archiveKey, archive, clear) =>
+              snapshot(db, profileId, key, { revision, value, archiveKey, archive, clear }, true, clear?.key),
             commit: (key, revision, value) => snapshot(db, profileId, key, { revision, value }),
           }
         },
@@ -56,9 +58,10 @@ export function openStorage(onChange = () => {}) {
 
 // Une seule enveloppe par agrégat pour enregistrer état et effets ensemble.
 // La révision attendue est obligatoire, y compris à la création (0).
-function snapshot(db, profileId, key, change, active = false) {
+function snapshot(db, profileId, key, change, active = false, draftKey) {
   return new Promise((resolve, reject) => {
     if (!validKey(key)) throw new TypeError('Clé invalide')
+    if (draftKey!==undefined && (!validKey(draftKey) || draftKey===key)) throw new TypeError('Clé de brouillon invalide')
     if (change) change = structuredClone(change)
     const tx = db.transaction(['family', storeName], change ? 'readwrite' : 'readonly')
     const store = tx.objectStore(storeName)
@@ -83,6 +86,8 @@ function snapshot(db, profileId, key, change, active = false) {
         }
       }
     }
+    // Lire l’éventuel brouillon et la séance dans la même transaction.
+    const saved = draftKey ? store.get([profileId,draftKey]) : null
     const request = store.get([profileId, key])
     request.onsuccess = () => {
       try {
@@ -91,10 +96,27 @@ function snapshot(db, profileId, key, change, active = false) {
         if (previous && (!Number.isSafeInteger(revision) || revision < 1 || !Object.hasOwn(previous, 'value'))) {
           throw new TypeError('Version de données invalide')
         }
+        const draft = saved?.result?.value
+        const current = draft && previous?.value?.status==='question' &&
+          draft.id===previous.value.id && draft.revision===revision
         if (!change) {
           result = previous && { revision, value: previous.value }
+          if (current) result.draft = draft
           return
         }
+        if (change.draft) {
+          const next = change.draft
+          if (previous?.value?.version!==1 || previous.value.status!=='question' ||
+              next.id!==previous.value.id || next.revision!==revision) conflict()
+          // Un retardateur dans un autre onglet ne doit pas écraser une saisie plus récente.
+          if (current && next.updated<=draft.updated) {
+            if (next.updated===draft.updated && JSON.stringify(next.fields)===JSON.stringify(draft.fields)) return
+            conflict()
+          }
+          store.put({profileId,key:draftKey,revision:(saved.result?.revision ?? 0)+1,value:next})
+          return
+        }
+        if (change.clear && (current ? draft.updated : undefined)!==change.clear.updated) conflict()
         if (revision !== change.revision) throw new DOMException('Conflit', 'ConflictError')
         if (!Number.isSafeInteger(revision + 1) || change.value === undefined) throw new TypeError('Données invalides')
         result = revision + 1
@@ -105,6 +127,8 @@ function snapshot(db, profileId, key, change, active = false) {
           }
           store.add({profileId, key:change.archiveKey, revision:1, value:change.archive})
         }
+        // Même transaction que la validation, l’archive ou l’abandon.
+        if (draftKey) store.delete([profileId,draftKey])
         store.put({ profileId, key, revision: result, value: change.value })
       } catch (error) {
         failure = error

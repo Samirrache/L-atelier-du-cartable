@@ -1,3 +1,4 @@
+import { bindDraft } from './drafts.js'
 import { interactiveTitle } from './navigation.js'
 import { grades } from '../domain/family.js'
 import { catalogue, difficulties, subjects } from '../content/catalogue.js'
@@ -146,7 +147,11 @@ function results(view, restart) {
 }
 
 export function initInteractive(db) {
-  let client, profile, route, version = 0, busy = false, pending
+  let client, profile, route, version = 0, busy = false, pending, draft
+  function releaseDraft() {
+    draft?.detach()
+    draft = null
+  }
   grades.forEach(value=>grade.add(new Option(value,value)))
   for (const [key,label] of Object.entries(subjects)) subject.add(new Option(label,key))
   subject.add(new Option('Plusieurs matières','all'))
@@ -162,6 +167,7 @@ export function initInteractive(db) {
 
   function show(panel, focus=true) {
     setup.hidden = true
+    releaseDraft()
     stage.replaceChildren(panel)
     alert.textContent = ''
     stop.close()
@@ -175,6 +181,7 @@ export function initInteractive(db) {
 
   function prepare(view) {
     interactiveTitle(route)
+    releaseDraft()
     stage.replaceChildren()
     alert.textContent = ''
     if (view?.status==='completed' && (view.mode==='assessment')===exam()) {
@@ -184,7 +191,7 @@ export function initInteractive(db) {
     el('session-modes').hidden = exam()
     el('exam-note').hidden = !exam()
     el('session-context').textContent = profile
-      ? 'Chaque réponse validée sera enregistrée sur cet appareil.'
+      ? 'Ta saisie sera enregistrée sur cet appareil, même avant validation.'
       : 'Mode invité · Ta séance disparaîtra si tu fermes ou recharges cet onglet.'
     setup.querySelector('button').textContent = exam()?'Commencer l’évaluation':'Commencer la séance'
   }
@@ -240,12 +247,23 @@ export function initInteractive(db) {
       panel.append(responseForm(question,answer=>{
         try { responseText(answer) }
         catch { return message('Saisis une réponse sans caractère de contrôle.') }
-        run(c=>c.answer(view,answer),display)
+        afterSaving(c=>c.answer(view,answer),display)
       }))
     }
-    panel.append(button('Faire une pause',()=>welcome(view,true),'cancel'))
-    if (view.status==='question') panel.append(node('p','Seules les réponses validées sont conservées pendant la pause.','pause-note'))
+    panel.append(button('Faire une pause',()=>afterSaving(()=>view,current=>welcome(current,true)),'cancel'))
     show(panel)
+    if (view.question) draft = bindDraft(panel.querySelector('form'),view,client,profile?.id,
+      ()=>run(c=>c.resume(),current=>welcome(current,true)))
+  }
+
+  // Verrouiller les champs avant d’attendre l’écriture, y compris à la pause.
+  function afterSaving(operation,render) {
+    const active = draft
+    run(async c=>{
+      const failure = await active?.flush()
+      if (failure) throw failure
+      return operation(c)
+    },render)
   }
 
   // Une navigation ou un changement d’enfant invalide les retours asynchrones.
@@ -256,8 +274,8 @@ export function initInteractive(db) {
     const token = version
     const current = client
     alert.textContent = ''
-    const buttons = [...section.querySelectorAll('button')]
-    buttons.forEach(item=>item.disabled=true)
+    const controls = [...section.querySelectorAll('button, #session-stage input')]
+    controls.forEach(item=>item.disabled=true)
     try {
       await pending?.catch(()=>{})
       if (version!==token) return
@@ -268,6 +286,7 @@ export function initInteractive(db) {
       if (version!==token) return
       if (error.name==='ConflictError' || (!stage.childElementCount && setup.hidden)) {
         setup.hidden = true
+        releaseDraft()
         const retry = button('Relire la séance',()=>run(c=>c.resume(),view=>welcome(view,true)))
         stage.replaceChildren(retry)
         alert.textContent = storageMessage(error)
@@ -278,7 +297,7 @@ export function initInteractive(db) {
         pending = null
         busy = false
       }
-      buttons.forEach(item=>item.disabled=false)
+      controls.forEach(item=>item.disabled=false)
     }
   }
 
@@ -309,6 +328,8 @@ export function initInteractive(db) {
     }
     profile = child
     if (!changed && route===nextRoute) return
+    draft?.flush()
+    releaseDraft()
     version++
     route = nextRoute
     busy = false

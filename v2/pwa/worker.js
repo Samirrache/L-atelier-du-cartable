@@ -1,3 +1,6 @@
+import { openStorage } from '../src/storage/database.js'
+import { sessionKey, draftKey, validDraft } from '../src/storage/drafts.js'
+
 // assets et version sont injectés à la compilation.
 const nameV2 = 'atelier-cartable-v2-shell-' + version
 const owned = /^atelier-cartable-v2-shell-[0-9a-f]{64}$/
@@ -40,4 +43,31 @@ self.addEventListener('fetch', event => {
     if (response.ok) await cache.put(path, response.clone()).catch(() => {})
     return response
   })())
+})
+
+// Lors de la fermeture d’un onglet, la page peut disparaître avant que ses
+// callbacks IndexedDB aient été exécutés. Prolonger la vie du worker uniquement
+// pour le brouillon en attente, sans réseau ni passage par Cache Storage.
+async function finishDraft({profileId,draft}) {
+  const db = await openStorage()
+  try {
+    const profile = db.forProfile(profileId)
+    const record = await profile.readActive(sessionKey)
+    const session = record?.value
+    if (session?.version!==1 || session.status!=='question') return
+    const question = session.questions[session.index]
+    if (!validDraft({id:session.id,revision:record.revision,question},draft)) return
+    await profile.saveDraft(sessionKey,draftKey,{...draft,fields:[...draft.fields]})
+  } finally { db.close() }
+}
+
+self.addEventListener('message',event=>{
+  if (event.origin!==self.location.origin || event.source?.type!=='window' ||
+      event.data?.type!=='save-interactive-draft-v1') return
+  const {profileId,draft} = event.data
+  if (!draft || typeof profileId!=='string') return
+  const {id,revision,updated,fields} = draft
+  // La page reste responsable de l’indicateur de sauvegarde. Un relais
+  // arrivé après validation ou suppression est rejeté sans rien recréer.
+  event.waitUntil(finishDraft({profileId,draft:{id,revision,updated,fields}}).catch(()=>{}))
 })

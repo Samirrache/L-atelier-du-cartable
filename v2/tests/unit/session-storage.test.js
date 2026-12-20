@@ -118,3 +118,124 @@ test('aucune écriture invitée, aucune altération des fiches ni des séances f
   await expect(client.start(options)).rejects.toMatchObject({name:'VersionError'})
   expect(await snapshots()).toEqual(before)
 })
+
+for (const mode of ['learning','practice','assessment']) {
+  test(mode+' conserve une saisie sans réponse, point, nouvelle présentation ni fuite du corrigé',async()=>{
+    const initial = await client.start({...options,mode})
+    const before = await profile.read('interactive-v1')
+    const fields = ['  ébauche <b>  ']
+    await client.saveDraft(initial,fields,100)
+    fields[0] = 'altéré'
+    db.close()
+    db = await openStorage()
+    const restored = profileSessions(db,id)
+    const current = await restored.resume()
+    expect(current).toEqual({...initial,draft:{updated:100,fields:['  ébauche <b>  ']}})
+    expect(await db.forProfile(id).read('interactive-v1')).toEqual(before)
+    await restored.saveDraft(current,['3'],101)
+    const step = await restored.answer(await restored.resume(),'3')
+    expect(step.answered).toBe(1)
+    expect(step.draft).toBeUndefined()
+    expect(await db.forProfile(id).read('interactive-draft-v1')).toBeUndefined()
+    const next = mode==='learning' ? await restored.next(step) : step
+    await expect(restored.saveDraft(initial,['texte en retard'],102)).rejects.toMatchObject(conflict)
+    await restored.saveDraft(next,['8'],103)
+    const end = await restored.answer(await restored.resume(),'8')
+    expect(end.score).toEqual(mode==='assessment'?{earned:2,maximum:2,outOf20:20}:{earned:2,maximum:2})
+    const rows = await snapshots()
+    expect(rows).toHaveLength(2)
+    for (const row of rows) expect(row.value).not.toHaveProperty('draft')
+    expect(JSON.stringify(rows)).not.toContain('ébauche')
+  })
+}
+
+test('séance 5A sans brouillon, division partielle, effacement et abandon',async()=>{
+  const question = await client.start({...options,grade:'CM2',notions:['division']})
+  expect(await client.resume()).toEqual(question)
+  for (const fields of [['42'],['x'.repeat(13),''],['2',null],['4','\u202e']]) {
+    await expect(client.saveDraft(question,fields,10)).rejects.toThrow(TypeError)
+  }
+  await client.saveDraft(question,['','0'],11)
+  expect((await client.resume()).draft.fields).toEqual(['','0'])
+  await client.saveDraft(question,['',''],12)
+  const empty = await client.resume()
+  expect(empty.draft.fields).toEqual(['',''])
+  await client.abandon(empty)
+  expect(await snapshots()).toHaveLength(1)
+  expect((await client.resume()).status).toBe('abandoned')
+  const fresh = await client.start(options)
+  await expect(client.saveDraft(question,['5',''],13)).rejects.toMatchObject(conflict)
+  expect(await client.resume()).toEqual(fresh)
+})
+
+test('brouillon et suppression strictement limités au profil d’origine',async()=>{
+  const first = await client.start(options)
+  await client.saveDraft(first,['alpha'],10)
+  const {active,children:[child]} = await db.change({...create,name:'Lune'})
+  const other = profileSessions(db,active)
+  expect(await other.resume()).toBeNull()
+  const second = await other.start(options)
+  await expect(other.saveDraft(first,['autre séance'],11)).rejects.toMatchObject(conflict)
+  await expect(client.saveDraft(first,['profil inactif'],11)).rejects.toMatchObject(conflict)
+  await other.saveDraft(second,['beta'],12)
+  await db.change({type:'select',id})
+  expect((await client.resume()).draft.fields).toEqual(['alpha'])
+  await db.change({...child,type:'delete'})
+  await expect(client.saveDraft(first,['en retard'],13)).rejects.toMatchObject(conflict)
+  expect((await snapshots()).every(row=>row.profileId===active)).toBe(true)
+  await db.change({type:'select',id:active})
+  expect((await other.resume()).draft.fields).toEqual(['beta'])
+})
+
+test('un autre onglet interdit une validation, un abandon ou une écriture périmés',async()=>{
+  const other = profileSessions(await openStorage(),id)
+  const start = await client.start(options)
+  await client.saveDraft(start,['5'],100)
+  const stale = await client.resume()
+  await other.saveDraft(start,['3'],200)
+  await expect(client.saveDraft(stale,['5'],150)).rejects.toMatchObject(conflict)
+  await expect(client.answer(stale,'5')).rejects.toMatchObject(conflict)
+  await expect(client.abandon(stale)).rejects.toMatchObject(conflict)
+  const current = await other.resume()
+  expect(current.draft.fields).toEqual(['3'])
+  expect(current.answered).toBe(0)
+  expect((await other.answer(current,'3')).answered).toBe(1)
+})
+
+test('un brouillon arrivé entre la lecture et le commit protège la dernière saisie',async()=>{
+  const other = profileSessions(await openStorage(),id)
+  const last = await client.start({...options,count:1})
+  const adapter = profileSessions({forProfile:()=>profile},id)
+  const finish = profile.finishActive
+  vi.spyOn(profile,'finishActive').mockImplementationOnce(async(...args)=>{
+    await other.saveDraft(last,['3'],100)
+    return finish(...args)
+  })
+  await expect(adapter.answer(last,'0')).rejects.toMatchObject(conflict)
+  expect((await other.resume()).draft.fields).toEqual(['3'])
+  expect(await profile.read('session-'+last.id)).toBeUndefined()
+})
+
+test('livraison en double idempotente et annulation de la purge si l’archive échoue',async()=>{
+  const last = await client.start({...options,count:1})
+  await client.saveDraft(last,['3'],100)
+  const draft = await profile.read('interactive-draft-v1')
+  await client.saveDraft(last,['3'],100)
+  expect(await profile.read('interactive-draft-v1')).toEqual(draft)
+  await profile.commit('session-'+last.id,0,'collision')
+  await expect(client.answer(await client.resume(),'3')).rejects.toMatchObject({name:'ConstraintError'})
+  expect(await profile.read('interactive-draft-v1')).toEqual(draft)
+})
+
+test('choix invité en mémoire seulement et sans validation implicite',async()=>{
+  const guest = guestSessions()
+  const start = await guest.start({...options,notions:['comparaison']})
+  await expect(guest.saveDraft(start,['='],1)).rejects.toThrow(TypeError)
+  await guest.saveDraft(start,['<'],2)
+  const saved = await guest.resume()
+  saved.draft.fields[0] = '>'
+  expect((await guest.resume()).draft.fields).toEqual(['<'])
+  expect((await guest.resume()).answered).toBe(0)
+  expect(await guestSessions().resume()).toBeNull()
+  expect(await snapshots()).toEqual([])
+})

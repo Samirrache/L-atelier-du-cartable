@@ -1,13 +1,16 @@
 import { startSession, transition, sessionView } from '../engine/session.js'
 import { conflict } from '../domain/family.js'
+import { sessionKey as key, draftKey, validDraft } from './drafts.js'
 
-const key = 'interactive-v1'
-
-function client(read, write, random) {
+function client(read, write, saveDraft, random) {
   function view(record) {
     if (!record) return null
     if (record.value?.version!==1) throw new DOMException('Version de séance inconnue','VersionError')
-    return {...sessionView(record.value), revision:record.revision}
+    const current = {...sessionView(record.value), revision:record.revision}
+    if (record.draft && validDraft(current,record.draft)) {
+      current.draft = {fields:[...record.draft.fields],updated:record.draft.updated}
+    }
+    return current
   }
 
   async function change(action, token, input) {
@@ -15,16 +18,23 @@ function client(read, write, random) {
     const previous = await read()
     const current = view(previous)
     if (action!=='start' && (!current || id!==current.id || revision!==current.revision)) conflict()
+    const updated = token?.draft?.updated
+    if (previous?.draft?.updated!==updated) conflict()
     const session = action==='start'
       ? startSession(previous?.value,input,crypto.randomUUID(),random)
       : transition(previous.value,action,input)
     // Le client voit la question suivante uniquement après validation du stockage.
-    const saved = await write(previous?.revision ?? 0,session)
+    const saved = await write(previous?.revision ?? 0,session,updated)
     return view({value:session,revision:saved})
   }
 
   return {
     resume: async () => view(await read()),
+    async saveDraft(token,fields,updated) {
+      const draft = {id:token.id,revision:token.revision,fields,updated}
+      if (!validDraft(token,draft)) throw new TypeError('Brouillon invalide')
+      await saveDraft({...draft,fields:[...fields]})
+    },
     start: options => change('start',null,structuredClone(options)),
     answer: (token,input) => change('answer',token,input),
     next: token => change('next',token),
@@ -35,12 +45,14 @@ function client(read, write, random) {
 export function profileSessions(db, profileId, random) {
   const profile = db.forProfile(profileId)
   return client(
-    () => profile.readActive(key),
-    (revision,session) => {
-      if (session.status!=='completed') return profile.commitActive(key,revision,session)
+    () => profile.readActive(key,draftKey),
+    (revision,session,updated) => {
+      const clear = {key:draftKey,updated}
+      if (session.status!=='completed') return profile.commitActive(key,revision,session,clear)
       const {history, ...finished} = session
-      return profile.finishActive(key,revision,session,'session-'+session.id,finished)
+      return profile.finishActive(key,revision,session,'session-'+session.id,finished,clear)
     },
+    draft => profile.saveDraft(key,draftKey,draft),
     random,
   )
 }
@@ -50,10 +62,15 @@ export function guestSessions(random) {
   let record
   return client(
     () => record,
-    (revision,value) => {
-      if ((record?.revision ?? 0)!==revision) conflict()
+    (revision,value,updated) => {
+      if ((record?.revision ?? 0)!==revision || record?.draft?.updated!==updated) conflict()
       record = {revision:revision+1,value}
       return record.revision
+    },
+    draft => {
+      if (record?.revision!==draft.revision || record.value.id!==draft.id ||
+          record.value.status!=='question' || record.draft?.updated>=draft.updated) conflict()
+      record.draft = structuredClone(draft)
     },
     random,
   )

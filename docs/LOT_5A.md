@@ -1,5 +1,7 @@
 # Mission 5A — Exercices interactifs et évaluations
 
+> Ce rapport décrit la livraison initiale au commit `abe20a8`. La [mission 5A bis](LOT_5A_BIS.md) remplace la règle de conservation des seules réponses validées par des brouillons locaux par profil. Les chiffres et captures ci-dessous restent ceux de la recette initiale.
+
 Branche `feat/v2-lot-5a-moteur-interactif` issue du commit `4535d99f8efeaa0b5e4f4c05b259a2cb184495bd` de `feat/v2-socle-technique`. Le moteur du commit `247705d` est désormais raccordé à la PWA.
 
 ## Parcours livrés
