@@ -98,6 +98,10 @@ test('parcours hors ligne, rubriques, historique et retour sans faux résultats'
     await page.getByRole('link', {name: new RegExp(title)}).click()
     await expect(page.getByRole('heading', {name: title})).toBeFocused()
     if (title === 'Mes fiches') await expect(page.locator('#builder')).toBeVisible()
+    else if (title === 'M’entraîner' || title === 'M’évaluer') {
+      await expect(page.locator('#session-setup')).toBeVisible()
+      await expect(page.locator('#exam-note')).toBeVisible({visible:title === 'M’évaluer'})
+    }
     else await expect(page.locator('#pending p')).toHaveText('Cette rubrique sera disponible prochainement.')
     await page.getByRole('link', {name:'Retour à l’accueil'}).click()
     await expect(page.locator('#greeting')).toBeFocused()

@@ -68,10 +68,11 @@ export function isCorrect(question, input) {
     case 'decomposition': {
       // Les rangs nuls peuvent être omis. Conserver la décomposition demandée.
       const parts = text.split(/ *\+ */)
-      if (parts.length<2 || !parts.every(x=>/^\d+$/.test(x))) return false
+      if (parts.length<2 || !parts.every(x=>/^(?:\d+|\d{1,3}(?: \d{3})+)$/.test(x))) return false
+      const values = parts.map(x=>Number(x.replaceAll(' ','')))
       let position = 0
       for (const rank of expected.split(' + ')) {
-        if (Number(parts[position])===Number(rank)) position++
+        if (values[position]===Number(rank)) position++
         else if (rank!=='0') return false
       }
       return position===parts.length
@@ -79,9 +80,17 @@ export function isCorrect(question, input) {
     case 'somme':
       // Le dénominateur est explicitement imposé dans la consigne.
       return text.replace(/ *\/ */g,'/')===expected
-    case 'developper':
-      return !/\d \d/.test(text) && text.replaceAll(' ','').replace(/(\d)[*×](?=[x(])/g,'$1')===expected.replaceAll(' ','')
-    case 'puissances': return text.replace(/ *\^ */g,'^')===expected
+    case 'developper': {
+      if (/\d \d/.test(text)) return false
+      const expression = text.replaceAll(' ','').replace(/(\d)[*×](?=[x(])/g,'$1')
+      // Dans la forme factorisée, les termes de la somme sont interchangeables.
+      return expression.replace(/\((\d+)\+(\d+x)\)/,'($2+$1)')===expected.replaceAll(' ','')
+    }
+    case 'puissances': {
+      const power = text.replace(/^10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/, (_,digits) =>
+        '10^'+Array.from(digits,c=>c==='⁻'?'-':'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''))
+      return power.replace(/ *\^ */g,'^')===expected
+    }
     case 'scientifique': {
       const parts = text.match(/^(.+?) *[×*x] *10 *\^ *([+-]?\d+)$/)
       const [mantissa, power] = expected.split(' × 10^')

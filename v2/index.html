@@ -63,6 +63,51 @@
           <img src="/icons/star.svg" alt="">
         </a>
       </div>
+      <section id="interactive" class="family" hidden>
+        <h2 tabindex="-1"></h2>
+        <div id="session-stage"></div>
+        <form id="session-setup" class="panel" autocomplete="off" hidden>
+          <fieldset id="session-modes">
+            <legend>Comment veux-tu travailler ?</legend>
+            <div class="mode-grid">
+              <label>
+                <input type="radio" name="mode" value="learning">
+                <span><strong>Apprentissage</strong><span>Une explication après chaque réponse.</span></span>
+              </label>
+              <label>
+                <input type="radio" name="mode" value="practice" checked>
+                <span><strong>Entraînement</strong><span>Tout le corrigé à la fin de la série.</span></span>
+              </label>
+            </div>
+          </fieldset>
+          <div id="exam-note" class="session-note" hidden>
+            <strong>Évaluation</strong>
+            <span>Réponds sans aide. Tu découvriras ta note sur 20 et les explications à la fin.</span>
+          </div>
+          <div class="field-grid">
+            <label>Classe<select id="session-grade"></select></label>
+            <label>Matière<select id="session-subject"></select></label>
+          </div>
+          <fieldset>
+            <legend>Choisis une ou plusieurs notions</legend>
+            <div id="session-topics"></div>
+          </fieldset>
+          <div class="field-grid">
+            <label>Difficulté<select id="session-level"></select></label>
+            <label>Nombre de questions<input id="session-count" type="number" inputmode="numeric" required min="1" value="5"></label>
+          </div>
+          <p id="session-context"></p>
+          <button class="action">Commencer la séance</button>
+        </form>
+        <p id="session-alert" role="alert" tabindex="-1"></p>
+        <a class="back-home" href="#accueil">Retour à l’accueil</a>
+      </section>
+      <dialog id="stop-session" aria-labelledby="stop-title">
+        <h2 id="stop-title">Abandonner la séance ?</h2>
+        <p>Les réponses de cette séance seront effacées. Tu ne recevras aucune note.</p>
+        <button class="cancel" autofocus>Conserver la séance</button>
+        <button class="danger">Confirmer l’abandon</button>
+      </dialog>
       <section id="paper" class="family" hidden>
         <h2 tabindex="-1"><img src="/icons/printer.svg" alt="">Mes fiches</h2>
         <p id="paper-context"></p>

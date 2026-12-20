@@ -1,0 +1,322 @@
+import { interactiveTitle } from './navigation.js'
+import { grades } from '../domain/family.js'
+import { catalogue, difficulties, subjects } from '../content/catalogue.js'
+import { maxQuestions } from '../engine/sheet.js'
+import { responseText } from '../engine/answers.js'
+import { storageMessage } from '../storage/database.js'
+import { guestSessions, profileSessions } from '../storage/sessions.js'
+
+const el = id => document.getElementById(id)
+const section = el('interactive')
+const stage = el('session-stage')
+const setup = el('session-setup')
+const grade = el('session-grade')
+const subject = el('session-subject')
+const level = el('session-level')
+const count = el('session-count')
+const alert = el('session-alert')
+const stop = el('stop-session')
+const labels = {learning:'Apprentissage',practice:'Entraînement',assessment:'Évaluation'}
+const formats = {
+  decomposition:'Sépare les termes par un signe +.',
+  alphabet:'Sépare les mots par des virgules.',
+  somme:'Utilise / pour la barre de fraction.',
+  puissances:'Utilise ^ pour écrire une puissance.',
+  scientifique:'Utilise * pour multiplier et ^ pour la puissance.',
+}
+
+function node(tag, text, className) {
+  const item = document.createElement(tag)
+  if (text) item.textContent = text
+  if (className) item.className = className
+  return item
+}
+
+function button(label, click, style='action') {
+  const item = node('button',label,style)
+  item.type = 'button'
+  item.onclick = click
+  return item
+}
+
+function option(type, value, label) {
+  const wrapper = node('label')
+  const input = node('input')
+  Object.assign(input,{type,value,name:type==='radio'?'answer':'notion'})
+  if (type==='radio') input.required = true
+  wrapper.append(input,node('span',label))
+  return wrapper
+}
+
+function refreshTopics() {
+  const topics = catalogue(grade.value).filter(t=>t.status==='disponible' &&
+    (subject.value==='all' || t.subject===subject.value))
+  const items = topics.map(t=>option('checkbox',t.id,t.label))
+  items[0].querySelector('input').checked = true
+  el('session-topics').replaceChildren(...items)
+}
+
+function progress(view) {
+  const block = node('div',null,'session-progress')
+  const bar = node('progress')
+  bar.max = view.count
+  bar.value = view.answered
+  bar.setAttribute('aria-label','Réponses validées')
+  block.append(node('span',labels[view.mode]+' · '+view.grade),
+    node('span',view.answered+' / '+view.count+' validées'),bar)
+  return block
+}
+
+function responseForm(question, submit) {
+  const form = node('form')
+  form.autocomplete = 'off'
+  const prompt = node('h3',question.prompt,'session-prompt')
+  prompt.id = 'session-prompt'
+  form.append(prompt)
+  if (question.choices) {
+    const answers = node('fieldset')
+    answers.append(node('legend','Choisis ta réponse'))
+    for (const choice of question.choices) answers.append(option('radio',choice,choice))
+    form.append(answers)
+  } else if (question.notion==='division') {
+    const fields = node('div',null,'field-grid')
+    for (const title of ['Quotient','Reste']) {
+      const label = node('label',title)
+      const input = node('input')
+      Object.assign(input,{name:'answer',required:true,maxLength:12,inputMode:'numeric',pattern:'[0-9]+'})
+      label.append(input)
+      fields.append(label)
+    }
+    form.append(fields)
+  } else {
+    const input = node('input')
+    Object.assign(input,{name:'answer',required:true,maxLength:256,spellcheck:false,autocapitalize:'off'})
+    input.setAttribute('autocorrect','off')
+    const label = node('label','Ta réponse')
+    label.append(input)
+    form.append(label)
+    if (formats[question.notion]) {
+      const format = node('p',formats[question.notion])
+      format.id = 'answer-format'
+      input.setAttribute('aria-describedby',format.id)
+      form.append(format)
+    }
+  }
+  form.append(node('button','Valider ma réponse','action'))
+  form.onsubmit = event => {
+    event.preventDefault()
+    submit(new FormData(form).getAll('answer').join(' ; '))
+  }
+  return form
+}
+
+function correction(item) {
+  const box = node('div',null,'session-correction')
+  box.append(node('strong',item.correct?'Bonne réponse !':'À revoir',item.correct?'right':'wrong'),
+    node('p','Ta réponse · '+item.submitted),node('b','Réponse attendue · '+item.expected),
+    node('p',item.explanation,'explanation'))
+  return box
+}
+
+function results(view, restart) {
+  const panel = node('div',null,'panel')
+  const {earned,maximum,outOf20} = view.score
+  const score = outOf20===undefined ? earned+' / '+maximum : outOf20.toLocaleString('fr-FR')+' / 20'
+  const banner = node('div',null,'session-score')
+  const star = node('img')
+  star.src = '/icons/star.svg'
+  star.alt = ''
+  banner.append(star,node('h3','Séance terminée'),node('strong',score),
+    node('span',labels[view.mode]+' · '+view.grade+' · Points obtenus : '+earned+' / '+maximum))
+  const heading = node('h3','Ton corrigé')
+  panel.append(banner,node('p','Questions inédites : '+view.fresh+' · Reprises : '+view.repeated),heading)
+  view.corrections.forEach((item,index)=>{
+    const detail = node('details')
+    const summary = node('summary',(index+1)+'. '+item.prompt)
+    summary.append(node('span',item.correct?'Réussi':'À revoir',item.correct?'right':'wrong'))
+    detail.append(summary,correction(item))
+    // La dernière explication reste immédiatement visible même après 100 questions.
+    const lastFeedback = view.mode==='learning' && index===view.count-1
+    detail.open = view.mode==='learning' ? lastFeedback : index===0
+    if (lastFeedback) heading.after(detail)
+    else panel.append(detail)
+  })
+  panel.append(button('Nouvelle séance',restart))
+  return panel
+}
+
+export function initInteractive(db) {
+  let client, profile, route, version = 0, busy = false, pending
+  grades.forEach(value=>grade.add(new Option(value,value)))
+  for (const [key,label] of Object.entries(subjects)) subject.add(new Option(label,key))
+  subject.add(new Option('Plusieurs matières','all'))
+  difficulties.forEach((label,i)=>level.add(new Option(label,String(i))))
+  count.max = maxQuestions
+  grade.onchange = subject.onchange = refreshTopics
+  const exam = () => route==='#evaluation'
+
+  function message(text) {
+    alert.textContent = text
+    alert.focus()
+  }
+
+  function show(panel, focus=true) {
+    setup.hidden = true
+    stage.replaceChildren(panel)
+    alert.textContent = ''
+    stop.close()
+    if (focus) {
+      const title = panel.querySelector('h3')
+      title.tabIndex = -1
+      title.focus({preventScroll:true})
+      window.scrollTo(0,0)
+    }
+  }
+
+  function prepare(view) {
+    interactiveTitle(route)
+    stage.replaceChildren()
+    alert.textContent = ''
+    if (view?.status==='completed' && (view.mode==='assessment')===exam()) {
+      stage.append(button('Revoir mon dernier résultat',()=>run(c=>c.resume(),display),'cancel'))
+    }
+    setup.hidden = false
+    el('session-modes').hidden = exam()
+    el('exam-note').hidden = !exam()
+    el('session-context').textContent = profile
+      ? 'Chaque réponse validée sera enregistrée sur cet appareil.'
+      : 'Mode invité · Ta séance disparaîtra si tu fermes ou recharges cet onglet.'
+    setup.querySelector('button').textContent = exam()?'Commencer l’évaluation':'Commencer la séance'
+  }
+
+  function abandon(view) {
+    stop.querySelector('.danger').onclick = () => {
+      stop.close()
+      run(c=>c.abandon(view),display)
+    }
+    stop.showModal()
+  }
+
+  function welcome(view, focus=false) {
+    if (!view || ['completed','abandoned'].includes(view.status)) {
+      prepare(view)
+      if (focus) section.querySelector('h2').focus()
+      return
+    }
+    const panel = node('div',null,'panel')
+    panel.append(node('h3','Une séance en cours'),progress(view),
+      node('p',view.status==='feedback'?'Retrouve l’explication de ta dernière réponse.':
+        'Reprends à la question '+view.presented+' sur '+view.count+'.'),
+      button('Reprendre la séance',()=>run(c=>c.resume(),display)),
+      button('Abandonner',()=>abandon(view),'danger'))
+    show(panel,focus)
+  }
+
+  function restart() {
+    prepare()
+    section.querySelector('h2').focus()
+    window.scrollTo(0,0)
+  }
+
+  function display(view) {
+    if (!view || view.status==='abandoned') return restart()
+    const destination = view.mode==='assessment'?'#evaluation':'#entrainement'
+    if (route!==destination) {
+      // La séance reprise peut avoir été ouverte depuis l’autre carte.
+      history.replaceState(history.state,'',destination)
+      route = destination
+      interactiveTitle(route)
+    }
+    if (!exam()) setup.elements.mode.value = view.mode
+    if (view.status==='completed') return show(results(view,restart))
+    const panel = node('div',null,'panel')
+    panel.append(progress(view))
+    if (view.status==='feedback') {
+      panel.append(node('h3',view.feedback.prompt,'session-prompt'),correction(view.feedback),
+        button('Question suivante',()=>run(c=>c.next(view),display)))
+    } else {
+      const question = view.question
+      panel.append(node('p',subjects[question.subject]+' · '+question.difficulty+' · Question '+view.presented))
+      panel.append(responseForm(question,answer=>{
+        try { responseText(answer) }
+        catch { return message('Saisis une réponse sans caractère de contrôle.') }
+        run(c=>c.answer(view,answer),display)
+      }))
+    }
+    panel.append(button('Faire une pause',()=>welcome(view,true),'cancel'))
+    if (view.status==='question') panel.append(node('p','Seules les réponses validées sont conservées pendant la pause.','pause-note'))
+    show(panel)
+  }
+
+  // Une navigation ou un changement d’enfant invalide les retours asynchrones.
+  // Une relecture attend toujours l’écriture précédente, même après un aller-retour.
+  async function run(operation, render) {
+    if (busy) return
+    busy = true
+    const token = version
+    const current = client
+    alert.textContent = ''
+    const buttons = [...section.querySelectorAll('button')]
+    buttons.forEach(item=>item.disabled=true)
+    try {
+      await pending?.catch(()=>{})
+      if (version!==token) return
+      pending = operation(current)
+      const view = await pending
+      if (version===token && location.hash===route) render(view)
+    } catch (error) {
+      if (version!==token) return
+      if (error.name==='ConflictError' || (!stage.childElementCount && setup.hidden)) {
+        setup.hidden = true
+        const retry = button('Relire la séance',()=>run(c=>c.resume(),view=>welcome(view,true)))
+        stage.replaceChildren(retry)
+        alert.textContent = storageMessage(error)
+        retry.focus()
+      } else message(storageMessage(error))
+    } finally {
+      if (version===token) {
+        pending = null
+        busy = false
+      }
+      buttons.forEach(item=>item.disabled=false)
+    }
+  }
+
+  setup.onsubmit = event => {
+    event.preventDefault()
+    const data = new FormData(setup)
+    const notions = data.getAll('notion')
+    if (!notions.length || count.valueAsNumber<notions.length) {
+      return message('Choisis au moins une notion et prévois une question par notion au minimum.')
+    }
+    const options = {mode:exam()?'assessment':data.get('mode'), grade:grade.value, notions,
+      level:Number(level.value), count:count.valueAsNumber}
+    run(c=>c.start(options),display)
+  }
+
+  return (child, reset=false) => {
+    const nextRoute = section.hidden ? null : location.hash
+    const changed = reset || !client || profile?.id!==child?.id
+    if (changed) {
+      client = child ? profileSessions(db,child.id) : guestSessions()
+      setup.reset()
+      subject.value = 'maths'
+      level.value = '0'
+    }
+    if (changed || profile?.grade!==child?.grade) {
+      grade.value = child?.grade ?? 'CP'
+      refreshTopics()
+    }
+    profile = child
+    if (!changed && route===nextRoute) return
+    version++
+    route = nextRoute
+    busy = false
+    stop.close()
+    stop.querySelector('.danger').onclick = null
+    stage.replaceChildren()
+    setup.hidden = true
+    alert.textContent = ''
+    if (route) run(c=>c.resume(),welcome)
+  }
+}
