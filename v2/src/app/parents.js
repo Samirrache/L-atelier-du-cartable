@@ -1,3 +1,4 @@
+import { initProgress } from './progress.js'
 import { initGames } from './games.js'
 import { avatars, grades } from '../domain/family.js'
 import { makeLock, attempt } from '../domain/pin.js'
@@ -46,6 +47,11 @@ function setupFields() {
       dialog.querySelector('form')?.reset()
       const alert = dialog.querySelector('[role=alert]')
       if (alert) alert.textContent = ''
+      if (dialog.id==='progress-confirm') {
+        delete dialog.dataset.profile
+        el('#progress-title').textContent=''
+        dialog.querySelector('.danger').onclick=null
+      }
       if (dialog === key) {
         key.querySelector('code').textContent = ''
         el('#accept-key').onclick = null
@@ -62,7 +68,11 @@ export async function startFamily(db) {
   let pending = false
   const channel = db && 'BroadcastChannel' in window ? new BroadcastChannel('cartable-v2-family') : null
   const syncSheets = initSheets(db)
-  const syncInteractive = initInteractive(db)
+  const syncProgress = initProgress(db)
+  const syncInteractive = initInteractive(db,()=>{
+    syncProgress.refresh()
+    channel?.postMessage('progress')
+  })
   const syncGames = initGames(db)
   setupFields()
 
@@ -71,6 +81,7 @@ export async function startFamily(db) {
     syncSheets(current || null)
     syncInteractive(current || null)
     syncGames(current || null)
+    syncProgress(current || null)
     el('#hello').textContent = current ? 'Bonjour ' + current.name + ' !' : 'Bonjour !'
     el('#level').textContent = current ? current.grade + ' · Mon espace' : 'Mode invité'
     el('.avatar').src = avatarPath(current ? current.avatar : 'backpack')
@@ -80,6 +91,28 @@ export async function startFamily(db) {
     const locked = Boolean(state.lock && state.lock.id !== unlockedId)
     unlock.hidden = !locked
     el('#settings').hidden = locked || el('#parents').hidden
+    const progress = el('#family-progress')
+    progress.hidden = !current || el('#settings').hidden
+    progress.querySelector('p').textContent = progress.hidden ? '' : 'Profil actif · '+current.name
+    el('#see-progress').onclick = ()=>location.hash='progression'
+    const confirmation=el('#progress-confirm')
+    if (confirmation.open && confirmation.dataset.profile!==current?.id) confirmation.close()
+    el('#restart-progress').onclick = progress.hidden ? null : ()=>{
+      if (progress.hidden) return
+      const dialog = el('#progress-confirm')
+      const protection=state.lock?.id
+      dialog.dataset.profile=current.id
+      el('#progress-title').textContent='Recommencer le suivi de '+current.name+' ?'
+      dialog.querySelector('.danger').onclick = ()=>{
+        if (!dialog.open || progress.hidden) return
+        dialog.close()
+        run(async stillHere=>{
+          await save({type:'restartProgress',id:current.id,revision:current.revision,protection})
+          if (stillHere()) feedback.textContent='Nouveau départ enregistré. Les corrigés restent disponibles.'
+        })
+      }
+      dialog.showModal()
+    }
     el('#add').disabled = !db
     el('#configure').disabled = !db
     if (!db) feedback.textContent = 'Stockage indisponible. Seul le mode invité est disponible.'
@@ -302,7 +335,10 @@ export async function startFamily(db) {
     leave()
     report('Stockage indisponible. Rouvrez l’application.')
   })
-  if (channel) channel.onmessage = sync
+  if (channel) channel.onmessage = event=>{
+    if (event.data==='progress') syncProgress.refresh()
+    else sync()
+  }
   window.addEventListener('focus', sync)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && location.hash === '#parents') leave()

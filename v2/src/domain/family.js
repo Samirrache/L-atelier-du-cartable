@@ -33,6 +33,10 @@ export function applyChange(state, command) {
       if (!child) conflict()
       state.active = id
       break
+    case 'restartProgress':
+      if (!child || state.active!==id || revision!==child.revision) conflict()
+      child.revision++
+      break
     case 'edit':
     case 'delete':
       if (!child || revision !== child.revision) conflict()

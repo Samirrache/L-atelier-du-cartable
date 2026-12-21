@@ -109,6 +109,12 @@
         <p id="game-alert" role="alert" tabindex="-1"></p>
         <div id="game-print" aria-hidden="true"></div>
       </section>
+      <dialog id="progress-confirm" aria-labelledby="progress-title">
+        <h2 id="progress-title"></h2>
+        <p>Le suivi repartira de zéro pour toutes les classes de ce profil. Les anciennes séances et leurs corrigés resteront consultables. La séance en cours comptera une fois terminée.</p>
+        <button type="button" class="cancel" autofocus>Annuler</button>
+        <button type="button" class="danger">Confirmer le nouveau départ</button>
+      </dialog>
       <dialog id="game-confirm" aria-labelledby="game-confirm-title">
         <h2 id="game-confirm-title"></h2>
         <button type="button" class="cancel" autofocus>Continuer à jouer</button>
@@ -199,6 +205,7 @@
         <p>Cette rubrique sera disponible prochainement.</p>
         <a class="back" href="#accueil">Retour à l’accueil</a>
       </section>
+      <section id="progress" class="family" aria-label="Mon cahier de progrès" hidden></section>
       <section id="profiles" class="family" hidden>
         <h2 tabindex="-1">Qui utilise le cartable ?</h2>
         <p>Choisis ton profil ou continue sans enregistrer tes activités.</p>
@@ -236,9 +243,15 @@
             <button id="disable" class="cancel">Désactiver le PIN</button>
             <p>Ce code évite les manipulations accidentelles. Il ne chiffre pas les données et ne constitue pas une authentification forte.</p>
           </section>
+          <section id="family-progress" class="panel" hidden>
+            <h3>Suivi de la progression</h3>
+            <p></p>
+            <button class="action" id="see-progress">Consulter le cahier de progrès</button>
+            <button class="cancel" id="restart-progress">Réinitialiser le suivi</button>
+          </section>
           <section class="panel">
             <h3>Prochainement</h3>
-            <p>Bilans pédagogiques, devoirs, sauvegarde et restauration seront disponibles dans de prochains lots.</p>
+            <p>Devoirs, sauvegarde et restauration seront disponibles dans de prochains lots.</p>
           </section>
           <details id="about" class="panel">
             <summary>À propos et sources pédagogiques</summary>

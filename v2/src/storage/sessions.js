@@ -50,7 +50,9 @@ export function profileSessions(db, profileId, random) {
       const clear = {key:draftKey,updated}
       if (session.status!=='completed') return profile.commitActive(key,revision,session,clear)
       const {history, ...finished} = session
-      return profile.finishActive(key,revision,session,'session-'+session.id,finished,clear)
+      // L’ordre transactionnel reste stable si l’horloge de l’appareil change.
+      const archive = {...finished,completedAt:Date.now(),sequence:revision+1}
+      return profile.finishActive(key,revision,session,'session-'+session.id,archive,clear)
     },
     draft => profile.saveDraft(key,draftKey,draft),
     random,

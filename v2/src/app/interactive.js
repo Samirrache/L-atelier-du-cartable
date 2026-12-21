@@ -20,7 +20,7 @@ const level = el('session-level')
 const count = el('session-count')
 const alert = el('session-alert')
 const stop = el('stop-session')
-const labels = {learning:'Apprentissage',practice:'Entraînement',assessment:'Évaluation'}
+export const labels = {learning:'Apprentissage',practice:'Entraînement',assessment:'Évaluation'}
 const formats = {
   decomposition:'Sépare les termes par un signe +.',
   alphabet:'Sépare les mots par des virgules.',
@@ -103,7 +103,7 @@ function responseForm(view, submit) {
   return form
 }
 
-function correction(item) {
+export function correction(item) {
   const box = node('div',null,'session-correction')
   box.append(node('strong',item.correct?'Bonne réponse !':'À revoir',item.correct?'right':'wrong'),
     node('p','Ta réponse · '+item.submitted),node('b','Réponse attendue · '+item.expected),
@@ -139,7 +139,7 @@ function results(view, restart) {
   return panel
 }
 
-export function initInteractive(db) {
+export function initInteractive(db, onComplete) {
   let client, profile, route, version = 0, busy = false, pending, draft
   function releaseDraft() {
     draft?.detach()
@@ -242,7 +242,12 @@ export function initInteractive(db) {
         if (!answer && question.notion==='droite') return message('Choisis une graduation de A à E.')
         try { responseText(answer) }
         catch { return message('Saisis une réponse sans caractère de contrôle.') }
-        afterSaving(c=>c.answer(view,answer),display)
+        const registered=Boolean(profile)
+        afterSaving(async c=>{
+          const result=await c.answer(view,answer)
+          if (registered && result.status==='completed') onComplete?.()
+          return result
+        },display)
       }))
     }
     panel.append(button('Faire une pause',()=>afterSaving(()=>view,current=>welcome(current,true)),'cancel'))

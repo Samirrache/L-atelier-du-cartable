@@ -42,6 +42,8 @@ export function openStorage(onChange = () => {}) {
         forProfile(profileId) {
           if (!validKey(profileId)) throw new TypeError('Identifiant invalide')
           return {
+            // Le curseur ne lit jamais les brouillons, jeux, fiches ou séances en cours.
+            archives: project => archives(db,profileId,project),
             read: key => snapshot(db, profileId, key),
             readActive: (key, draftKey) => snapshot(db, profileId, key, null, true, draftKey),
             saveDraft: (key, draftKey, draft) => snapshot(db, profileId, key, { draft }, true, draftKey),
@@ -53,6 +55,44 @@ export function openStorage(onChange = () => {}) {
           }
         },
       })
+    }
+  })
+}
+
+// Une lecture cohérente par profil, sans charger les corrigés complets en mémoire.
+function archives(db,profileId,project) {
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(['family',storeName])
+    const rows=[]
+    let failure, after, skipped=0
+    tx.onabort=()=>reject(failure ?? tx.error)
+    tx.oncomplete=()=>resolve({rows,after,skipped})
+    const selection=tx.objectStore('family').get('local')
+    selection.onsuccess=()=>{
+      const state=selection.result
+      const child=state?.children.find(c=>c.id===profileId)
+      if (!child || state.active!==profileId) {
+        failure=new DOMException('Profil changé','ConflictError')
+        tx.abort()
+        return
+      }
+      after=child.progressAfter
+      const range=IDBKeyRange.bound([profileId,'session-'],[profileId,'session.'],false,true)
+      const request=tx.objectStore(storeName).openCursor(range)
+      request.onsuccess=()=>{
+        const cursor=request.result
+        if (!cursor) return
+        try {
+          const {key,value}=cursor.value
+          const row=project(value,key)
+          if (row) rows.push(row)
+          else skipped++
+          cursor.continue()
+        } catch(error) {
+          failure=error
+          tx.abort()
+        }
+      }
     }
   })
 }
@@ -149,7 +189,8 @@ function snapshot(db, profileId, key, change, active = false, draftKey) {
 function family(db, command) {
   return new Promise((resolve, reject) => {
     const removing = command?.type === 'delete'
-    const tx = db.transaction(removing ? ['family', storeName] : 'family', command ? 'readwrite' : 'readonly')
+    const restarting = command?.type === 'restartProgress'
+    const tx = db.transaction(removing || restarting ? ['family', storeName] : 'family', command ? 'readwrite' : 'readonly')
     const registry = tx.objectStore('family')
     let result, failure
     tx.oncomplete = () => resolve(result)
@@ -160,6 +201,16 @@ function family(db, command) {
         result = request.result ?? { children: [], active: null, lock: null }
         if (!command) return
         applyChange(result, command)
+        if (restarting) {
+          // Le marqueur est lu et enregistré sous le même verrou que la fin d’une séance.
+          const last = tx.objectStore(storeName).get([command.id,'interactive-v1'])
+          last.onsuccess = () => {
+            const child = result.children.find(item=>item.id===command.id)
+            child.progressAfter = last.result?.revision ?? 0
+            registry.put(result,'local')
+          }
+          return
+        }
         if (removing) {
           registry.put(true, ['deleted', command.id])
           const range = IDBKeyRange.bound([command.id], [command.id, []], false, true)
