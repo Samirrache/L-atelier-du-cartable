@@ -218,6 +218,14 @@
         <a class="back" href="#accueil">Retour à l’accueil</a>
       </section>
       <section id="progress" class="family" aria-label="Mon cahier de progrès" hidden></section>
+      <section id="notebook" class="family" hidden>
+        <div class="book-heading">
+          <img src="/icons/ledger.svg" alt="">
+          <div><h2 tabindex="-1">Mes erreurs</h2><p>Chaque erreur est une occasion d’apprendre.</p></div>
+        </div>
+        <div id="notebook-content"></div>
+        <a class="cancel back-home" href="#accueil">Retour à l’accueil</a>
+      </section>
       <section id="profiles" class="family" hidden>
         <h2 tabindex="-1">Qui utilise le cartable ?</h2>
         <p>Choisis ton profil ou continue sans enregistrer tes activités.</p>
@@ -259,6 +267,7 @@
             <h3>Suivi de la progression</h3>
             <p></p>
             <button class="action" id="see-progress">Consulter le cahier de progrès</button>
+            <a class="cancel" href="#erreurs">Consulter le carnet d’erreurs</a>
             <div class="personalization">
               <h4>Suggestions personnalisées</h4>
               <p>Dans M’entraîner, l’enfant peut demander des idées à partir des séances terminées. Les activités et les difficultés restent libres.</p>

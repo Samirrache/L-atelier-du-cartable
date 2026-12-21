@@ -1,4 +1,5 @@
 import { schoolPeriod } from '../domain/periods.js'
+import { initNotebook } from './notebook.js'
 import { initProgress } from './progress.js'
 import { initGames } from './games.js'
 import { avatars, grades } from '../domain/family.js'
@@ -74,6 +75,7 @@ export async function startFamily(db) {
     channel?.postMessage('progress')
   },()=>channel?.postMessage('started'))
   const syncProgress = initProgress(db,syncInteractive.requestIdeas)
+  const syncBook = initNotebook(db,syncInteractive.requestIdeas)
   const syncGames = initGames(db)
   setupFields()
 
@@ -83,6 +85,7 @@ export async function startFamily(db) {
     syncInteractive(current || null)
     syncGames(current || null)
     syncProgress(current || null)
+    syncBook(current || null)
     el('#hello').textContent = current ? 'Bonjour ' + current.name + ' !' : 'Bonjour !'
     el('#level').textContent = current ? current.grade + ' · Mon espace' : 'Mode invité'
     el('.avatar').src = avatarPath(current ? current.avatar : 'backpack')
@@ -367,10 +370,16 @@ export async function startFamily(db) {
   })
   if (channel) channel.onmessage = event=>{
     if (event.data==='progress') syncProgress.refresh()
-    if (event.data==='progress' || event.data==='started') syncInteractive.invalidate()
+    if (event.data==='progress' || event.data==='started') {
+      syncInteractive.invalidate()
+      syncBook.refresh()
+    }
     else sync()
   }
-  window.addEventListener('focus', sync)
+  window.addEventListener('focus', ()=>{
+    if (!channel) syncBook.refresh()
+    sync()
+  })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && location.hash === '#parents') leave()
     else if (!document.hidden) sync()

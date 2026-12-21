@@ -43,7 +43,8 @@ export function openStorage(onChange = () => {}) {
           if (!validKey(profileId)) throw new TypeError('Identifiant invalide')
           return {
             // Le curseur ne lit jamais les brouillons, jeux, fiches ou séances en cours.
-            archives: (project,revision) => archives(db,profileId,project,revision),
+            archives: (project,revision,book) => archives(db,profileId,project,revision,book),
+            original: (key,revision) => snapshot(db,profileId,key,null,true,undefined,revision),
             read: key => snapshot(db, profileId, key),
             readActive: (key, draftKey) => snapshot(db, profileId, key, null, true, draftKey),
             saveDraft: (key, draftKey, draft) => snapshot(db, profileId, key, { draft }, true, draftKey),
@@ -60,35 +61,54 @@ export function openStorage(onChange = () => {}) {
 }
 
 // Une lecture cohérente par profil, sans charger les corrigés complets en mémoire.
-function archives(db,profileId,project,suggestionRevision) {
+function archives(db,profileId,project,suggestionRevision,book) {
   return new Promise((resolve,reject)=>{
     const tx=db.transaction(['family',storeName])
-    const rows=[]
+    const rows=[], attempts=[]
+    let blocked
     let failure, after, skipped=0
     tx.onabort=()=>reject(failure ?? tx.error)
-    tx.oncomplete=()=>resolve({rows,after,skipped})
+    tx.oncomplete=()=>resolve({rows,after,skipped,...(book && {attempts,blocked})})
     const selection=tx.objectStore('family').get('local')
     selection.onsuccess=()=>{
       const state=selection.result
       const child=state?.children.find(c=>c.id===profileId)
       const forbidden=suggestionRevision!==undefined &&
         (child?.revision!==suggestionRevision || child?.suggestions===false)
-      if (!child || state.active!==profileId || forbidden) {
+      if (!child || state.active!==profileId || forbidden || (book && child.revision!==book.revision)) {
         failure=new DOMException('Profil changé','ConflictError')
         tx.abort()
         return
       }
       // Vérifier la séance active dans la transaction de lecture des suggestions.
-      if (suggestionRevision!==undefined) {
+      if (suggestionRevision!==undefined || book) {
         const active=tx.objectStore(storeName).get([profileId,'interactive-v1'])
         active.onsuccess=()=>{
           if (['question','feedback'].includes(active.result?.value?.status)) {
+            if (book) {
+              blocked=active.result.value.mode
+              return
+            }
             failure=new DOMException('Séance déjà démarrée','ConflictError')
             tx.abort()
           }
+          if (book) readRows()
         }
       }
       after=child.progressAfter
+      if (!book) readRows()
+    }
+    function readRows() {
+      if (book) {
+        const range=IDBKeyRange.bound([profileId,'retry-'],[profileId,'retry.'],false,true)
+        const cursor=tx.objectStore(storeName).openCursor(range)
+        cursor.onsuccess=()=>{
+          if (!cursor.result) return
+          const {value}=cursor.result.value
+          attempts.push(value)
+          cursor.result.continue()
+        }
+      }
       const range=IDBKeyRange.bound([profileId,'session-'],[profileId,'session.'],false,true)
       const request=tx.objectStore(storeName).openCursor(range)
       request.onsuccess=()=>{
@@ -111,14 +131,14 @@ function archives(db,profileId,project,suggestionRevision) {
 
 // Une seule enveloppe par agrégat pour enregistrer état et effets ensemble.
 // La révision attendue est obligatoire, y compris à la création (0).
-function snapshot(db, profileId, key, change, active = false, draftKey) {
+function snapshot(db, profileId, key, change, active = false, draftKey, originalRevision) {
   return new Promise((resolve, reject) => {
     if (!validKey(key)) throw new TypeError('Clé invalide')
     if (draftKey!==undefined && (!validKey(draftKey) || draftKey===key)) throw new TypeError('Clé de brouillon invalide')
     if (change) change = structuredClone(change)
     const tx = db.transaction(['family', storeName], change ? 'readwrite' : 'readonly')
     const store = tx.objectStore(storeName)
-    let result, failure
+    let result, failure, progressAfter
     tx.oncomplete = () => resolve(result)
     tx.onabort = () => reject(failure ?? tx.error ?? new DOMException('Écriture annulée', 'AbortError'))
     // Seuls les identifiants réellement supprimés sont interdits, sans
@@ -133,8 +153,22 @@ function snapshot(db, profileId, key, change, active = false, draftKey) {
     if (active) {
       const selection = tx.objectStore('family').get('local')
       selection.onsuccess = () => {
-        if (selection.result?.active !== profileId) {
+        const revision=originalRevision ?? change?.clear?.profileRevision
+        if (originalRevision!==undefined) {
+          progressAfter=selection.result?.children.find(c=>c.id===profileId)?.progressAfter
+        }
+        if (selection.result?.active !== profileId || (revision!==undefined &&
+            selection.result.children.find(c=>c.id===profileId)?.revision!==revision)) {
           failure = new DOMException('Profil changé', 'ConflictError')
+          tx.abort()
+        }
+      }
+    }
+    if (originalRevision!==undefined) {
+      const session=store.get([profileId,'interactive-v1'])
+      session.onsuccess=()=>{
+        if (['question','feedback'].includes(session.result?.value?.status)) {
+          failure=new DOMException('Séance en cours','ConflictError')
           tx.abort()
         }
       }
@@ -153,6 +187,8 @@ function snapshot(db, profileId, key, change, active = false, draftKey) {
         const current = draft && previous?.value?.status==='question' &&
           draft.id===previous.value.id && draft.revision===revision
         if (!change) {
+          if (originalRevision!==undefined && progressAfter!==undefined &&
+              (previous?.value?.sequence ?? 0)<=progressAfter) conflict()
           result = previous && { revision, value: previous.value }
           if (current) result.draft = draft
           return

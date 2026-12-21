@@ -1,4 +1,5 @@
 import { interactiveCatalogue } from '../content/activities.js'
+import { replayable } from './replay.js'
 import { illustrate } from './activities.js'
 import { guided } from './work.js'
 import { generate } from './sheet.js'
@@ -9,7 +10,7 @@ export const modes = Object.freeze(['learning','practice','assessment'])
 
 // L’état interne contient les questions figées. Seule la projection sessionView
 // est destinée au client. Les signatures elles-mêmes peuvent révéler la réponse.
-export function startSession(previous, options, id, random = Math.random) {
+export function startSession(previous, options, id, random = Math.random, exclude) {
   const {mode, grade, notions, count, level} = options
   if (!modes.includes(mode)) throw new RangeError('Mode inconnu')
   if (!id || typeof id!=='string') throw new TypeError('Identifiant de séance invalide')
@@ -17,7 +18,7 @@ export function startSession(previous, options, id, random = Math.random) {
     throw new DOMException('Une séance est déjà en cours', 'ConflictError')
   }
   const history = previous?.history ?? {}
-  const draw = generate({grade,notions,count,level}, history, random, interactiveCatalogue)
+  const draw = generate({grade,notions,count,level}, history, random, interactiveCatalogue, exclude)
   const questions = draw.questions.map(question=>{
     const visual = illustrate(question,random)
     const prompt = question.notion==='ordre' ? question.prompt+' '+visual.items.join(' ; ')+'.' : question.prompt
@@ -27,6 +28,29 @@ export function startSession(previous, options, id, random = Math.random) {
     version:1, id, mode, grade, level, notions:[...notions], questions,
     status:'question', index:0, responses:[], history:{...history}, fresh:0,
   }
+  present(session)
+  return session
+}
+
+// Un essai utilise exactement le formulaire, les brouillons et le correcteur
+// scolaires. Le lien vers l’archive sépare son bilan des séances ordinaires.
+export function startRetry(previous,archive,index,kind,id,random) {
+  if (previous && !['completed','abandoned'].includes(previous.status)) {
+    throw new DOMException('Séance en cours','ConflictError')
+  }
+  if (!Number.isSafeInteger(index) || archive.responses[index]?.correct!==false ||
+      !['same','similar'].includes(kind)) throw new TypeError('Reprise invalide')
+  const {grade,level}=archive
+  const q=archive.questions[index]
+  if (!replayable(q,level)) throw new TypeError('Support incompatible')
+  const options={grade,level,mode:'learning',notions:[q.notion],count:1}
+  const retry={origin:archive.id,index,kind}
+  if (kind==='similar') {
+    return {...startSession(previous,options,id,random,q.signature),retry}
+  }
+  const session={id,version:1,grade,level,mode:'learning',notions:options.notions,retry,
+    status:'question',index:0,responses:[],history:{...previous?.history},fresh:0,
+    questions:[{...structuredClone(q),repeated:true}]}
   present(session)
   return session
 }
@@ -103,6 +127,7 @@ export function sessionView(session) {
   if (status==='abandoned') return {id,status}
   const view = {id, status, mode, grade, count:questions.length, answered:responses.length,
     presented:index+1, fresh, repeated:index+1-fresh}
+  if (session.retry) view.retry=session.retry.kind
   if (status==='completed') {
     view.score = {...session.score}
     view.corrections = responses.map((_,i)=>correction(session,i))

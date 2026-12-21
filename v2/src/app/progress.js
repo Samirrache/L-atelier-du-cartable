@@ -1,4 +1,4 @@
-import { node,button } from './elements.js'
+import { node,button,select,options } from './elements.js'
 import { grades } from '../domain/family.js'
 import { subjects,difficulties } from '../content/catalogue.js'
 import { interactiveCatalogue } from '../content/activities.js'
@@ -179,22 +179,6 @@ function journal(history,profile) {
   box.append(list,more)
   load(false)
   return box
-}
-
-function select(box,label,key) {
-  const field=node('label',label)
-  const choice=node('select')
-  choice.name=key
-  field.append(choice)
-  box.append(field)
-  return choice
-}
-
-function options(select,items,all='Toutes') {
-  const previous=select.value
-  select.replaceChildren(new Option(all,''))
-  for (const [id,label] of items) select.add(new Option(label,id))
-  if ([...select.options].some(o=>o.value===previous)) select.value=previous
 }
 
 function dashboard(child,profile,source,requestIdeas) {

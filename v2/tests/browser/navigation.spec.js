@@ -97,7 +97,8 @@ test('parcours hors ligne, rubriques, historique et retour sans faux résultats'
   for (const [title] of cards) {
     await page.getByRole('link', {name: new RegExp(title)}).click()
     await expect(page.getByRole('heading', {name: title})).toBeFocused()
-    if (title === 'Mes fiches') await expect(page.locator('#builder')).toBeVisible()
+    if (title === 'Mes erreurs') await expect(page.locator('#notebook')).toContainText('occasion d’apprendre')
+    else if (title === 'Mes fiches') await expect(page.locator('#builder')).toBeVisible()
     else if (title === 'M’entraîner' || title === 'M’évaluer') {
       await expect(page.locator('#session-setup')).toBeVisible()
       await expect(page.locator('#exam-note')).toBeVisible({visible:title === 'M’évaluer'})
@@ -140,10 +141,10 @@ test('clavier et petits écrans', async ({page}) => {
   }
   await page.keyboard.press('Enter')
   await expect(page.locator('#parents h2').first()).toBeFocused()
-  // Le calendrier ajoute un arrêt. Contrôler chaque étape, y compris les
+  // Le carnet et le calendrier ajoutent deux arrêts. Contrôler chaque étape, y compris les
   // rubriques repliées, au lieu de supposer un maximum de dix tabulations.
   for (const selector of ['#children .cancel','#children .danger','#add','#configure',
-    '#see-progress','#toggle-ideas','#calendar summary','#restart-progress',
+    '#see-progress','#family-progress a[href="#erreurs"]','#toggle-ideas','#calendar summary','#restart-progress',
     '#about summary','#about + details summary','#parents a.back-home']) {
     await page.keyboard.press('Tab')
     await expect(page.locator(selector)).toBeFocused()

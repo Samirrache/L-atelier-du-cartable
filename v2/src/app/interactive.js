@@ -115,6 +115,14 @@ export function correction(item) {
 
 function results(view, restart) {
   const panel = node('div',null,'panel')
+  if (view.retry) {
+    panel.classList.add('retry-result')
+    const item=view.corrections[0]
+    panel.append(node('h3',item.correct?'Bravo, tu as réussi cet essai !':'Merci d’avoir essayé !'),
+      node('p','Cet essai du carnet ne change pas tes notes.'),node('h4',item.prompt),correction(item),
+      button('Retour à mes erreurs',()=>location.hash='erreurs'))
+    return panel
+  }
   const {earned,maximum,outOf20} = view.score
   const score = outOf20===undefined ? earned+' / '+maximum : outOf20.toLocaleString('fr-FR')+' / 20'
   const banner = node('div',null,'session-score')
@@ -209,7 +217,12 @@ export function initInteractive(db, onComplete, onStart) {
   function abandon(view) {
     stop.querySelector('.danger').onclick = () => {
       stop.close()
-      run(c=>c.abandon(view),display)
+      const registered=Boolean(profile)
+      run(async c=>{
+        const result=await c.abandon(view)
+        if (registered) onComplete?.()
+        return result
+      },display)
     }
     stop.showModal()
   }
@@ -247,7 +260,9 @@ export function initInteractive(db, onComplete, onStart) {
     if (!exam()) setup.elements.mode.value = view.mode
     if (view.status==='completed') return show(results(view,restart))
     const panel = node('div',null,'panel')
-    panel.append(progress(view))
+    if (view.retry) panel.append(node('h3',view.retry==='same'?'Je réessaie':'Un exercice similaire'),
+      node('p','Carnet d’erreurs · Sans note · '+view.grade))
+    else panel.append(progress(view))
     if (view.status==='feedback') {
       panel.append(node('h3',view.feedback.prompt,'session-prompt'),correction(view.feedback),
         button('Question suivante',()=>run(c=>c.next(view),display)))
@@ -363,9 +378,17 @@ export function initInteractive(db, onComplete, onStart) {
     alert.textContent = ''
     const selection=request
     request=null
+    if (route==='#entrainement' && selection?.retry && profile?.id===selection.id && profile.revision===selection.revision) {
+      run(async c=>{
+        const view=await c.retry(selection.retry,selection.kind,selection.revision)
+        onStart?.()
+        return view
+      },display)
+      return
+    }
     if (route) run(c=>c.resume(),view=>{
       welcome(view)
-      if (!selection || exam() || setup.hidden || profile?.id!==selection.id ||
+      if (!selection || selection.retry || exam() || setup.hidden || profile?.id!==selection.id ||
           profile.revision!==selection.revision || profile.suggestions===false) return
       grade.value=selection.grade
       subject.value=selection.subject
@@ -378,6 +401,9 @@ export function initInteractive(db, onComplete, onStart) {
     request=selection
     location.hash='entrainement'
   }
-  sync.invalidate=ideas.invalidate
+  sync.invalidate=()=>{
+    ideas.invalidate()
+    if (profile && stage.querySelector('.retry-result')) sync(profile,true)
+  }
   return sync
 }

@@ -16,7 +16,7 @@ function validChoices({choices,subject,notion,answer},submitted) {
 // Une archive par séance, une observation par position. Le calcul n’utilise
 // jamais la durée, les préférences d’affichage, ni le contenu des textes libres.
 export function projectArchive(s,key) {
-  if (!s || s.status!=='completed' || s.version!==1 || !modes.includes(s.mode) ||
+  if (!s || s.retry!==undefined || s.status!=='completed' || s.version!==1 || !modes.includes(s.mode) ||
       !grades.includes(s.grade) || !Number.isInteger(s.level) || !difficulties[s.level] ||
       typeof s.id!=='string' || !s.id || key!=='session-'+s.id ||
       !Array.isArray(s.questions) || !s.questions.length || !Array.isArray(s.responses) ||
@@ -56,7 +56,7 @@ export function projectArchive(s,key) {
 
 // Repères 6A provisoires partagés avec les suggestions, sans effet sur les notes.
 export const proposal=Object.freeze({sample:5,sessions:2,consolidated:4,support:2})
-function sample(rows) {
+export function sample(rows) {
   const signatures=new Set(), sessions=new Map(), wins=new Set(), misses=new Set()
   let correct=0,last
   for (const row of rows) {

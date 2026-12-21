@@ -11,3 +11,19 @@ export function button(label, click, style='action') {
   item.onclick = click
   return item
 }
+
+export function select(box,label,key) {
+  const field=node('label',label)
+  const choice=node('select')
+  choice.name=key
+  field.append(choice)
+  box.append(field)
+  return choice
+}
+
+export function options(select,items,all='Toutes') {
+  const previous=select.value
+  select.replaceChildren(new Option(all,''))
+  for (const [id,label] of items) select.add(new Option(label,id))
+  if ([...select.options].some(o=>o.value===previous)) select.value=previous
+}

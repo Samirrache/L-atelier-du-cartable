@@ -41,7 +41,7 @@ export function seeded(seed) {
 
 // Les banques ne se recouvrent pas entre notions. Une passe au maximum
 // sur chaque banque par question, même si le hasard renvoie toujours zéro.
-export function generate({grade, notions, count, level}, previous = {}, random = Math.random, available = catalogue) {
+export function generate({grade, notions, count, level}, previous = {}, random = Math.random, available = catalogue, exclude) {
   if (!Array.isArray(notions) || !notions.length || new Set(notions).size !== notions.length ||
     !Number.isInteger(count) || count < notions.length || count > maxQuestions) {
     throw new RangeError('Prévoir au moins une question par notion')
@@ -50,7 +50,9 @@ export function generate({grade, notions, count, level}, previous = {}, random =
   const pools = notions.map(id => {
     const topic = topics.find(t => t.id === id)
     if (!topic) throw new RangeError('Notion inconnue')
-    return bank(topic, level)
+    const pool=bank(topic,level).filter(q=>q.signature!==exclude)
+    if (!pool.length) throw new RangeError('Aucune variante disponible')
+    return pool
   })
   const history = new Map(Object.entries(previous))
   let total = 0

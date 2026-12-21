@@ -1,8 +1,10 @@
-import { startSession, transition, sessionView } from '../engine/session.js'
+import { attemptOf, topicFor } from '../engine/notebook.js'
+import { original } from './notebook.js'
+import { startRetry,startSession, transition, sessionView } from '../engine/session.js'
 import { conflict } from '../domain/family.js'
 import { sessionKey as key, draftKey, validDraft, validStoredDraft, contextOf } from './drafts.js'
 
-function client(read, write, saveDraft, random) {
+function client(read, write, saveDraft, random, profile) {
   function view(record) {
     if (!record) return null
     if (record.value?.version!==1) throw new DOMException('Version de séance inconnue','VersionError')
@@ -35,6 +37,16 @@ function client(read, write, saveDraft, random) {
       if (!validDraft(token,draft)) throw new TypeError('Brouillon invalide')
       await saveDraft({id:draft.id,revision:draft.revision,fields:[...fields],updated,...contextOf(draft)})
     },
+    async retry(ref,kind,profileRevision) {
+      if (!profile) conflict()
+      const previous=await read()
+      const archive=await original(profile,ref,profileRevision)
+      const q=archive.questions[ref.index]
+      if (!topicFor(q)) conflict()
+      const session=startRetry(previous?.value,archive,ref.index,kind,crypto.randomUUID(),random)
+      const revision=await write(previous?.revision ?? 0,session,undefined,profileRevision)
+      return view({value:session,revision})
+    },
     start: options => change('start',null,structuredClone(options)),
     answer: (token,input) => change('answer',token,input),
     next: token => change('next',token),
@@ -46,16 +58,20 @@ export function profileSessions(db, profileId, random) {
   const profile = db.forProfile(profileId)
   return client(
     () => profile.readActive(key,draftKey),
-    (revision,session,updated) => {
-      const clear = {key:draftKey,updated}
+    (revision,session,updated,profileRevision) => {
+      const clear = {key:draftKey,updated,profileRevision}
       if (session.status!=='completed') return profile.commitActive(key,revision,session,clear)
+      if (session.retry) {
+        const attempt=attemptOf(session,revision+1,Date.now())
+        return profile.finishActive(key,revision,session,'retry-'+session.id,attempt,clear)
+      }
       const {history, ...finished} = session
       // L’ordre transactionnel reste stable si l’horloge de l’appareil change.
       const archive = {...finished,completedAt:Date.now(),sequence:revision+1}
       return profile.finishActive(key,revision,session,'session-'+session.id,archive,clear)
     },
     draft => profile.saveDraft(key,draftKey,draft),
-    random,
+    random,profile,
   )
 }
 
