@@ -1,0 +1,26 @@
+# Mission 7B — État de reprise
+
+Branche `feat/v2-lot-5a-moteur-interactif`, [PR 5 en brouillon](https://github.com/Samirrache/L-atelier-du-cartable/pull/5) vers `feat/v2-socle-technique`. Départ 6f223f7d811c0e8e89a9cc12865ea71eec4fee84, [CI réussie](https://github.com/Samirrache/L-atelier-du-cartable/actions/runs/50850790354). Main à 41cc581d6a8030291be467c74ab842d01c9a6ce7. Ne toucher ni à la V1, ni à l’accueil, ni aux textes contractuels. Aucune fusion, aucun déploiement, aucun achat. Pas de 7C.
+
+## Jalon 1 — Lecture et architecture
+
+Seul fichier de ce jalon, ce journal. Relecture intégrale des [22 décisions](CAHIER_DES_CHARGES_V2.md), de [l’addendum fonctionnel](ADDENDUM_AMELIORATIONS_V2.md) et de [l’addendum documentaire](ADDENDUM_LOT_4.md). Inspections de la projection 7A, du moteur adaptatif 6B, du calendrier, des suggestions, des transactions, du formulaire et de la navigation. Pas de nouveau mode de notation. Une révision volontaire est une nouvelle séance d’entraînement ou d’apprentissage. Les essais du carnet restent exclus.
+
+| Exigences | Choix d’architecture et vérification attendue |
+|---|---|
+| Décisions 2, 3, 6, 7, 9, §6 | Réutiliser progress, sample et les erreurs actives de notebook, même palier et après nouveau départ. Détecter une nouvelle erreur après retrait sans rouvrir l’ancienne. Vérifier indépendamment les seuils. |
+| A01, A02, A16, A17 | Un seul calcul de priorités pour les idées, l’atelier et les révisions. Ne changer ni classe ni période. Préserver la découverte et les choix manuels. |
+| Décisions 4, 5, 10, 12, A13, A14 | Même formulaire multi-matières, mêmes signatures et tirage borné. Aucun chrono, aucune incidence sur une ancienne note, aucun accès pendant une évaluation. |
+| Décisions 11, 14, 16, §5 | Projection en lecture seule, reports volontaires bornés par profil, protection transactionnelle contre conflits et désactivation. Invité manuel, brouillons et reprise existants. |
+| Décisions 13, 20, 21, 22, §7–9 | Carte existante Mes révisions. Clavier, tactile, axe, 320 px, quatre références intactes. Build, PWA, mesures, npm, revue indépendante, CI. |
+| Décisions 7, 9, 18, A04, A10, A12, A18 | La mission porte sur la sélection personnalisée et l’espacement. Préparer les entrées réutilisables. Les parcours spéciaux, cartes à deux, impression ciblée et compléments de leçons restent à autoriser séparément. |
+
+Hypothèses à faire valider. Proposer des rappels à 1 séance ou 7 jours lors d’une difficulté persistante ou qui réapparaît, 2 ou 14 lors de la consolidation, 3 ou 21 en entretien. Aucune sanction, aucun compteur de retard. Report volontaire de 24 heures annulable. Durées écoulées, ordre des clôtures par séquence. Toujours distinguer les archives non datées.
+
+### Suite du travail
+
+1. Moteur pur, règles paramétrables, tests des intervalles et des parcours.
+2. Persistance des reports et interface. Tests de conflits et de reprise. Ne jamais stocker de second historique.
+3. Recette complète, captures, mesures, contre-audit et revérification, documentation et CI de livraison.
+
+Rejeu du socle sur copie isolée de 6f223f7. 137 tests unitaires réussis, build réussi, 97 navigateurs en cours. Si le même espace est disponible, consulter /workspace/check7b/baseline.log. Reproduction depuis v2 avec Node 24 et CHROMIUM_PATH=/usr/bin/chromium, npm run check. Voir git log --oneline 6f223f7..HEAD et git diff --stat 6f223f7 pour les jalons et fichiers exacts. Avant livraison, reprendre toutes les réserves de [7A](LOT_7A.md).
