@@ -43,7 +43,7 @@ export function openStorage(onChange = () => {}) {
           if (!validKey(profileId)) throw new TypeError('Identifiant invalide')
           return {
             // Le curseur ne lit jamais les brouillons, jeux, fiches ou séances en cours.
-            archives: project => archives(db,profileId,project),
+            archives: (project,revision) => archives(db,profileId,project,revision),
             read: key => snapshot(db, profileId, key),
             readActive: (key, draftKey) => snapshot(db, profileId, key, null, true, draftKey),
             saveDraft: (key, draftKey, draft) => snapshot(db, profileId, key, { draft }, true, draftKey),
@@ -60,7 +60,7 @@ export function openStorage(onChange = () => {}) {
 }
 
 // Une lecture cohérente par profil, sans charger les corrigés complets en mémoire.
-function archives(db,profileId,project) {
+function archives(db,profileId,project,suggestionRevision) {
   return new Promise((resolve,reject)=>{
     const tx=db.transaction(['family',storeName])
     const rows=[]
@@ -71,10 +71,22 @@ function archives(db,profileId,project) {
     selection.onsuccess=()=>{
       const state=selection.result
       const child=state?.children.find(c=>c.id===profileId)
-      if (!child || state.active!==profileId) {
+      const forbidden=suggestionRevision!==undefined &&
+        (child?.revision!==suggestionRevision || child?.suggestions===false)
+      if (!child || state.active!==profileId || forbidden) {
         failure=new DOMException('Profil changé','ConflictError')
         tx.abort()
         return
+      }
+      // Vérifier la séance active dans la transaction de lecture des suggestions.
+      if (suggestionRevision!==undefined) {
+        const active=tx.objectStore(storeName).get([profileId,'interactive-v1'])
+        active.onsuccess=()=>{
+          if (['question','feedback'].includes(active.result?.value?.status)) {
+            failure=new DOMException('Séance déjà démarrée','ConflictError')
+            tx.abort()
+          }
+        }
       }
       after=child.progressAfter
       const range=IDBKeyRange.bound([profileId,'session-'],[profileId,'session.'],false,true)

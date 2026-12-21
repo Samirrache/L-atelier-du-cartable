@@ -33,6 +33,13 @@ export function applyChange(state, command) {
       if (!child) conflict()
       state.active = id
       break
+    case 'personalization':
+      if (!child || state.active!==id || revision!==child.revision) conflict()
+      if (typeof command.enabled!=='boolean') throw new TypeError('Préférence invalide')
+      if (command.enabled) delete child.suggestions
+      else child.suggestions=false
+      child.revision++
+      break
     case 'restartProgress':
       if (!child || state.active!==id || revision!==child.revision) conflict()
       child.revision++

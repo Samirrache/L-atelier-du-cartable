@@ -89,6 +89,12 @@
             <label>Classe<select id="session-grade"></select></label>
             <label>Matière<select id="session-subject"></select></label>
           </div>
+          <details id="suggestions" hidden>
+            <summary>Des idées pour ma séance</summary>
+            <div role="status"></div>
+            <div class="ideas"></div>
+          </details>
+          <p id="chosen-idea" role="status"></p>
           <fieldset>
             <legend>Choisis une ou plusieurs notions</legend>
             <div id="session-topics"></div>
@@ -247,6 +253,11 @@
             <h3>Suivi de la progression</h3>
             <p></p>
             <button class="action" id="see-progress">Consulter le cahier de progrès</button>
+            <div class="personalization">
+              <h4>Suggestions personnalisées</h4>
+              <p>Dans M’entraîner, l’enfant peut demander des idées à partir des séances terminées. Les activités et les difficultés restent libres.</p>
+              <button class="cancel" id="toggle-ideas"></button>
+            </div>
             <button class="cancel" id="restart-progress">Réinitialiser le suivi</button>
           </section>
           <section class="panel">

@@ -72,7 +72,7 @@ export async function startFamily(db) {
   const syncInteractive = initInteractive(db,()=>{
     syncProgress.refresh()
     channel?.postMessage('progress')
-  })
+  },()=>channel?.postMessage('started'))
   const syncGames = initGames(db)
   setupFields()
 
@@ -95,6 +95,15 @@ export async function startFamily(db) {
     progress.hidden = !current || el('#settings').hidden
     progress.querySelector('p').textContent = progress.hidden ? '' : 'Profil actif · '+current.name
     el('#see-progress').onclick = ()=>location.hash='progression'
+    const toggle=el('#toggle-ideas')
+    const enabled=current?.suggestions!==false
+    toggle.textContent=progress.hidden?'':(enabled?'Désactiver':'Activer')+' les suggestions'
+    const protection=unlockedId ?? undefined
+    toggle.onclick=progress.hidden?null:()=>run(async stillHere=>{
+      if (!stillHere() || progress.hidden) return
+      await save({type:'personalization',id:current.id,revision:current.revision,enabled:!enabled,protection})
+      if (stillHere()) feedback.textContent=enabled?'Suggestions désactivées.':'Suggestions disponibles sur demande.'
+    })
     const confirmation=el('#progress-confirm')
     if (confirmation.open && confirmation.dataset.profile!==current?.id) confirmation.close()
     el('#restart-progress').onclick = progress.hidden ? null : ()=>{
@@ -337,6 +346,7 @@ export async function startFamily(db) {
   })
   if (channel) channel.onmessage = event=>{
     if (event.data==='progress') syncProgress.refresh()
+    if (event.data==='progress' || event.data==='started') syncInteractive.invalidate()
     else sync()
   }
   window.addEventListener('focus', sync)

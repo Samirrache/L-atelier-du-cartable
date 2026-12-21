@@ -1,8 +1,8 @@
 import { projectArchive } from '../engine/progress.js'
 import { sessionView } from '../engine/session.js'
 
-export async function readProgress(profile) {
-  return profile.archives(projectArchive)
+export async function readProgress(profile,suggestionRevision) {
+  return profile.archives(projectArchive,suggestionRevision)
 }
 
 export async function readCorrections(profile,id) {

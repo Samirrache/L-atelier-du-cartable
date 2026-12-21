@@ -1,3 +1,4 @@
+import { initSuggestions } from './suggestions.js'
 import { bindDraft } from './drafts.js'
 import { interactiveTitle } from './navigation.js'
 import { grades } from '../domain/family.js'
@@ -139,7 +140,8 @@ function results(view, restart) {
   return panel
 }
 
-export function initInteractive(db, onComplete) {
+export function initInteractive(db, onComplete, onStart) {
+  const ideas=initSuggestions(db,setup)
   let client, profile, route, version = 0, busy = false, pending, draft
   function releaseDraft() {
     draft?.detach()
@@ -160,6 +162,7 @@ export function initInteractive(db, onComplete) {
 
   function show(panel, focus=true) {
     setup.hidden = true
+    ideas.reset(null)
     releaseDraft()
     stage.replaceChildren(panel)
     alert.textContent = ''
@@ -172,7 +175,20 @@ export function initInteractive(db, onComplete) {
     }
   }
 
+  let preparedExam
+  function defaults(child) {
+    setup.reset()
+    grade.value=child?.grade ?? 'CP'
+    subject.value='maths'
+    level.value='0'
+    refreshTopics()
+  }
+
   function prepare(view) {
+    // Le formulaire partagé ne transporte aucun choix d'entraînement vers
+    // une évaluation, même en passant par une autre rubrique entre les deux.
+    if (preparedExam!==exam()) defaults(profile)
+    preparedExam=exam()
     interactiveTitle(route)
     releaseDraft()
     stage.replaceChildren()
@@ -181,6 +197,7 @@ export function initInteractive(db, onComplete) {
       stage.append(button('Revoir mon dernier résultat',()=>run(c=>c.resume(),display),'cancel'))
     }
     setup.hidden = false
+    ideas.reset(exam()?null:profile)
     el('session-modes').hidden = exam()
     el('exam-note').hidden = !exam()
     el('session-context').textContent = profile
@@ -286,6 +303,7 @@ export function initInteractive(db, onComplete) {
       if (version!==token) return
       if (error.name==='ConflictError' || (!stage.childElementCount && setup.hidden)) {
         setup.hidden = true
+        ideas.reset(null)
         releaseDraft()
         const retry = button('Relire la séance',()=>run(c=>c.resume(),view=>welcome(view,true)))
         stage.replaceChildren(retry)
@@ -310,24 +328,28 @@ export function initInteractive(db, onComplete) {
     }
     const options = {mode:exam()?'assessment':data.get('mode'), grade:grade.value, notions,
       level:Number(level.value), count:count.valueAsNumber}
-    run(c=>c.start(options),display)
+    const registered=Boolean(profile)
+    ideas.invalidate()
+    run(async c=>{
+      const view=await c.start(options)
+      if (registered) onStart?.()
+      return view
+    },display)
   }
 
-  return (child, reset=false) => {
+  function sync(child,reset=false) {
     const nextRoute = section.hidden ? null : location.hash
     const changed = reset || !client || profile?.id!==child?.id
     if (changed) {
       client = child ? profileSessions(db,child.id) : guestSessions()
-      setup.reset()
-      subject.value = 'maths'
-      level.value = '0'
     }
-    if (changed || profile?.grade!==child?.grade) {
-      grade.value = child?.grade ?? 'CP'
-      refreshTopics()
-    }
+    if (changed || profile?.grade!==child?.grade) defaults(child)
+    const updated=profile?.revision!==child?.revision
     profile = child
-    if (!changed && route===nextRoute) return
+    if (!changed && route===nextRoute) {
+      if (updated && !setup.hidden) ideas.reset(exam()?null:profile)
+      return
+    }
     draft?.flush()
     releaseDraft()
     version++
@@ -337,7 +359,10 @@ export function initInteractive(db, onComplete) {
     stop.querySelector('.danger').onclick = null
     stage.replaceChildren()
     setup.hidden = true
+    ideas.reset(null)
     alert.textContent = ''
     if (route) run(c=>c.resume(),welcome)
   }
+  sync.invalidate=ideas.invalidate
+  return sync
 }

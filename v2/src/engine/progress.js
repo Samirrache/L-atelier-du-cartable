@@ -45,7 +45,7 @@ export function projectArchive(s,key) {
   return {id,grade,level,mode,score,completedAt,sequence,answers}
 }
 
-// Repères de recette soumis à validation, sans effet sur les notes ou les exercices.
+// Repères 6A provisoires partagés avec les suggestions, sans effet sur les notes.
 export const proposal=Object.freeze({sample:5,sessions:2,consolidated:4,support:2})
 function sample(rows) {
   const signatures=new Set(), sessions=new Map(), wins=new Set(), misses=new Set()
@@ -73,12 +73,12 @@ function sample(rows) {
   return {count,correct,sessions:sessions.size,last,sufficient,state}
 }
 
-function estimate(group) {
-  const recent=sample(group.answers)
+export function windowsFor(answers) {
+  const recent=sample(answers)
   // Deux fenêtres disjointes. Ne pas couper une séance entre deux périodes.
-  const earlier=recent.sufficient ? sample(group.answers.filter(a=>a.sequence<recent.last)) : null
+  const earlier=recent.sufficient ? sample(answers.filter(a=>a.sequence<recent.last)) : null
   const delta=earlier?.sufficient ? recent.correct-earlier.correct : null
-  return {...group,recent,earlier,delta}
+  return {recent,earlier,delta}
 }
 
 function totals() {
@@ -129,5 +129,5 @@ export function progress({rows,after,skipped=0},filter={}) {
       group.answers.push({...a,id,sequence,completedAt,mode})
     }
   }
-  return {stats,byMode,history,skills:[...skills.values()],groups:[...groups.values()].map(estimate),skipped,after}
+  return {stats,byMode,history,skills:[...skills.values()],groups:[...groups.values()].map(g=>({...g,...windowsFor(g.answers)})),skipped,after}
 }
