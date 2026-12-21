@@ -3,16 +3,17 @@ import { difficulties } from '../content/catalogue.js'
 import { skillOf } from '../content/skills.js'
 import { progress } from './progress.js'
 
-// Propositions de recette 6B. La date est fournie par l'appelant, jamais lue
-// dans le calcul. Les séances sont toujours ordonnées par leur révision.
-export const rotation=Object.freeze({days:21,otherSessions:3})
+import { notebook } from './notebook.js'
+import { cadence,rotation,timeline } from './reviews.js'
+export { rotation }
 
-function candidate(topic,latest,positions,now,rule) {
+function candidate(topic,latest,errors,positions,now,rule) {
   const {level,recent,delta,since}=latest
   const answers=latest.answers.filter(a=>a.sequence>since)
-  const {sequence,completedAt,id}=answers[0]
-  const gap=positions.get(id)
-  const due=gap>=rule.otherSessions || now-completedAt>=rule.days*86400000
+  const {sequence,id}=answers[0]
+  const position=positions.get(id)
+  const {gap}=position
+  const {phase,returning,repeated,due}=cadence(answers,errors,position,now,rule)
   const last=answers.filter(a=>a.id===id)
   const helped=last.filter(a=>a.hints || a.guided)
   let target=level, reason='continue', priority=4
@@ -35,9 +36,11 @@ function candidate(topic,latest,positions,now,rule) {
   } else if (answers.length>new Set(answers.map(a=>a.signature)).size) {
     reason='variety'
   }
+  if (phase==='close') priority=0
+  else if (phase==='building') priority=Math.min(priority,2)
   return {topic,level:target,reason,priority,sequence,due,
     evidence:{from:level,distinct:recent.count,sessions:recent.sessions,correct:recent.correct,
-      delta,helped:helped.length,gap}}
+      delta,helped:helped.length,gap,phase,returning,repeated}}
 }
 
 // Sortie sans réponse, signature, date ou identifiant d'enfant. Un seul choix
@@ -50,7 +53,13 @@ export function recommend(source,{grade,subject,mode,now,period},rule=rotation) 
   if (![rule.days,rule.otherSessions].every(n=>Number.isSafeInteger(n) && n>0)) throw new RangeError('Fréquence invalide')
   const report=progress(source,
     {grade,subject:subject==='all'?undefined:subject})
-  const positions=new Map(report.history.filter(r=>!r.previous && r.sequence).map((row,i)=>[row.id,i]))
+  const positions=timeline(report.history)
+  const errors=new Map()
+  for (const item of notebook(source,report).items) {
+    if (!item.sequence) continue
+    if (!errors.has(item.notion)) errors.set(item.notion,[])
+    errors.get(item.notion).push(item)
+  }
   const practiced=[], unseen=[], usedSkills=new Set()
   for (const topic of pool) {
     // progress émet les groupes dans l'ordre de dernière pratique.
@@ -58,7 +67,8 @@ export function recommend(source,{grade,subject,mode,now,period},rule=rotation) 
       g.notion===topic.id && g.subject===topic.subject)
     if (latest) {
       usedSkills.add(skillOf(topic.id))
-      practiced.push(candidate(topic,latest,positions,now,rule))
+      const comparable=(errors.get(topic.id) ?? []).filter(e=>e.level===latest.level && e.sequence>latest.since)
+      practiced.push(candidate(topic,latest,comparable,positions,now,rule))
     } else {
       // Programme de mathématiques cycle 2, p. 5. Une découverte seulement,
       // jamais de restriction des choix ni des activités déjà pratiquées.

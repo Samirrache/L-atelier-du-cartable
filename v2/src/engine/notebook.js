@@ -12,6 +12,9 @@ export function category({notion,submitted,correct}) {
   return null
 }
 
+const recurrence=Object.freeze({sessions:2,distinct:2})
+export const recurring=(sessions,signatures)=>sessions.size>=recurrence.sessions && signatures.size>=recurrence.distinct
+
 const address=({id,index})=>JSON.stringify([id,index])
 const topicKey=a=>JSON.stringify([a.grade,a.subject,a.notion])
 const groupKey=a=>JSON.stringify([a.grade,a.subject,a.notion,a.level])
@@ -53,8 +56,7 @@ function milestones(rows) {
 }
 
 // Projection à la demande, sans conserver de copie des réponses ou textes.
-export function notebook(source) {
-  const report=progress(source)
+export function notebook(source,report=progress(source)) {
   const rows=[...observations(report)].sort((a,b)=>
     (b.sequence ?? 0)-(a.sequence ?? 0) || b.index-a.index)
   const cutoffs=milestones(rows)
@@ -80,7 +82,7 @@ export function notebook(source) {
     errors.set(address(a),{...a,resolved,group,attempts:[]})
   }
   for (const group of groups.values()) {
-    group.recurring=group.sessions.size>=2 && group.signatures.size>=2
+    group.recurring=recurring(group.sessions,group.signatures)
   }
   // Une clôture a une séquence unique, partagée avec les séances scolaires.
   // Une trace du carnet ne peut ni remplacer ni invalider un résultat scolaire.

@@ -24,3 +24,9 @@ Hypothèses à faire valider. Proposer des rappels à 1 séance ou 7 jours lors 
 3. Recette complète, captures, mesures, contre-audit et revérification, documentation et CI de livraison.
 
 Rejeu du socle sur copie isolée de 6f223f7. 137 tests unitaires réussis, build réussi, 97 navigateurs en cours. Si le même espace est disponible, consulter /workspace/check7b/baseline.log. Reproduction depuis v2 avec Node 24 et CHROMIUM_PATH=/usr/bin/chromium, npm run check. Voir git log --oneline 6f223f7..HEAD et git diff --stat 6f223f7 pour les jalons et fichiers exacts. Avant livraison, reprendre toutes les réserves de [7A](LOT_7A.md).
+
+## Jalon 2 — Calcul partagé
+
+Après le cadrage 7667d6d, ajout de v2/src/engine/reviews.js et de v2/tests/unit/reviews.test.js. Adaptation de adaptive.js et notebook.js pour partager la récurrence, le retrait et le calcul des intervalles. Le moteur ne produit aucune écriture. Toute séance avec un historique comparable garde le calcul de palier 6B. La nouvelle règle change la priorité et le moment du rappel. Les succès accompagnés et les répétitions ne suffisent pas pour conclure.
+
+Contrôles locaux de cette étape, 51 tests ciblés puis 144/144 unitaires et compilation réussie avec avertissement PDF historique. Sept nouveaux scénarios incluent les bornes, changements d’heure, répétitions, transition et neuf classes. Rejeu navigateur initial toujours en cours. Revue indépendante des règles demandée. Prochaine étape, report facultatif transactionnel, entrée Mes révisions et tests. Finir ensuite la recette globale et compléter les preuves.
