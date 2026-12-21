@@ -1,3 +1,4 @@
+import { schoolPeriod } from '../domain/periods.js'
 import { initProgress } from './progress.js'
 import { initGames } from './games.js'
 import { avatars, grades } from '../domain/family.js'
@@ -68,11 +69,11 @@ export async function startFamily(db) {
   let pending = false
   const channel = db && 'BroadcastChannel' in window ? new BroadcastChannel('cartable-v2-family') : null
   const syncSheets = initSheets(db)
-  const syncProgress = initProgress(db)
   const syncInteractive = initInteractive(db,()=>{
     syncProgress.refresh()
     channel?.postMessage('progress')
   },()=>channel?.postMessage('started'))
+  const syncProgress = initProgress(db,syncInteractive.requestIdeas)
   const syncGames = initGames(db)
   setupFields()
 
@@ -103,6 +104,26 @@ export async function startFamily(db) {
       if (!stillHere() || progress.hidden) return
       await save({type:'personalization',id:current.id,revision:current.revision,enabled:!enabled,protection})
       if (stillHere()) feedback.textContent=enabled?'Suggestions désactivées.':'Suggestions disponibles sur demande.'
+    })
+    const calendar=el('#calendar')
+    const zone=el('#zone'), period=el('#period')
+    const hint=calendar.querySelector('[role=status]')
+    if (progress.hidden || calendar.dataset.owner!==current.id) calendar.open=false
+    calendar.dataset.owner=progress.hidden?'':current.id
+    zone.value=progress.hidden?'':current.zone ?? ''
+    period.value=progress.hidden?'0':String(current.period ?? 0)
+    function preview() {
+      const term=schoolPeriod({zone:zone.value,period:Number(period.value)},new Date())
+      hint.textContent=progress.hidden?'':term?'Période '+term+(period.value==='0'?' · automatique':' · choix manuel'):
+        zone.value?'Vacances ou date hors calendrier. Aucun repère automatique.':'Aucun repère sélectionné.'
+    }
+    zone.onchange=period.onchange=preview
+    preview()
+    el('#save-calendar').onclick=progress.hidden?null:()=>run(async stillHere=>{
+      if (!stillHere() || progress.hidden) return
+      await save({type:'calendar',id:current.id,revision:current.revision,protection,
+        zone:zone.value,period:Number(period.value)})
+      if (stillHere()) hint.textContent='Calendrier enregistré. '+hint.textContent
     })
     const confirmation=el('#progress-confirm')
     if (confirmation.open && confirmation.dataset.profile!==current?.id) confirmation.close()

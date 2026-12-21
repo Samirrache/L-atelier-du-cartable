@@ -10,7 +10,7 @@ export function interactiveCatalogue(grade) {
     const source = topics.find(t=>t.id===anchor)
     const {subject,year,reference,url,effectiveFrom,document,review} = source
     additions.push({id,label,subject,chapter,grade,year,reference,url,effectiveFrom,document,review,
-      pages:pages ?? source.pages, anchor, activity:true, version:1, status:'disponible'})
+      pages:pages ?? source.pages, anchor, activity:true, version:grade==='CP' && id==='horloge'?2:1, status:'disponible'})
   }
   add('associer','Associer calculs et résultats',
     index===0?'addition':index<5?'produit':index===5?'priorites':'relatifs')

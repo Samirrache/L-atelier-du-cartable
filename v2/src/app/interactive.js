@@ -141,7 +141,7 @@ function results(view, restart) {
 }
 
 export function initInteractive(db, onComplete, onStart) {
-  const ideas=initSuggestions(db,setup)
+  const ideas=initSuggestions(db,setup,refreshTopics)
   let client, profile, route, version = 0, busy = false, pending, draft
   function releaseDraft() {
     draft?.detach()
@@ -175,7 +175,7 @@ export function initInteractive(db, onComplete, onStart) {
     }
   }
 
-  let preparedExam
+  let preparedExam, request
   function defaults(child) {
     setup.reset()
     grade.value=child?.grade ?? 'CP'
@@ -361,7 +361,22 @@ export function initInteractive(db, onComplete, onStart) {
     setup.hidden = true
     ideas.reset(null)
     alert.textContent = ''
-    if (route) run(c=>c.resume(),welcome)
+    const selection=request
+    request=null
+    if (route) run(c=>c.resume(),view=>{
+      welcome(view)
+      if (!selection || exam() || setup.hidden || profile?.id!==selection.id ||
+          profile.revision!==selection.revision || profile.suggestions===false) return
+      grade.value=selection.grade
+      subject.value=selection.subject
+      refreshTopics()
+      el('suggestions').open=true
+      el('suggestions').querySelector('summary').focus()
+    })
+  }
+  sync.requestIdeas=selection=>{
+    request=selection
+    location.hash='entrainement'
   }
   sync.invalidate=ideas.invalidate
   return sync

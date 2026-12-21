@@ -140,9 +140,13 @@ test('clavier et petits écrans', async ({page}) => {
   }
   await page.keyboard.press('Enter')
   await expect(page.locator('#parents h2').first()).toBeFocused()
-  for (let i = 0; i < 10; i++) {
+  // Le calendrier ajoute un arrêt. Contrôler chaque étape, y compris les
+  // rubriques repliées, au lieu de supposer un maximum de dix tabulations.
+  for (const selector of ['#children .cancel','#children .danger','#add','#configure',
+    '#see-progress','#toggle-ideas','#calendar summary','#restart-progress',
+    '#about summary','#about + details summary','#parents a.back-home']) {
     await page.keyboard.press('Tab')
-    if (await page.locator('#parents a.back-home:focus').count()) break
+    await expect(page.locator(selector)).toBeFocused()
   }
   await expect(page.locator('#parents a.back-home')).toBeFocused()
   await page.keyboard.press('Enter')

@@ -92,7 +92,13 @@
           <details id="suggestions" hidden>
             <summary>Des idées pour ma séance</summary>
             <div role="status"></div>
+            <label id="transition" hidden><input type="checkbox">Je prépare ma rentrée</label>
             <div class="ideas"></div>
+            <section id="daily" hidden>
+              <h3>Mon petit atelier du jour</h3>
+              <p></p>
+              <div></div>
+            </section>
           </details>
           <p id="chosen-idea" role="status"></p>
           <fieldset>
@@ -258,6 +264,25 @@
               <p>Dans M’entraîner, l’enfant peut demander des idées à partir des séances terminées. Les activités et les difficultés restent libres.</p>
               <button class="cancel" id="toggle-ideas"></button>
             </div>
+            <details id="calendar">
+              <summary>Périodes scolaires</summary>
+              <p>La classe suit le rythme de son enseignant. Ce repère facultatif guide certaines découvertes sans bloquer les exercices.</p>
+              <div class="field-grid">
+                <label>Zone scolaire<select id="zone">
+                  <option value="">Sans zone</option>
+                  <option>A</option><option>B</option><option>C</option>
+                </select></label>
+                <label>Période<select id="period">
+                  <option value="0">Selon la zone</option>
+                  <option value="1">1 · Rentrée</option><option value="2">2 · Après la Toussaint</option>
+                  <option value="3">3 · Après Noël</option><option value="4">4 · Après l’hiver</option>
+                  <option value="5">5 · Après le printemps</option>
+                </select></label>
+              </div>
+              <p role="status"></p>
+              <button class="action" id="save-calendar">Enregistrer le calendrier</button>
+              <p>France métropolitaine · 2026–2027 · Calendrier scolaire de l’Éducation nationale, repris par Antoine Augusti. Pour un autre calendrier, choisissez la période. Le choix manuel est prioritaire jusqu’au changement de classe ou au retour au réglage automatique.</p>
+            </details>
             <button class="cancel" id="restart-progress">Réinitialiser le suivi</button>
           </section>
           <section class="panel">

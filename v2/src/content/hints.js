@@ -52,6 +52,7 @@ export function hintsFor(view) {
     'Un produit de deux facteurs de même signe est positif.', 'Multiplie les distances à zéro puis vérifie le signe du produit.']
   const result = [...hints[notion]]
   if (notion==='ordre' && !prompt.includes('-')) result[2]='Compare deux voisins à la fois. Si le premier est plus grand, échange-les.'
+  if (notion==='horloge' && view.grade==='CP' && prompt.includes('«')) result[0]='Retrouve le mot entre guillemets. Lis l’heure de cette activité.'
   if (notion==='horloge' && view.grade==='CP') result[2]='Pour une heure pile, la grande aiguille reste en haut. Déplace la petite.'
   return result
 }

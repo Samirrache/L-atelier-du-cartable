@@ -7,7 +7,7 @@ const revision = (pages, objective, progression) => ({position:'Révision', page
 const CP = {
   addition: acquisition([5,6,7], 'Additionner deux entiers dans le champ de 100.', 'Totaux jusqu’à 10, 20 puis 100. Pas de technique posée imposée.'),
   soustraction: acquisition([5,6,8], 'Relier retrait et addition inverse.', 'Nombre de départ limité à 10, 20 puis 100. Appui sur la dizaine ou manipulation possible.'),
-  complement: acquisition([6], 'Compléter une égalité additive ou atteindre la dizaine suivante.', 'Cibles 5 et 10, puis 20 à partir de 11 à 19. Pas de chronométrage.'),
+  complement: acquisition([6], 'Compléter une égalité additive ou atteindre la dizaine suivante.', 'Cibles de 2 à 5, puis 10, puis 20 à partir de 11 à 19. Pas de chronométrage.'),
   comparaison: acquisition([4], 'Ordonner deux nombres avec les signes stricts.', 'Bornes 10, 20, 100. Deux nombres distincts, sans test de l’égalité.'),
   suite: acquisition([4,5], 'Continuer une suite de nombres entiers jusqu’à 100.', 'Pas de 1, 2 puis 10. Règle donnée, uniquement dans le sens croissant.'),
   billes: acquisition([8,9], 'Chercher le tout dans un problème additif à une étape.', 'Deux collections, total maximal de 10, 20 puis 100.'),

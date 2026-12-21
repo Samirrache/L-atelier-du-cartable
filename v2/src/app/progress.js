@@ -3,7 +3,6 @@ import { grades } from '../domain/family.js'
 import { subjects,difficulties } from '../content/catalogue.js'
 import { interactiveCatalogue } from '../content/activities.js'
 import { skillOf,skillLabel } from '../content/skills.js'
-import { bank } from '../engine/sheet.js'
 import { progress,proposal } from '../engine/progress.js'
 import { readProgress,readCorrections } from '../storage/progress.js'
 import { storageMessage } from '../storage/database.js'
@@ -90,13 +89,18 @@ function observation(group,preview) {
   const block=node('article',null,'observation')
   block.append(node('h5',title(group)+' · '+difficulties[group.level]),node('p',
     'Réussites · '+ratio(group)+' dont '+group.assistedCorrect+' avec aide.'))
-  if (preview) {
-    const topic=available(group.grade).find(t=>t.id===group.notion)
-    if (!recent.sufficient && topic && bank(topic,group.level).length<proposal.sample) {
-      block.append(node('p','Cette série propose moins de cinq exercices différents. Tes réussites comptent, mais cette série ne suffit pas pour estimer un acquis.'))
-    } else block.append(node('span',states[recent.state],'estimate '+recent.state))
+  if (group.historical) {
+    block.append(node('p','Ancien niveau · Tu peux retrouver ces essais dans ton historique.'))
+  } else if (preview) {
+    block.append(node('span',states[recent.state],'estimate '+recent.state))
+    if (group.since) block.append(node('p','Repères depuis ton dernier changement de difficulté.'))
     block.append(node('p',recent.count?'Sans aide enregistrée · '+ratio(recent)+' sur '+plural(recent.sessions,'séance')+
-      ' avec des exercices distincts.':'Aucun exercice daté sans aide enregistrée.'))
+      ' avec des exercices distincts.':'Aucun exercice récent sans aide enregistrée dans cette sélection.'))
+    if (!recent.sufficient) block.append(node('p',recent.count<proposal.sample?
+      'Il y a encore moins de cinq exercices différents retenus. Prends ton temps.':
+      'Il faut plusieurs séances pour comparer tes essais.'))
+    else if (recent.correct<recent.count) block.append(node('p','Sur ces essais, '+plural(recent.count-recent.correct,'réponse')+
+      (recent.count-recent.correct===1?' est à revoir.':' sont à revoir.')+' Les corrigés peuvent t’aider à retrouver la méthode.'))
     if (delta!==null) {
       const text=delta>0?'Tu avances !':delta===0?'Tes résultats sont stables.':'Tes résultats varient. Prends le temps de revoir un exemple.'
       block.append(node('p',text+' Avant · '+ratio(earlier)+'  →  Maintenant · '+ratio(recent),'change'))
@@ -119,9 +123,9 @@ function notebook(data,preview) {
     }
     box.append(sub)
   }
-  const target=data.groups.find(g=>g.correct<g.count) ?? data.groups[0]
+  const target=data.groups.find(g=>!g.historical && g.recent.sufficient && g.recent.correct<g.recent.count) ?? data.groups[0]
   box.append(node('h4','Mon prochain petit pas'),node('p','« '+title(target)+' » · '+
-    (target.correct<target.count?'Relis un corrigé puis explique une étape avec tes mots.':
+    (target.recent.sufficient && target.recent.correct<target.recent.count?'Relis un corrigé puis explique une étape avec tes mots.':
     'Essaie d’expliquer comment tu as trouvé ta réponse.')))
   return box
 }
@@ -193,7 +197,7 @@ function options(select,items,all='Toutes') {
   if ([...select.options].some(o=>o.value===previous)) select.value=previous
 }
 
-function dashboard(child,profile,source) {
+function dashboard(child,profile,source,requestIdeas) {
   const filters=node('div',null,'filters')
   const grade=select(filters,'Classe','grade')
   const subject=select(filters,'Matière','subject')
@@ -222,7 +226,7 @@ function dashboard(child,profile,source) {
     'Chaque réponse d’une séance terminée compte une fois, même si un exercice revient. Une aide ne réduit pas ta note. Les jeux, les fiches et les séances abandonnées ne comptent pas.'),
     node('p','Repères à confirmer · Les '+proposal.sample+' derniers exercices distincts sans indice ni étape renseignée, sur au moins deux séances datées (quatre exercices au maximum par séance), à classe, notion et difficulté identiques. '+
     'Quatre ou cinq réussites sur plusieurs séances indiquent un acquis probable. Deux ou moins, avec des erreurs sur plusieurs séances, invitent à travailler ensemble. '+
-    'Les autres résultats suffisants indiquent une acquisition en cours. On compare deux groupes de séances séparés. Ces repères ne sont pas un diagnostic.'))
+    'Les autres résultats suffisants indiquent une acquisition en cours. Après un changement de difficulté, les repères repartent des nouveaux essais. On compare deux groupes de séances séparés. Ces repères ne sont pas un diagnostic.'))
   function render() {
     const pool=(grade.value?[grade.value]:grades).flatMap(available).filter(t=>!subject.value || t.subject===subject.value)
     const skills=[...new Set(pool.map(t=>skillOf(t.id)))]
@@ -235,7 +239,7 @@ function dashboard(child,profile,source) {
     status.textContent=selection.join(' · ') || 'Toutes les activités scolaires'
     content.replaceChildren()
     if (result.after!==undefined) content.append(node('p','Le suivi a redémarré. Les séances antérieures restent dans l’historique.'))
-    if (source.skipped) content.append(node('p','Archives incompatibles laissées intactes et non comptées · '+source.skipped))
+    if (result.skipped) content.append(node('p','Archives incompatibles laissées intactes et non comptées · '+result.skipped))
     if (result.stats.count) {
       content.append(summary(result))
       if (preview.checked) content.append(node('p','Estimations provisoires · Ces repères ne sont pas un diagnostic.','caution'))
@@ -246,6 +250,14 @@ function dashboard(child,profile,source) {
         'Termine une première séance dans M’entraîner ou M’évaluer pour retrouver ici tes progrès et tes corrigés.'))
       content.append(empty)
     }
+    if (child.suggestions!==false) {
+      const selectedGrade=grade.value || child.grade
+      const selectedSubject=subject.value || 'all'
+      const label=selectedGrade+' · '+(subjects[selectedSubject] ?? 'Toutes les matières')
+      content.append(button('Demander des idées · '+label,()=>requestIdeas({
+        id:child.id,revision:child.revision,grade:selectedGrade,subject:selectedSubject,
+      }),'cancel from-progress'))
+    }
     content.append(journal(result.history,profile))
   }
   for (const control of [filters,refine,preview]) control.onchange=render
@@ -255,7 +267,7 @@ function dashboard(child,profile,source) {
   page.append(header,status,content)
 }
 
-export function initProgress(db) {
+export function initProgress(db,requestIdeas) {
   let current,version=0,visible=false
   function sync(child,force=false) {
     const active=!page.hidden
@@ -280,7 +292,7 @@ export function initProgress(db) {
     readProgress(profile).then(source=>{
       if (token!==version) return
       page.replaceChildren()
-      dashboard(child,profile,source)
+      dashboard(child,profile,source,requestIdeas)
       page.append(back)
     }).catch(error=>{
       if (token!==version) return

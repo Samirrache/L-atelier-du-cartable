@@ -29,7 +29,7 @@ function calculate(expression) {
   return expression.includes('−')?a-b:a+b
 }
 
-test('recalcul indépendant des 5 152 entrées ajoutées, unités et bornes',()=>{
+test('recalcul indépendant des 5 176 entrées ajoutées, unités et bornes',()=>{
   const answers = new Map(), counts = {}
   for (const topic of additions) for (const level of levels) {
     assert(topic.pages.length && topic.reference && topic.review)
@@ -69,8 +69,10 @@ test('recalcul indépendant des 5 152 entrées ajoutées, unités et bornes',()=
         }
         case 'horloge': {
           const [hour,minute] = numbers(answer)
-          assert.equal(hour%12,x%12)
-          assert.equal(y,minute)
+          const event=prompt.match(/« (.+) »/)
+          const target=event ? numbers(prompt.split(event[1]+' à ')[1])[0] : x
+          assert.equal(hour%12,target%12)
+          assert.equal(event?0:y,minute)
           assert(minute>=0 && minute<60 && hour>=1 && hour<=12)
           if (q.grade==='CP') assert.equal(minute,0)
           if (q.grade==='CE1') assert.equal(minute%15,0)
@@ -85,8 +87,8 @@ test('recalcul indépendant des 5 152 entrées ajoutées, unités et bornes',()=
       }
     }
   }
-  expect(counts).toEqual({associer:1378,ordre:792,droite:792,horloge:1020,pose:747,objets:279,trajet:144})
-  expect(answers.size).toBe(2579)
+  expect(counts).toEqual({associer:1378,ordre:792,droite:792,horloge:1044,pose:747,objets:279,trajet:144})
+  expect(answers.size).toBe(2603)
 })
 
 test('519 banques, trois modes, projection, trois indices distincts ou aucune aide', {timeout:30000},()=>{
@@ -117,7 +119,7 @@ test('519 banques, trois modes, projection, trois indices distincts ou aucune ai
 
 test('épuisement borné, reprise après sérialisation des nouveaux supports',()=>{
   const session = startSession(null,{...options,count:100,notions:['horloge']},'a',()=>0)
-  expect(session.questions.filter(q=>!q.repeated)).toHaveLength(4)
+  expect(session.questions.filter(q=>!q.repeated)).toHaveLength(12)
   const copy = JSON.parse(JSON.stringify(session))
   expect(sessionView(copy)).toEqual(sessionView(session))
   for (const id of ['ordre','droite','horloge','pose','objets','associer','trajet']) {

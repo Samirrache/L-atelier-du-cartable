@@ -115,12 +115,12 @@ test('obstacle ciblé, retour après trois autres séances et découverte sans d
   expect(picks(rows.slice(0,3)).some(p=>p.review)).toBe(false)
 })
 
-test('les quatre banques courtes du CP ne déclenchent aucun changement par répétition',()=>{
+test('quatre signatures répétées dans chacune des anciennes banques courtes du CP ne déclenchent aucun changement par répétition',()=>{
   for (const [notion,level] of [['complement',0],['horloge',0],['horloge',1],['horloge',2]]) {
     const rows=[]
     let s
     for (let i=1;i<=6;i++) {
-      s=startSession(s,{...options,notions:[notion],level,count:5},'demo'+i,seeded(i))
+      s=startSession(null,{...options,notions:[notion],level,count:4},'demo'+i,seeded(1))
       while (s.status!=='completed') s=transition(s,'answer',s.questions[s.index].answer)
       rows.push(projectArchive({...s,sequence:i,completedAt:options.now},'session-'+s.id))
     }

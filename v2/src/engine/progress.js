@@ -5,6 +5,14 @@ import { guided,validWork } from './work.js'
 import { isCorrect } from './answers.js'
 import { modes } from './session.js'
 
+// Les trois familles à choix sont enregistrées avec leurs propositions depuis 5A.
+function validChoices({choices,subject,notion,answer},submitted) {
+  if (subject!=='culture' && !['comparaison','graphie'].includes(notion)) return choices===undefined
+  return Array.isArray(choices) && choices.length>=2 && choices.length<=3 &&
+    [...choices].every(c=>typeof c==='string' && c.trim()) && new Set(choices).size===choices.length &&
+    choices.includes(answer) && choices.includes(submitted)
+}
+
 // Une archive par séance, une observation par position. Le calcul n’utilise
 // jamais la durée, les préférences d’affichage, ni le contenu des textes libres.
 export function projectArchive(s,key) {
@@ -23,6 +31,7 @@ export function projectArchive(s,key) {
     const r=s.responses[index]
     if (!q || !r || q.grade!==grade || typeof q.subject!=='string' || !Object.hasOwn(subjects,q.subject) ||
         q.difficulty!==difficulties[level] || typeof q.notion!=='string' || q.generator!==q.subject+'.'+q.notion ||
+        !validChoices(q,r.answer) ||
         !q.notion || typeof q.signature!=='string' || !q.signature ||
         !Number.isFinite(q.points) || q.points<=0 || typeof r.correct!=='boolean' ||
         r.earned!==(r.correct?q.points:0) || typeof r.answer!=='string' ||
@@ -96,14 +105,42 @@ function add(stats,a) {
 
 // Entrée sérialisable pour les futurs modules. Seul ce calcul décide quelles
 // observations sont comparables. Les jeux n’empruntent pas ce contrat.
-export function progress({rows,after,skipped=0},filter={}) {
-  const seen=new Set(), history=[], groups=new Map(), skills=new Map()
+// Deux archives différentes ne peuvent pas avoir la même révision de clôture.
+// En cas de conflit, ne pas départager selon l'UUID, l'horloge ou le curseur.
+function chronology({rows,after,skipped=0}) {
+  const ids=new Set(), sequences=new Map(), undated=[]
+  for (const row of rows) {
+    if (!row || ids.has(row.id)) continue
+    ids.add(row.id)
+    if (!row.sequence || row.completedAt===undefined) {
+      undated.push(row)
+      continue
+    }
+    if (sequences.has(row.sequence)) {
+      skipped+=sequences.get(row.sequence) ? 2 : 1
+      sequences.set(row.sequence,null)
+    } else sequences.set(row.sequence,row)
+  }
+  return {rows:[...sequences.values()].filter(Boolean).concat(undated),after,skipped}
+}
+
+export function progress(source,filter={}) {
+  const {rows,after,skipped}=chronology(source)
+  // Les filtres d’affichage ne doivent pas effacer un changement de palier.
+  const ranges=new Map()
+  const history=[], groups=new Map(), skills=new Map()
   const stats=totals()
   const byMode=Object.fromEntries(modes.map(m=>[m,totals()]))
   const sorted=[...rows].sort((a,b)=>(b.sequence ?? 0)-(a.sequence ?? 0))
   for (const row of sorted) {
-    if (seen.has(row.id)) continue
-    seen.add(row.id)
+    if (row.sequence && row.sequence>(after ?? 0)) {
+      for (const a of row.answers) {
+        const key=JSON.stringify([row.grade,a.subject,a.notion])
+        const range=ranges.get(key)
+        if (!range) ranges.set(key,{level:row.level,since:0})
+        else if (!range.since && range.level!==row.level) range.since=row.sequence
+      }
+    }
     if ((filter.grade && row.grade!==filter.grade) || (filter.mode && row.mode!==filter.mode) ||
         (filter.level!==undefined && row.level!==filter.level)) continue
     const selected=row.answers.filter(a=>(!filter.subject || a.subject===filter.subject) &&
@@ -129,5 +166,21 @@ export function progress({rows,after,skipped=0},filter={}) {
       group.answers.push({...a,id,sequence,completedAt,mode})
     }
   }
-  return {stats,byMode,history,skills:[...skills.values()],groups:[...groups.values()].map(g=>({...g,...windowsFor(g.answers)})),skipped,after}
+  for (const group of groups.values()) {
+    const range=ranges.get(JSON.stringify([group.grade,group.subject,group.notion]))
+    group.historical=Boolean(range && range.level!==group.level)
+    group.since=range?.since ?? 0
+    const active=group.historical?[]:group.answers.filter(a=>a.sequence>group.since)
+    Object.assign(group,windowsFor(active))
+  }
+  return {stats,byMode,history,skills:[...skills.values()],groups:[...groups.values()],skipped,after}
+}
+
+// Accès en lecture différée pour les futurs consommateurs du cahier.
+// L’index désigne la question dans readCorrections(profile,id). Le profil
+// reste celui de la transaction de lecture, sans copie des réponses saisies.
+export function* observations(report) {
+  for (const {grade,level,answers} of report.groups) {
+    for (const answer of answers) yield {grade,level,...answer}
+  }
 }

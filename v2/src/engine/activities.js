@@ -44,11 +44,25 @@ function placement(id,index,level,i) {
       '. Depuis '+first+', avance de '+pos+' pas pour arriver à '+target+'.')
 }
 
+// Au CP, pas de calcul de durée. Repérer l’activité demandée parmi
+// deux ou trois horaires, puis placer l’aiguille sur une heure entière.
+function schedule(hour,count) {
+  const events=['Jeu','Danse','Dessin'].slice(0,count)
+  const target=(hour+Math.floor(hour/4))%count
+  const hours=events.map((_,i)=>(hour-1+12+2*(i-target))%12+1)
+  const agenda=events.map((name,i)=>name+' à '+hours[i]+' h.').join(' ')
+  return row('clock',{hour,m:0,hours,target},
+    agenda+' Règle l’horloge pour « '+events[target]+' ».',
+    hour+' h 00',events[target]+' à '+hour+' h. La petite aiguille pointe le '+hour+
+    '. La grande aiguille reste sur le 12 car il est pile '+hour+' h.',{hours,target})
+}
+
 function clocks(index,level) {
   // Heures entières au CP, quarts en CE1, puis lecture à la minute.
   const minutes = index===0 ? [0] : index===1 ? [[0],[30],[15,45]][level] :
     [[0,30,15,45],[5,10,20,25,35,40,50,55],[2,9,17,28,34,41,53,59]][level]
-  const hours = index===0 ? list(4,i=>1+i+4*level) : list(12,i=>i+1)
+  const hours = list(12,i=>i+1)
+  if (index===0 && level>0) return hours.map(h=>schedule(h,level+1))
   return hours.flatMap(h=>minutes.map(m=>{
     const hour = h+(index>0 && level>0 && h<12 ? 12 : 0)
     const time = hour+' h '+String(m).padStart(2,'0')

@@ -306,9 +306,9 @@ test('1 000 séances dans IndexedDB natif, affichage paginé sans nouvelle écri
   expect(count).toBe(1000)
 })
 
-test('banque courte, aide à la lecture des repères et chronologie consultable sans estimation',async({page})=>{
+test('échantillon court, aide à la lecture des repères et chronologie consultable sans estimation',async({page})=>{
   await open(page)
-  let session=startSession(null,{grade:'CP',mode:'practice',notions:['complement'],count:5,level:0},'petite',seeded(12))
+  let session=startSession(null,{grade:'CP',mode:'practice',notions:['complement'],count:4,level:0},'petite',seeded(12))
   while (session.status!=='completed') session=transition(session,'answer',session.questions[session.index].answer)
   const {history,...value}=session
   await insert(page,[{key:'session-petite',value:{...value,sequence:1,completedAt:Date.UTC(2026,9,1)},revision:1}])

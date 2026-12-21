@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 test('IndexedDB natif, concurrence entre onglets et séparation de profils', async ({ context }) => {
   await context.route('**/{storage,domain,engine}/*.js', route => {
     const file = new URL(route.request().url()).pathname
-    if (!['/storage/database.js', '/storage/schema.js', '/domain/family.js', '/storage/drafts.js', '/engine/work.js'].includes(file)) return route.abort()
+    if (!['/storage/database.js', '/storage/schema.js', '/domain/family.js', '/domain/periods.js', '/storage/drafts.js', '/engine/work.js'].includes(file)) return route.abort()
     return route.fulfill({ path: 'src' + file, contentType: 'text/javascript' })
   })
   await context.route('**/fixture', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }))

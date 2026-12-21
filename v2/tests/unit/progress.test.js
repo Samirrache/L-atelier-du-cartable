@@ -250,5 +250,5 @@ test('quatre séries de cinq sur les 519 banques, aucun acquis sur banque trop c
       if (stats.recent.state!=='consolidated' || stats.delta!==0) small.push([grade,t.id,level])
     }
   }
-  expect(small).toEqual([['CP','complement',0],['CP','horloge',0],['CP','horloge',1],['CP','horloge',2]])
+  expect(small).toEqual([])
 },30000)

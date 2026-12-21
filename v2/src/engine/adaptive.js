@@ -1,22 +1,18 @@
 import { interactiveCatalogue } from '../content/activities.js'
 import { difficulties } from '../content/catalogue.js'
 import { skillOf } from '../content/skills.js'
-import { progress, windowsFor } from './progress.js'
+import { progress } from './progress.js'
 
 // Propositions de recette 6B. La date est fournie par l'appelant, jamais lue
 // dans le calcul. Les séances sont toujours ordonnées par leur révision.
 export const rotation=Object.freeze({days:21,otherSessions:3})
 
-function candidate(topic,groups,positions,now) {
-  const [latest,other]=groups
-  const {level}=latest
-  // Ne pas réactiver un ancien palier après un aller-retour volontaire.
-  const since=other?.answers[0].sequence ?? 0
+function candidate(topic,latest,positions,now,rule) {
+  const {level,recent,delta,since}=latest
   const answers=latest.answers.filter(a=>a.sequence>since)
   const {sequence,completedAt,id}=answers[0]
-  const {recent,delta}=since ? windowsFor(answers) : latest
   const gap=positions.get(id)
-  const due=gap>=rotation.otherSessions || now-completedAt>=rotation.days*86400000
+  const due=gap>=rule.otherSessions || now-completedAt>=rule.days*86400000
   const last=answers.filter(a=>a.id===id)
   const helped=last.filter(a=>a.hints || a.guided)
   let target=level, reason='continue', priority=4
@@ -44,39 +40,32 @@ function candidate(topic,groups,positions,now) {
       delta,helped:helped.length,gap}}
 }
 
-// Deux archives différentes ne peuvent pas avoir la même révision de clôture.
-// En cas de conflit, ne pas départager selon l'UUID, l'horloge ou le curseur.
-function chronology({rows,after,skipped=0}) {
-  const ids=new Set(), sequences=new Map()
-  for (const row of rows) {
-    if (!row?.sequence || row.completedAt===undefined || ids.has(row.id)) continue
-    ids.add(row.id)
-    if (sequences.has(row.sequence)) {
-      skipped+=sequences.get(row.sequence) ? 2 : 1
-      sequences.set(row.sequence,null)
-    } else sequences.set(row.sequence,row)
-  }
-  return {rows:[...sequences.values()].filter(Boolean),after,skipped}
-}
-
 // Sortie sans réponse, signature, date ou identifiant d'enfant. Un seul choix
 // par notion. Aucun tirage, aucune écriture, aucune mutation du parcours.
-export function recommend(source,{grade,subject,mode,now}) {
+export function recommend(source,{grade,subject,mode,now,period},rule=rotation) {
   if (!['learning','practice'].includes(mode)) return {picks:[],skipped:0}
   const pool=interactiveCatalogue(grade).filter(t=>t.status==='disponible' &&
     (subject==='all' || subject===t.subject))
   if (!pool.length) return {picks:[],skipped:0}
-  const report=progress(chronology(source),
+  if (![rule.days,rule.otherSessions].every(n=>Number.isSafeInteger(n) && n>0)) throw new RangeError('Fréquence invalide')
+  const report=progress(source,
     {grade,subject:subject==='all'?undefined:subject})
-  const positions=new Map(report.history.map((row,i)=>[row.id,i]))
+  const positions=new Map(report.history.filter(r=>!r.previous && r.sequence).map((row,i)=>[row.id,i]))
   const practiced=[], unseen=[], usedSkills=new Set()
   for (const topic of pool) {
     // progress émet les groupes dans l'ordre de dernière pratique.
-    const groups=report.groups.filter(g=>g.notion===topic.id && g.subject===topic.subject)
-    if (groups.length) {
+    const latest=report.groups.find(g=>!g.historical && g.answers[0].sequence &&
+      g.notion===topic.id && g.subject===topic.subject)
+    if (latest) {
       usedSkills.add(skillOf(topic.id))
-      practiced.push(candidate(topic,groups,positions,now))
-    } else unseen.push({topic,level:0,reason:'discover'})
+      practiced.push(candidate(topic,latest,positions,now,rule))
+    } else {
+      // Programme de mathématiques cycle 2, p. 5. Une découverte seulement,
+      // jamais de restriction des choix ni des activités déjà pratiquées.
+      const column=grade==='CP' && topic.id==='pose' && period
+      if (column && period<4) continue
+      unseen.push({topic,level:0,reason:'discover',seasonal:column})
+    }
   }
   const picks=[]
   function add(entry,kind) {
@@ -98,10 +87,28 @@ export function recommend(source,{grade,subject,mode,now}) {
   for (let i=0;i<openings && unseen.length;i++) {
     const fresh=unseen.filter(p=>!usedSkills.has(skillOf(p.topic.id)))
     const choices=fresh.length ? fresh : unseen
-    const entry=choices.find(p=>picks.every(s=>s.subject!==p.topic.subject)) ?? choices[0]
+    const entry=unseen.find(p=>p.seasonal) ?? choices.find(p=>picks.every(s=>s.subject!==p.topic.subject)) ?? choices[0]
     add(entry,'discover')
     usedSkills.add(skillOf(entry.topic.id))
     unseen.splice(unseen.indexOf(entry),1)
   }
   return {picks,skipped:report.skipped}
+}
+
+// Deux choix de classe distincts. Aucune séance ne mélange les classes.
+export function plan(source,options,previousGrade) {
+  const result=recommend(source,options)
+  if (!previousGrade || previousGrade===options.grade || !result.picks.length) return result
+  const prior=recommend(source,{...options,grade:previousGrade,period:null})
+  const revisit=prior.picks.find(p=>['simplify','together','practice','assisted','assistedWin'].includes(p.reason))
+  const current=result.picks.find(p=>p.kind==='discover') ?? result.picks[0]
+  return {...result,picks:revisit?[revisit,current]:[current]}
+}
+
+// Durées indicatives. Sélection éditable sur un seul palier du moteur commun.
+export function workshop(picks,minutes) {
+  if (!picks.length || ![5,10,15].includes(minutes)) return null
+  const focus=picks[0]
+  const compatible=picks.filter(p=>p.grade===focus.grade && p.level===focus.level)
+  return {items:compatible,count:minutes/5*3}
 }

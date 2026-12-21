@@ -1,3 +1,5 @@
+import { setCalendar } from './periods.js'
+
 export const grades = ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e']
 export const avatars = {
   lion: 'Lion', fox: 'Renard', panda: 'Panda', koala: 'Koala',
@@ -33,6 +35,11 @@ export function applyChange(state, command) {
       if (!child) conflict()
       state.active = id
       break
+    case 'calendar':
+      if (!child || state.active!==id || revision!==child.revision) conflict()
+      setCalendar(child,command)
+      child.revision++
+      break
     case 'personalization':
       if (!child || state.active!==id || revision!==child.revision) conflict()
       if (typeof command.enabled!=='boolean') throw new TypeError('Préférence invalide')
@@ -47,7 +54,14 @@ export function applyChange(state, command) {
     case 'edit':
     case 'delete':
       if (!child || revision !== child.revision) conflict()
-      if (type === 'edit') Object.assign(child, identity(command), { revision: revision + 1 })
+      if (type === 'edit') {
+        const updated=identity(command)
+        if (updated.grade!==child.grade) {
+          child.previousGrade=child.grade
+          delete child.period
+        }
+        Object.assign(child,updated,{revision:revision+1})
+      }
       else {
         state.children = state.children.filter(item => item !== child)
         if (state.active === id) state.active = null

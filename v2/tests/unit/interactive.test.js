@@ -22,7 +22,7 @@ test('les 393 banques acceptent leur corrigé et rejettent les valeurs parasites
       }
     }
   }
-  expect(total).toBe(34130)
+  expect(total).toBe(34136)
 })
 
 test('les trois modes conservent les mêmes tirages, choix, décomptes et barèmes', {timeout:60000}, ()=>{
@@ -142,7 +142,7 @@ for(const mode of ['practice','assessment']){
 
 test('abandon non noté, seules les questions présentées entrent dans la mémoire',async()=>{
   const client=guestSessions(()=>0)
-  const config={...options,notions:['complement'],count:6}
+  const config={...options,notions:['complement'],count:12}
   const first=await client.start(config)
   const feedback=await client.answer(first,'4')
   const abandoned=await client.abandon(feedback)
@@ -150,8 +150,8 @@ test('abandon non noté, seules les questions présentées entrent dans la mémo
   const restart=await client.start({...config,mode:'assessment'})
   expect(restart.question.prompt).not.toBe(first.question.prompt)
   let final=restart
-  for(let i=0;i<6;i++) final=await client.answer(final,'0')
-  expect(final).toMatchObject({fresh:3,repeated:3,answered:6,score:{earned:0,maximum:6,outOf20:0}})
+  for(let i=0;i<12;i++) final=await client.answer(final,'0')
+  expect(final).toMatchObject({fresh:9,repeated:3,answered:12,score:{earned:0,maximum:12,outOf20:0}})
   expect(await guestSessions().resume()).toBeNull()
 })
 

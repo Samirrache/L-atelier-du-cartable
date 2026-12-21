@@ -70,7 +70,7 @@ export function catalogue(grade) {
     .map(([id, label, , chapter, subject = 'maths', status = 'disponible']) => {
       return {
         id, label:grade==='6e' && id==='priorites' ? 'Calculs avec parenthèses' : label,
-        chapter, subject, grade, status, version, year,
+        chapter, subject, grade, status, version:id==='complement'?4:version, year,
         ...alignment(grade,subject,chapter,id,status),
         origin: id === 'arrondi' ? 'V2' : 'V1 adaptée',
       }
