@@ -24,5 +24,5 @@ export async function changeDelay(profile,revision,source,{grade,notion},now) {
     next.set(grade+'/'+notion,{grade,notion,at:now})
   }
   const value={version:1,after,entries:[...next.values()]}
-  await profile.saveDelays(schedule.revision,value,revision,schedule.sessionRevision)
+  await profile.saveDelays(schedule,value,revision)
 }

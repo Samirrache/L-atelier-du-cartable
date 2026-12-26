@@ -106,3 +106,10 @@ test('un ancien horodatage futur ne bloque pas les rappels ultérieurs cohérent
   const rows=[row(1,'1','soustraction',{completedAt:now+300*day}),row(2,'1')]
   expect(addition(rows,now+21*day).review).toBe(true)
 })
+
+test('deux archives rangées dans une matière incohérente ne créent aucune récurrence en multi-matières',()=>{
+  const invalid=structuredClone(obstacles)
+  for (const r of invalid) r.answers[0].subject='culture'
+  const pick=ideas([...invalid,row(3,'1')],{subject:'all'}).find(p=>p.notion==='addition')
+  expect(pick.evidence).toMatchObject({phase:'maintenance',repeated:false,returning:false})
+})

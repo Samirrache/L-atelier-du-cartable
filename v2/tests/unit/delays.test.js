@@ -85,3 +85,19 @@ test('dates et formats incompatibles ignorés, version inconnue préservée',asy
   data.entries=[null,{}, {...item,at:-1}, {...item,at:Infinity}, {...item,at:now+1}]
   expect(activeDelays({schedule:{value:data}},now)).toEqual([])
 })
+
+test('deux clichés de mêmes révisions ne sont pas interchangeables entre enfants ni après édition',async()=>{
+  const {p,db,source}=await setup()
+  await changeDelay(p,1,source,item,now)
+  const a=await readProgress(p,1)
+  const {active:id}=await db.change({...child,name:'Rose'})
+  const b=db.forProfile(id)
+  const c=profileSessions(db,id)
+  await c.answer(await c.start(options),'777')
+  await changeDelay(b,1,await readProgress(b,1),{...item,notion:'soustraction'},now)
+  const original=await readProgress(b,1)
+  await expect(changeDelay(b,1,a,item,now)).rejects.toMatchObject(conflict)
+  expect(await readProgress(b,1)).toEqual(original)
+  await db.change({...child,type:'edit',id,revision:1,grade:'CE1'})
+  await expect(changeDelay(b,2,original,item,now)).rejects.toMatchObject(conflict)
+})

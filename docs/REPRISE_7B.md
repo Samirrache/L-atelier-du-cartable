@@ -40,3 +40,9 @@ Socle initial terminé, 137 + 97 = 234 succès. À ce jalon, 148/148 unitaires e
 ## Jalon 4 — Chronologie et rentrée
 
 Après e92a0a7, v2/src/engine/{notebook,reviews,adaptive}.js et tests/unit/reviews.test.js. Date de consolidation calculée par séquence, réapparition strictement ultérieure, maintien du palier en cas de rappel rapproché incompatible avec une hausse et ancien besoin de rentrée reconnu dès la récurrence. Un horodatage futur isolé ne bloque plus toute la chronologie. 151/151 unitaires et build réussis. Contre-épreuve demandée. Reste le raccordement de Mes révisions, les parcours navigateur, les preuves et la livraison.
+
+## Jalon 5 — Contrôles d’intégrité
+
+Après 9cac01a, v2/src/storage/{database,reviews}.js, v2/src/engine/adaptive.js et v2/tests/unit/{reviews,delays}.test.js. Un état de report lu pour un profil ne peut être réutilisé avec un autre profil de même révision ni après une modification du profil. Les observations comparées doivent être de la même matière même pour une sélection mixte. Cinq tests de stockage réussis. Le contre-audit a confirmé la liaison du profil, 1 211 bornes de report, neuf courses, 300 cas multi-matières, 48 000 configurations d’espacement et 35 602 erreurs historiques comparées à 7A.
+
+L’interface et sa recette navigateur sont en cours dans le répertoire de travail. Branche locale uniquement à ce stade. Les 19 tests de navigation, d’adaptation et d’intégration 6C ciblés ont réussi. Contrôles supplémentaires à terminer sur la taille et la visibilité des cibles de Mes révisions. Rejouer npm run check sur le résultat final.

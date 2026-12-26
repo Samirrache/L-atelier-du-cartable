@@ -44,8 +44,11 @@ export function openStorage(onChange = () => {}) {
           return {
             // Le curseur ne lit jamais les brouillons, jeux, fiches ou séances en cours.
             archives: (project,revision,book) => archives(db,profileId,project,revision,book),
-            saveDelays: (revision,value,profileRevision,sessionRevision) =>
-              snapshot(db,profileId,'review-delays-v1',{revision,value,delay:{profileRevision,sessionRevision}},true),
+            saveDelays: (schedule,value,profileRevision) => {
+              if (schedule.profileId!==profileId || schedule.profileRevision!==profileRevision) conflict()
+              const {revision,sessionRevision}=schedule
+              return snapshot(db,profileId,'review-delays-v1',{revision,value,delay:{profileRevision,sessionRevision}},true)
+            },
             original: (key,revision) => snapshot(db,profileId,key,null,true,undefined,revision),
             read: key => snapshot(db, profileId, key),
             readActive: (key, draftKey) => snapshot(db, profileId, key, null, true, draftKey),
@@ -84,7 +87,7 @@ function archives(db,profileId,project,suggestionRevision,book) {
       }
       // Vérifier la séance active dans la transaction de lecture des suggestions.
       if (suggestionRevision!==undefined) {
-        schedule={revision:0,sessionRevision:0}
+        schedule={profileId,profileRevision:suggestionRevision,revision:0,sessionRevision:0}
         const saved=tx.objectStore(storeName).get([profileId,'review-delays-v1'])
         saved.onsuccess=()=>{
           if (saved.result) Object.assign(schedule,{value:saved.result.value,revision:saved.result.revision})

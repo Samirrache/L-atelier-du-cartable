@@ -75,7 +75,7 @@ export function recommend(source,{grade,subject,mode,now,period},rule=rotation) 
     if (latest) {
       usedSkills.add(skillOf(topic.id))
       if (postponed.has(topic.id)) continue
-      const comparable=(errors.get(topic.id) ?? []).filter(e=>e.level===latest.level && e.sequence>latest.since)
+      const comparable=(errors.get(topic.id) ?? []).filter(e=>e.subject===topic.subject && e.level===latest.level && e.sequence>latest.since)
       practiced.push(candidate(topic,latest,comparable,positions,now,rule))
     } else {
       // Programme de mathématiques cycle 2, p. 5. Une découverte seulement,
