@@ -1,0 +1,166 @@
+import { node,button,select } from './elements.js'
+import { fraction,geometry,clockPicture } from './diagrams.js'
+import { lessonFor,library } from '../content/lessons.js'
+import { chapters,subjects } from '../content/catalogue.js'
+import { documents } from '../content/references.js'
+import { grades } from '../domain/family.js'
+import './lessons.css'
+
+const byGrade=new Map()
+
+function illustration(data) {
+  if (data.parts) return fraction(data)
+  if (data.a || data.width) return geometry(data)
+  if (data.hour) return clockPicture(data)
+  const strip=node('div',null,'lesson-strip')
+  if (data.angle) {
+    const shape=node('div',null,'angle')
+    shape.setAttribute('role','img')
+    shape.setAttribute('aria-label','Triangle rectangle avec un angle de 45 degrés et un angle à trouver')
+    shape.append(node('span','45°'),node('span','90°'),node('span','?'))
+    strip.append(shape)
+  } else if (data.dots) {
+    data.dots.forEach((n,i)=>{
+      const type=i===1 && (data.removed?'barrés':data.empty?'vides':'')
+      const group=node('span',null,'beads '+(type || ''))
+      group.setAttribute('role','img')
+      group.setAttribute('aria-label',n+' ronds '+(type || 'pleins'))
+      for(let k=0;k<n;k++) group.append(node('i'))
+      strip.append(group)
+    })
+  } else if (data.column) {
+    const column=node('div',null,'column-sum')
+    data.column.forEach((value,i)=>column.append(node('div',(i===0?'':i===data.column.length-1?'= ':'+ ')+value)))
+    strip.append(column)
+  } else {
+    if (data.line) strip.classList.add('graduations')
+    for (const label of data.line ?? data) strip.append(node('span',label))
+  }
+  return strip
+}
+
+function article(topic) {
+  const {rule,example,diagram,steps,caution,summary,version}=lessonFor(topic)
+  const card=node('article',null,'lesson-card panel')
+  const title=node('h3',topic.label)
+  title.tabIndex=-1
+  const model=node('div',null,'model')
+  model.append(node('h4','Un exemple'),node('p',example),illustration(diagram))
+  const method=node('ol')
+  for(const step of steps) method.append(node('li',step))
+  const memo=node('div',null,'memo')
+  memo.append(node('h4','À retenir'),node('p',summary))
+  const source=node('details',null,'lesson-source')
+  source.append(node('summary','Repères pour les adultes'),
+    node('p',documents[topic.document]+' · p. '+topic.pages.join(', ')+' · '+topic.year),
+    node('p',(['4e','3e'].includes(topic.grade)?'Repère de cycle ou révision. Attribution annuelle à confirmer. ':'')+
+      'Leçon v'+version+' · '+topic.review+'.'))
+  card.append(node('p',topic.grade+' · '+subjects[topic.subject]+' · '+chapters[topic.chapter],'context'),
+    title,node('p',rule),model,method,node('h4','Le piège à éviter'),node('p',caution),memo,source)
+  return card
+}
+
+// Un indice accompagne la lecture avant validation. La trace habituelle des
+// aides suffit, sans créer un second historique ni compter une réponse.
+export function reading(box,grade,notion,assist) {
+  if (!grades.includes(grade)) return
+  if (!byGrade.has(grade)) byGrade.set(grade,new Map(library(grade).map(topic=>[topic.id,topic])))
+  const topic=byGrade.get(grade).get(notion)
+  if (!topic) return
+  const slot=node('div',null,'lesson-inline')
+  const label=assist?'Lire la leçon avec un indice':'Revoir la leçon'
+  const open=button(label,()=>{
+    if (slot.childElementCount) {
+      slot.replaceChildren()
+      open.textContent=label
+      open.setAttribute('aria-expanded','false')
+      return
+    }
+    assist?.()
+    slot.append(article(topic),button('Retour à l’exercice',()=>{
+      open.click()
+      open.focus()
+    },'cancel'))
+    open.textContent='Fermer la leçon'
+    open.setAttribute('aria-expanded','true')
+    slot.querySelector('h3').focus()
+  },'cancel')
+  open.setAttribute('aria-expanded','false')
+  box.append(open,slot)
+}
+
+function browse(root,initial,practice) {
+  const filters=node('div',null,'field-grid')
+  const grade=select(filters,'Classe','grade')
+  for (const key of grades) grade.add(new Option(key,key))
+  grade.value=initial
+  const subject=select(filters,'Matière','subject')
+  for (const key of ['maths','francais']) subject.add(new Option(subjects[key],key))
+  const menu=node('div',null,'lesson-menu')
+  const list=node('div')
+  menu.append(node('p','Choisis une notion. Tu peux aussi explorer une autre classe.'),filters,list)
+  const detail=node('div')
+  function show(topic,link) {
+    menu.hidden=true
+    const back=button('Toutes mes leçons',()=>{
+      detail.replaceChildren()
+      menu.hidden=false
+      link.focus()
+    },'cancel')
+    detail.replaceChildren(back,article(topic),
+      button('Faire des exercices',()=>practice(topic)),button('Imprimer en A4',()=>window.print(),'cancel'))
+    detail.querySelector('h3').focus({preventScroll:true})
+    root.closest('main').scrollTop=0
+    window.scrollTo(0,0)
+  }
+  function render() {
+    list.replaceChildren()
+    const available=library(grade.value).filter(t=>t.subject===subject.value)
+    for (const [key,label] of Object.entries(chapters)) {
+      const topics=available.filter(t=>t.chapter===key)
+      if (!topics.length) continue
+      const group=node('section',null,'chapter')
+      group.append(node('h3',label))
+      for (const topic of topics) {
+        const link=button(topic.label,()=>show(topic,link),'lesson-link')
+        group.append(link)
+      }
+      list.append(group)
+    }
+  }
+  grade.onchange=subject.onchange=render
+  render()
+  root.replaceChildren(menu,detail)
+}
+
+export function initLibrary(practice) {
+  const root=document.querySelector('#library')
+  let token=0,active
+  return async function sync(profile,client,refresh=false) {
+    if (root.parentElement.hidden) {
+      token++
+      active=null
+      root.replaceChildren()
+      return
+    }
+    const same=active?.client===client && active.grade===profile?.grade
+    if (same && !refresh) return
+    active={client,grade:profile?.grade}
+    const current=++token
+    if (!same) root.replaceChildren()
+    try {
+      const view=await client.resume()
+      if (token!==current) return
+      if (view?.status==='question' || view?.status==='feedback') {
+        const link=node('a','Retrouver ma séance','action')
+        link.href=view.mode==='assessment'?'#evaluation':view.review?'#revisions':'#entrainement'
+        root.replaceChildren(node('p',view.mode==='assessment'?
+          'Les leçons seront disponibles après ton évaluation.':
+          'Une séance est en cours. Reprends-la pour continuer.'),link)
+      } else if (!root.querySelector('.lesson-menu')) browse(root,profile?.grade ?? 'CP',practice)
+    } catch {
+      if (token===current) root.replaceChildren(node('p','Impossible de vérifier ta séance.'),
+        button('Réessayer',()=>sync(profile,client,true)))
+    }
+  }
+}

@@ -44,8 +44,8 @@ export function geometry({width,length,a,b}) {
   return svg
 }
 
-export function clock(box,{tick},select) {
-  const dial = diagram(260,260,'Cadran à douze heures. Les listes sous le cadran permettent de régler les aiguilles.')
+function clockFace(label) {
+  const dial = diagram(260,260,label)
   dial.classList.add('dial')
   vector('circle',{cx:130,cy:130,r:123,fill:'white',stroke:'#1e3a8a','stroke-width':5},dial)
   const rotate = angle=>'rotate('+angle+' 130 130)'
@@ -64,6 +64,21 @@ export function clock(box,{tick},select) {
   const small = hand(62,'#1e3a8a',10)
   const large = hand(75,'#b45309',6)
   vector('circle',{cx:130,cy:130,r:7,fill:'#24364b'},dial)
+  function point(hour,minutes) {
+    small.setAttribute('transform',rotate(hour*30+minutes/2))
+    large.setAttribute('transform',rotate(minutes*6))
+  }
+  return {dial,point}
+}
+
+export function clockPicture({hour,minutes}) {
+  const {dial,point}=clockFace('Horloge réglée sur '+hour+' h '+String(minutes).padStart(2,'0'))
+  point(hour,minutes)
+  return dial
+}
+
+export function clock(box,{tick},select) {
+  const {dial,point}=clockFace('Cadran à douze heures. Les listes sous le cadran permettent de régler les aiguilles.')
   box.append(dial,node('p',tick===60?'Touche le cadran ou choisis la position de la petite aiguille.':
     'Touche près du centre pour la petite aiguille, près du bord pour la grande, ou utilise les listes.'))
   const fields = node('div',null,'hand-fields')
@@ -78,8 +93,7 @@ export function clock(box,{tick},select) {
     minutes.parentElement.hidden = true
   }
   function draw() {
-    small.setAttribute('transform',rotate(Number(hours.value)*30+Number(minutes.value)/2))
-    large.setAttribute('transform',rotate(Number(minutes.value)*6))
+    point(Number(hours.value),Number(minutes.value))
   }
   draw()
   box.addEventListener('input',draw)

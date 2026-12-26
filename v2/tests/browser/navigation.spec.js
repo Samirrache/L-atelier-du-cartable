@@ -97,7 +97,8 @@ test('parcours hors ligne, rubriques, historique et retour sans faux résultats'
   for (const [title] of cards) {
     await page.getByRole('link', {name: new RegExp(title)}).click()
     await expect(page.getByRole('heading', {name: title})).toBeFocused()
-    if (title === 'Mes erreurs') await expect(page.locator('#notebook')).toContainText('occasion d’apprendre')
+    if (title === 'Mes leçons') await expect(page.locator('#library select').first()).toBeVisible()
+    else if (title === 'Mes erreurs') await expect(page.locator('#notebook')).toContainText('occasion d’apprendre')
     else if (title === 'Mes fiches') await expect(page.locator('#builder')).toBeVisible()
     else if (title === 'M’entraîner' || title === 'M’évaluer' || title === 'Mes révisions') {
       await expect(page.locator('#session-setup')).toBeVisible()
@@ -162,7 +163,7 @@ test('accessibilité automatisée accueil, rubrique et parents', async ({page}) 
   await ready(page)
   for (const hash of ['accueil', 'lecons', 'parents']) {
     await page.locator('a[href="#' + hash + '"]').filter({visible:true}).click()
-    if (hash !== 'accueil') await expect(page.locator(hash === 'parents' ? '#parents' : '#pending')).toBeVisible()
+    if (hash !== 'accueil') await expect(page.locator(hash === 'parents' ? '#parents' : '#lessons')).toBeVisible()
     const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
     expect(result.violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([])
   }

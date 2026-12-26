@@ -1,3 +1,4 @@
+import { reading } from './lessons.js'
 import { node,button,select,options } from './elements.js'
 import { fraction,geometry } from './diagrams.js'
 import { hintsFor } from '../content/hints.js'
@@ -86,6 +87,7 @@ function entry(item,profile,child,request) {
       method.append(node('summary','Comment faire ?'))
       for (const hint of hintsFor({mode:'learning',question:q,grade:item.grade})) method.append(node('p',hint))
       body.append(method)
+      reading(body,item.grade,item.notion)
       const start=kind=>request({id:child.id,revision:child.revision,retry:ref,kind})
       body.append(node('p','Tu peux t’exercer sans changer tes notes.'),
         button('Refaire cet exercice',()=>start('same')))

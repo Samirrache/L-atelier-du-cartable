@@ -359,7 +359,7 @@ input:not([type=radio]), select {
 #interactive button:disabled { background: #475569; color: white; cursor: progress; }
 #interactive [role=alert]:empty { margin: 0; }
 #interactive [role=alert]:not(:empty) { color: #9f1239; background: #fff1f2; padding: 12px; border-radius: 14px; }
-#interactive .back-home { display: inline-flex; min-height: 44px; align-items: center; color: #1e40af; font-weight: 800; }
+#lessons .back-home, #interactive .back-home { display: inline-flex; min-height: 44px; align-items: center; color: #1e40af; font-weight: 800; }
 #session-context, #answer-format, #interactive .pause-note { font-size: .93rem; }
 .session-progress { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-block: 14px 20px; font-weight: 800; color: #1e3a8a; }
 .session-progress progress { width: 100%; height: 10px; border-radius: 5px; overflow: hidden; accent-color: var(--blue); }

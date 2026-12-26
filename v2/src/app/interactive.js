@@ -1,3 +1,4 @@
+import { initLibrary,reading } from './lessons.js'
 import { initSuggestions } from './suggestions.js'
 import { bindDraft } from './drafts.js'
 import { interactiveTitle } from './navigation.js'
@@ -138,6 +139,7 @@ function results(view, restart) {
     const summary = node('summary',(index+1)+'. '+item.prompt)
     summary.append(node('span',item.correct?'Réussi':'À revoir',item.correct?'right':'wrong'))
     detail.append(summary,correction(item))
+    if (view.mode!=='assessment') reading(detail,view.grade,item.notion)
     // La dernière explication reste immédiatement visible même après 100 questions.
     const lastFeedback = view.mode==='learning' && index===view.count-1
     detail.open = view.mode==='learning' ? lastFeedback : index===0
@@ -185,6 +187,10 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
 
   const reviewing=()=>route==='#revisions'
   let preparedRoute, request
+  const syncLibrary=initLibrary(topic=>{
+    request={lesson:topic,id:profile?.id,revision:profile?.revision}
+    location.hash='entrainement'
+  })
   function defaults(child) {
     setup.reset()
     grade.value=child?.grade ?? 'CP'
@@ -276,6 +282,7 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
     if (view.status==='feedback') {
       panel.append(node('h3',view.feedback.prompt,'session-prompt'),correction(view.feedback),
         button('Question suivante',()=>run(c=>c.next(view),display)))
+      reading(panel,view.grade,view.feedback.notion)
     } else {
       const question = view.question
       panel.append(node('p',subjects[question.subject]+' · '+question.difficulty+' · Question '+view.presented))
@@ -369,6 +376,7 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
       client = child ? profileSessions(db,child.id) : guestSessions()
     }
     if (changed || profile?.grade!==child?.grade) defaults(child)
+    syncLibrary(child,client)
     const updated=profile?.revision!==child?.revision
     profile = child
     if (!changed && route===nextRoute) {
@@ -402,7 +410,18 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
     if (route) run(c=>c.resume(),view=>{
       welcome(view)
       if (!selection || selection.retry || exam() || setup.hidden || profile?.id!==selection.id ||
-          profile.revision!==selection.revision || profile.suggestions===false) return
+          profile?.revision!==selection.revision) return
+      if (selection.lesson) {
+        defaults(profile)
+        const topic=selection.lesson
+        grade.value=topic.grade
+        subject.value=topic.subject
+        refreshTopics()
+        for (const input of el('session-topics').querySelectorAll('input')) input.checked=input.value===topic.id
+        setup.elements.mode.value='learning'
+        return
+      }
+      if (!profile || profile.suggestions===false) return
       grade.value=selection.grade
       subject.value=selection.subject
       refreshTopics()
@@ -415,8 +434,11 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
     location.hash='entrainement'
   }
   sync.reports=ideas.reports
+  const learningForm=()=>stage.querySelector('form .lesson-inline')
   const visibleResult=()=>stage.querySelector('.session-correction, .session-score')
   sync.invalidate=()=>{
+    if (learningForm()) return sync.checkActive()
+    syncLibrary(profile,client,true)
     if (profile && (visibleResult() || reviewing() && (!setup.hidden || stage.querySelector('.resume-panel')))) {
       sync(profile,true)
     } else ideas.invalidate()
@@ -424,15 +446,17 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
   // En l’absence de diffusion inter-onglets, vérifier au premier plan sans
   // remplacer le formulaire d’une réponse en cours de saisie.
   sync.checkActive=async()=>{
-    if (!profile || !route || busy || (setup.hidden && !visibleResult())) return
+    syncLibrary(profile,client,true)
+    if (!profile || !route || busy || (setup.hidden && !visibleResult() && !learningForm())) return
     const token=version
     try {
       const current=await client.resume()
-      if (token!==version || busy || (setup.hidden && !visibleResult())) return
-      if (current?.status==='question' || current?.status==='feedback') sync(profile,true)
+      if (token!==version || busy || (setup.hidden && !visibleResult() && !learningForm())) return
+      if (learningForm() && current?.mode==='learning' && current.status==='question') return
+      if (learningForm() || current?.status==='question' || current?.status==='feedback') sync(profile,true)
       else if (!setup.hidden) ideas.reports()
     } catch {
-      if (token===version && !busy && (visibleResult() || !setup.hidden)) sync(profile,true)
+      if (token===version && !busy && (visibleResult() || learningForm() || !setup.hidden)) sync(profile,true)
     }
   }
   return sync

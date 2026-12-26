@@ -8,6 +8,7 @@ const progress = document.querySelector('#progress')
 const tabs = document.querySelectorAll('nav a')
 const links = [...tabs, ...document.querySelectorAll('.cards a'), document.querySelector('.switch')]
 const interactive = document.querySelector('#interactive')
+const lessons = document.querySelector('#lessons')
 const games = document.querySelector('#games')
 const paper = document.querySelector('#paper')
 const parents = document.querySelector('#parents')
@@ -26,14 +27,14 @@ export function navigate(onRoute) {
     const link = location.hash==='#jeux'?document.querySelector('#games-link'):links.find(item => item.hash === location.hash) ?? tabs[0]
     const section = link.hash==='#jeux'?games:link.hash === '#parents' ? parents : link.hash === '#profils' ? profiles :
       ['#entrainement','#evaluation','#revisions'].includes(link.hash) ? interactive :
-      link.hash==='#erreurs' ? notebook : link.hash === '#fiches' ? paper : link === tabs[0] ? home : pending
+      link.hash==='#lecons' ? lessons : link.hash==='#erreurs' ? notebook : link.hash === '#fiches' ? paper : link === tabs[0] ? home : pending
     if (section === interactive) interactiveTitle(link.hash)
     progress.hidden = link.hash!=='#progression'
     description.textContent = progress.hidden ? placeholder : 'Mon cahier de progrès'
     pending.classList.toggle('progress-heading', !progress.hidden)
     pending.querySelector('.back').hidden = !progress.hidden
     if (section === pending) heading.textContent = (link.querySelector('strong') ?? link).textContent.trim()
-    for (const view of [home, pending, parents, notebook, profiles, paper, interactive, games]) view.hidden = view !== section
+    for (const view of [home, pending, parents, notebook, profiles, paper, interactive, games, lessons]) view.hidden = view !== section
     const target = section.querySelector('h2')
     const title = section === home ? 'Accueil' : target.textContent
     document.title = title + ' — L’Atelier du Cartable V2'

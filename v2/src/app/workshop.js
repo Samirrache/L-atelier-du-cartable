@@ -1,3 +1,4 @@
+import { reading } from './lessons.js'
 import { node, button } from './elements.js'
 import { clock, fraction, geometry } from './diagrams.js'
 import { composed, guided, steps } from '../engine/work.js'
@@ -246,6 +247,9 @@ export function assistance(form,view) {
     changed(list)
   },'secondary')
   form.append(list,more)
+  if (view.mode==='learning') reading(form,view.grade,view.question.notion,()=>{
+    if (!list.childElementCount) more.click()
+  })
   for (let i=0;i<(view.draft?.hints ?? 0);i++) more.click()
 }
 
