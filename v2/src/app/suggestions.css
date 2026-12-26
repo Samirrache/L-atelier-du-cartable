@@ -28,3 +28,16 @@
 #interactive #transition input { width:22px; height:22px; flex:none; accent-color:#2563eb; }
 #daily { margin-top:14px; padding:14px; background:#ede9fe; border-radius:16px; }
 #daily div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+#review-intro { background:#ffedd5; color:#7c2d12; border-radius:18px; padding:16px 18px; margin:0 0 18px; }
+#review-intro strong { color:#7c2d12; font:550 1.35rem Fredoka,sans-serif; }
+#review-intro p { margin:4px 0 0; }
+#review-delays input[type=button] { margin-top:10px; }
+#review-delays p { margin:12px 0 0; font-size:.95rem; }
+#suggestions input.later { background:transparent; border-color:transparent; margin-top:5px; text-decoration:underline; }
+#suggestions .ideas { align-items:start; }
+#suggestions .idea { overflow-wrap:anywhere; min-width:0; }
+#suggestions input[type=button]:focus-visible { outline:3px solid #1e40af; outline-offset:1px; }
+#suggestions [role=status]:focus { outline-offset:3px; }
+#review-delays input[aria-controls=daily] { background:#ede9fe; color:#4c1d95; border-color:#6d28d9; }
+#suggestions input[type=button] { scroll-margin-block:12px; }
+#interactive #review-intro:not([hidden]) ~ fieldset input { width:24px; height:24px; scroll-margin-block:36px; }

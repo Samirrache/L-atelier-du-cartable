@@ -1,11 +1,14 @@
 import { subjects,difficulties } from '../content/catalogue.js'
 import { schoolPeriod } from '../domain/periods.js'
-import { plan,rotation,workshop } from '../engine/adaptive.js'
+import { activeDelays,intervals } from '../engine/reviews.js'
+import { changeDelay } from '../storage/reviews.js'
+import { plan,workshop } from '../engine/adaptive.js'
 import { readProgress } from '../storage/progress.js'
 import { node } from './elements.js'
 import './suggestions.css'
 
 const reasons={
+  revisit:'Tu as déjà réussi des exercices variés. On reprend cette notion au même niveau ?',
   discover:'Envie de découvrir une activité ? Tu peux commencer doucement.',
   assistedWin:'Tu as réussi avec un coup de pouce. On réessaie à ton rythme ?',
   assisted:'Tu as pris le temps de chercher. On peut reprendre les étapes ensemble.',
@@ -19,25 +22,39 @@ const reasons={
   continue:'Tu as déjà essayé cette activité. On continue au même niveau ?',
 }
 
-function card(pick,choose) {
+function action(text,label,click) {
+  const input=node('input')
+  input.type='button'
+  input.value=text
+  input.setAttribute('aria-label',label)
+  input.onclick=click
+  return input
+}
+
+function card(pick,choose,delay) {
   const box=node('article',null,'idea '+pick.kind)
   const label=pick.review?'À revoir':pick.kind==='discover'?'Découverte':'Pour continuer'
-  const reminder=pick.evidence?.gap>=rotation.otherSessions ?
-    'Tu as fait d’autres activités depuis. ' : 'Cela fait un moment. '
+  const info=pick.evidence
+  const reminder=info && info.gap>=intervals[info.phase].otherSessions ?
+    'Après d’autres activités, on y revient ? ' : 'On y revient après une pause ? '
+  const why=info?.phase==='close' && pick.reason==='continue' ?
+    'Tu as rencontré plusieurs fois cette difficulté. On essaie ensemble ?' :
+    pick.review && pick.reason==='continue'?'':reasons[pick.reason]
   box.append(node('span',label),node('h3',pick.label),
     node('b',pick.grade+' · '+subjects[pick.subject]+' · '+difficulties[pick.level]),
-    node('p',(pick.review?reminder+'Ce rappel ne change pas tes acquis. ':'')+reasons[pick.reason]))
-  const action=node('input')
-  action.type='button'
-  action.value='Choisir cette idée'
-  action.setAttribute('aria-label',action.value+' · '+pick.label+' · '+pick.grade+' · '+difficulties[pick.level])
-  action.onclick=()=>choose(pick)
-  box.append(action)
+    node('p',(pick.review?reminder+'Ce rappel ne change pas tes acquis. ':'')+why))
+  const name=pick.label+' · '+pick.grade+' · '+difficulties[pick.level]
+  box.append(action('Choisir cette idée','Choisir cette idée · '+name,()=>choose(pick)))
+  if (delay && info) {
+    const later=action('Plus tard','Plus tard · '+name,()=>delay(pick))
+    later.className='later'
+    box.append(later)
+  }
   return box
 }
 
 // Les idées n'existent qu'à la demande, avant de démarrer une séance.
-export function initSuggestions(db,form,refreshTopics) {
+export function initSuggestions(db,form,refreshTopics,onDelay) {
   const details=form.querySelector('#suggestions')
   const status=details.querySelector('[role=status]')
   const list=details.querySelector('.ideas')
@@ -49,9 +66,12 @@ export function initSuggestions(db,form,refreshTopics) {
   const transition=details.querySelector('#transition')
   const bridge=transition.querySelector('input')
   const daily=details.querySelector('#daily')
-  let profile,version=0
+  const intro=form.querySelector('#review-intro')
+  const delays=details.querySelector('#review-delays')
+  let profile,version=0,reviewing=false
   function empty(keepToggle=false) {
     list.replaceChildren()
+    delays.replaceChildren()
     daily.hidden=true
     if (!keepToggle) transition.hidden=true
     daily.querySelector('div').replaceChildren()
@@ -76,7 +96,19 @@ export function initSuggestions(db,form,refreshTopics) {
   }
   function showWorkshop(picks,current) {
     const {items}=workshop(picks,5)
-    daily.hidden=false
+    daily.hidden=reviewing
+    if (reviewing) {
+      const title='Mon petit atelier du jour'
+      const open=action(title,title,()=>{
+        if (!current()) return
+        daily.hidden=false
+        open.hidden=true
+        daily.querySelector('input').focus()
+        daily.scrollIntoView({block:'center'})
+      })
+      open.setAttribute('aria-controls','daily')
+      delays.append(open,node('p','5, 10 ou 15 minutes, sans chronomètre. À toi de choisir !'))
+    }
     daily.querySelector('p').textContent=items.map(p=>p.label).join(' + ')+' · '+difficulties[items[0].level]+
       '. Choisis une durée approximative, sans chronomètre. Tu peux tout modifier.'
     for (const minutes of [5,10,15]) {
@@ -96,11 +128,19 @@ export function initSuggestions(db,form,refreshTopics) {
     bridge.checked=false
     chosen.textContent=''
   }
-  function reset(child) {
+  function reset(child,review=false) {
     clear()
     profile=child
-    details.open=false
+    reviewing=review
     details.hidden=!child || child.suggestions===false
+    intro.hidden=!review
+    intro.querySelector('p').textContent=!child?'En mode invité, choisis librement tes exercices. Aucun historique ne sera conservé.':
+      details.hidden?'Les idées personnalisées sont désactivées. Choisis les notions qui te plaisent.':
+        'Choisis une idée ou prépare ta révision toi-même. Tu peux changer d’avis à tout moment.'
+    details.querySelector('summary').textContent=review?'Mes idées de révision':'Des idées pour ma séance'
+    const open=review && !details.hidden
+    if (open && details.open) refresh()
+    details.open=open
   }
   async function refresh() {
     version++
@@ -108,7 +148,7 @@ export function initSuggestions(db,form,refreshTopics) {
     chosen.textContent=''
     if (details.hidden || !details.open || form.hidden) return
     const token=version
-    const current=()=>token===version && details.open && !form.hidden && location.hash==='#entrainement'
+    const current=()=>token===version && details.open && !form.hidden && location.hash===(reviewing?'#revisions':'#entrainement')
     status.textContent='Je consulte ton cahier…'
     try {
       const data=await readProgress(db.forProfile(profile.id),profile.revision)
@@ -119,13 +159,48 @@ export function initSuggestions(db,form,refreshTopics) {
       transition.hidden=!profile.previousGrade || grade.value!==profile.grade
       const prior=!transition.hidden && bridge.checked ? profile.previousGrade : null
       const {picks,skipped}=plan(data,{grade:grade.value,subject:subject.value,mode,now:now.getTime(),period},prior)
-      const intro=prior?'De '+prior+' vers '+grade.value+' · Choisis une activité à la fois. Ta classe ne change pas. ':
+      const held=activeDelays(data,now.getTime())
+      const paused=held.some(e=>e.grade===grade.value || e.grade===prior)
+      const message=prior?'De '+prior+' vers '+grade.value+' · Choisis une activité à la fois. Ta classe ne change pas. ':
         'Une idée te plaît ? Tu peux la choisir, la modifier ou préparer ta séance toi-même.'
-      status.textContent=(period?'Période '+period+' · ':'')+intro+
+      const summary=prior || !reviewing ? message :
+        paused?'Tu peux reprendre une idée mise de côté quand tu en as envie.':
+        !data.rows.some(row=>row.sequence && row.sequence>(data.after ?? 0) && row.grade===grade.value)?
+          'Pour commencer, découvre une activité. Tes idées évolueront avec tes séances.':
+        picks.some(p=>p.review)?'Un petit rappel pour entretenir tes acquis ?':
+          'Aucun rappel pour le moment. Tu peux continuer à ton rythme.'
+      status.textContent=(period?'Période '+period+' · ':'')+summary+
         (skipped?' Certaines séances incompatibles ont été laissées de côté.':'')
+      async function delay(item) {
+        if (!current()) return
+        const saved=profile
+        status.tabIndex=-1
+        status.focus({preventScroll:true})
+        empty(true)
+        status.textContent='Je prépare tes idées…'
+        try {
+          await changeDelay(db.forProfile(saved.id),saved.revision,data,item,Date.now())
+          onDelay?.()
+          if (current()) await refresh()
+        } catch {
+          if (current()) status.textContent='Modification impossible. Rouvre les idées pour les actualiser.'
+        }
+      }
       for (const pick of picks) list.append(card(pick,item=>{
         if (current()) choose([item])
-      }))
+      },reviewing?delay:null))
+      if (reviewing) {
+        if (picks.some(p=>p.evidence)) delays.append(node('p','« Plus tard » met une idée de côté pendant 24 h, sans changer tes acquis.'))
+        for (const g of [grade.value,prior]) if (g && held.some(e=>e.grade===g)) {
+          const undo='Reprendre les idées de '+g
+          delays.append(action(undo,undo,()=>delay({grade:g})))
+        }
+        delays.append(action('Je choisis moi-même','Je choisis moi-même',()=>{
+          if (!current()) return
+          details.open=false
+          form.querySelector('[name=notion]').focus()
+        }))
+      }
       if (picks.length && mode==='practice' && !prior) showWorkshop(picks,current)
     } catch {
       if (current()) status.textContent='Idées indisponibles pour le moment. Tu peux choisir tes exercices toi-même.'
@@ -144,5 +219,9 @@ export function initSuggestions(db,form,refreshTopics) {
     if (target===grade || target===subject || target.name==='mode' || target===bridge) refresh()
     else if (target.name==='notion' || target===level) chosen.textContent=''
   })
-  return {reset,invalidate:()=>reset(profile)}
+  return {
+    reset,
+    invalidate:()=>{clear(); details.open=false},
+    reports:()=>{if (details.open) refresh()},
+  }
 }

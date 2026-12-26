@@ -73,7 +73,7 @@ export async function startFamily(db) {
   const syncInteractive = initInteractive(db,()=>{
     syncProgress.refresh()
     channel?.postMessage('progress')
-  },()=>channel?.postMessage('started'))
+  },()=>channel?.postMessage('started'),()=>channel?.postMessage('delays'))
   const syncProgress = initProgress(db,syncInteractive.requestIdeas)
   const syncBook = initNotebook(db,syncInteractive.requestIdeas)
   const syncGames = initGames(db)
@@ -369,6 +369,7 @@ export async function startFamily(db) {
     report('Stockage indisponible. Rouvrez l’application.')
   })
   if (channel) channel.onmessage = event=>{
+    if (event.data==='delays') return syncInteractive.reports()
     if (event.data==='progress') syncProgress.refresh()
     if (event.data==='progress' || event.data==='started') {
       syncInteractive.invalidate()
@@ -377,12 +378,18 @@ export async function startFamily(db) {
     else sync()
   }
   window.addEventListener('focus', ()=>{
-    if (!channel) syncBook.refresh()
+    if (!channel) {
+      syncBook.refresh()
+      syncInteractive.checkActive()
+    }
     sync()
   })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && location.hash === '#parents') leave()
-    else if (!document.hidden) sync()
+    else if (!document.hidden) {
+      if (!channel) syncInteractive.checkActive()
+      sync()
+    }
   })
   window.addEventListener('pagehide', leave)
   window.addEventListener('pageshow', sync)

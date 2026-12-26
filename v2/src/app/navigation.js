@@ -25,7 +25,7 @@ export function navigate(onRoute) {
   function render(moveFocus) {
     const link = location.hash==='#jeux'?document.querySelector('#games-link'):links.find(item => item.hash === location.hash) ?? tabs[0]
     const section = link.hash==='#jeux'?games:link.hash === '#parents' ? parents : link.hash === '#profils' ? profiles :
-      ['#entrainement','#evaluation'].includes(link.hash) ? interactive :
+      ['#entrainement','#evaluation','#revisions'].includes(link.hash) ? interactive :
       link.hash==='#erreurs' ? notebook : link.hash === '#fiches' ? paper : link === tabs[0] ? home : pending
     if (section === interactive) interactiveTitle(link.hash)
     progress.hidden = link.hash!=='#progression'

@@ -99,7 +99,7 @@ test('parcours hors ligne, rubriques, historique et retour sans faux résultats'
     await expect(page.getByRole('heading', {name: title})).toBeFocused()
     if (title === 'Mes erreurs') await expect(page.locator('#notebook')).toContainText('occasion d’apprendre')
     else if (title === 'Mes fiches') await expect(page.locator('#builder')).toBeVisible()
-    else if (title === 'M’entraîner' || title === 'M’évaluer') {
+    else if (title === 'M’entraîner' || title === 'M’évaluer' || title === 'Mes révisions') {
       await expect(page.locator('#session-setup')).toBeVisible()
       await expect(page.locator('#exam-note')).toBeVisible({visible:title === 'M’évaluer'})
     }

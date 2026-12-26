@@ -28,6 +28,7 @@ export function startSession(previous, options, id, random = Math.random, exclud
     version:1, id, mode, grade, level, notions:[...notions], questions,
     status:'question', index:0, responses:[], history:{...history}, fresh:0,
   }
+  if (options.review && mode!=='assessment') session.review=true
   present(session)
   return session
 }
@@ -128,6 +129,7 @@ export function sessionView(session) {
   const view = {id, status, mode, grade, count:questions.length, answered:responses.length,
     presented:index+1, fresh, repeated:index+1-fresh}
   if (session.retry) view.retry=session.retry.kind
+  if (session.review) view.review=true
   if (status==='completed') {
     view.score = {...session.score}
     view.corrections = responses.map((_,i)=>correction(session,i))

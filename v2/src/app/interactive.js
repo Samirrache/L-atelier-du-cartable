@@ -148,8 +148,8 @@ function results(view, restart) {
   return panel
 }
 
-export function initInteractive(db, onComplete, onStart) {
-  const ideas=initSuggestions(db,setup,refreshTopics)
+export function initInteractive(db, onComplete, onStart, onDelay) {
+  const ideas=initSuggestions(db,setup,refreshTopics,onDelay)
   let client, profile, route, version = 0, busy = false, pending, draft
   function releaseDraft() {
     draft?.detach()
@@ -183,7 +183,8 @@ export function initInteractive(db, onComplete, onStart) {
     }
   }
 
-  let preparedExam, request
+  const reviewing=()=>route==='#revisions'
+  let preparedRoute, request
   function defaults(child) {
     setup.reset()
     grade.value=child?.grade ?? 'CP'
@@ -195,23 +196,31 @@ export function initInteractive(db, onComplete, onStart) {
   function prepare(view) {
     // Le formulaire partagé ne transporte aucun choix d'entraînement vers
     // une évaluation, même en passant par une autre rubrique entre les deux.
-    if (preparedExam!==exam()) defaults(profile)
-    preparedExam=exam()
+    if (preparedRoute!==route) defaults(profile)
+    preparedRoute=route
+    if (reviewing()) {
+      subject.value='all'
+      refreshTopics()
+    }
+    const modes=el('session-modes')
+    if (reviewing()) el('chosen-idea').after(modes)
+    else el('review-intro').after(modes)
     interactiveTitle(route)
     releaseDraft()
     stage.replaceChildren()
     alert.textContent = ''
-    if (view?.status==='completed' && (view.mode==='assessment')===exam()) {
+    if (view?.status==='completed' && (view.mode==='assessment')===exam() && (!reviewing() || view.review)) {
       stage.append(button('Revoir mon dernier résultat',()=>run(c=>c.resume(),display),'cancel'))
     }
     setup.hidden = false
-    ideas.reset(exam()?null:profile)
+    ideas.reset(exam()?null:profile,reviewing())
     el('session-modes').hidden = exam()
     el('exam-note').hidden = !exam()
     el('session-context').textContent = profile
       ? 'Ta saisie sera enregistrée sur cet appareil, même avant validation.'
       : 'Mode invité · Ta séance disparaîtra si tu fermes ou recharges cet onglet.'
-    setup.querySelector('button').textContent = exam()?'Commencer l’évaluation':'Commencer la séance'
+    setup.querySelector('button').textContent = exam()?'Commencer l’évaluation':
+      reviewing()?'Commencer ma révision':'Commencer la séance'
   }
 
   function abandon(view) {
@@ -234,6 +243,7 @@ export function initInteractive(db, onComplete, onStart) {
       return
     }
     const panel = node('div',null,'panel')
+    panel.classList.add('resume-panel')
     panel.append(node('h3','Une séance en cours'),progress(view),
       node('p',view.status==='feedback'?'Retrouve l’explication de ta dernière réponse.':
         'Reprends à la question '+view.presented+' sur '+view.count+'.'),
@@ -250,7 +260,7 @@ export function initInteractive(db, onComplete, onStart) {
 
   function display(view) {
     if (!view || view.status==='abandoned') return restart()
-    const destination = view.mode==='assessment'?'#evaluation':'#entrainement'
+    const destination = view.mode==='assessment'?'#evaluation':view.review?'#revisions':'#entrainement'
     if (route!==destination) {
       // La séance reprise peut avoir été ouverte depuis l’autre carte.
       history.replaceState(history.state,'',destination)
@@ -342,7 +352,7 @@ export function initInteractive(db, onComplete, onStart) {
       return message('Choisis au moins une notion et prévois une question par notion au minimum.')
     }
     const options = {mode:exam()?'assessment':data.get('mode'), grade:grade.value, notions,
-      level:Number(level.value), count:count.valueAsNumber}
+      level:Number(level.value), count:count.valueAsNumber,review:reviewing()}
     const registered=Boolean(profile)
     ideas.invalidate()
     run(async c=>{
@@ -362,7 +372,10 @@ export function initInteractive(db, onComplete, onStart) {
     const updated=profile?.revision!==child?.revision
     profile = child
     if (!changed && route===nextRoute) {
-      if (updated && !setup.hidden) ideas.reset(exam()?null:profile)
+      if (updated && !setup.hidden) {
+        defaults(child)
+        prepare()
+      }
       return
     }
     draft?.flush()
@@ -401,9 +414,26 @@ export function initInteractive(db, onComplete, onStart) {
     request=selection
     location.hash='entrainement'
   }
+  sync.reports=ideas.reports
+  const visibleResult=()=>stage.querySelector('.session-correction, .session-score')
   sync.invalidate=()=>{
-    ideas.invalidate()
-    if (profile && stage.querySelector('.retry-result')) sync(profile,true)
+    if (profile && (visibleResult() || reviewing() && (!setup.hidden || stage.querySelector('.resume-panel')))) {
+      sync(profile,true)
+    } else ideas.invalidate()
+  }
+  // En l’absence de diffusion inter-onglets, vérifier au premier plan sans
+  // remplacer le formulaire d’une réponse en cours de saisie.
+  sync.checkActive=async()=>{
+    if (!profile || !route || busy || (setup.hidden && !visibleResult())) return
+    const token=version
+    try {
+      const current=await client.resume()
+      if (token!==version || busy || (setup.hidden && !visibleResult())) return
+      if (current?.status==='question' || current?.status==='feedback') sync(profile,true)
+      else if (!setup.hidden) ideas.reports()
+    } catch {
+      if (token===version && !busy && (visibleResult() || !setup.hidden)) sync(profile,true)
+    }
   }
   return sync
 }
