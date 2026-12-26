@@ -44,6 +44,8 @@ export function openStorage(onChange = () => {}) {
           return {
             // Le curseur ne lit jamais les brouillons, jeux, fiches ou séances en cours.
             archives: (project,revision,book) => archives(db,profileId,project,revision,book),
+            saveDelays: (revision,value,profileRevision,sessionRevision) =>
+              snapshot(db,profileId,'review-delays-v1',{revision,value,delay:{profileRevision,sessionRevision}},true),
             original: (key,revision) => snapshot(db,profileId,key,null,true,undefined,revision),
             read: key => snapshot(db, profileId, key),
             readActive: (key, draftKey) => snapshot(db, profileId, key, null, true, draftKey),
@@ -65,10 +67,10 @@ function archives(db,profileId,project,suggestionRevision,book) {
   return new Promise((resolve,reject)=>{
     const tx=db.transaction(['family',storeName])
     const rows=[], attempts=[]
-    let blocked
+    let blocked, schedule
     let failure, after, skipped=0
     tx.onabort=()=>reject(failure ?? tx.error)
-    tx.oncomplete=()=>resolve({rows,after,skipped,...(book && {attempts,blocked})})
+    tx.oncomplete=()=>resolve({rows,after,skipped,...(book && {attempts,blocked}),...(schedule && {schedule})})
     const selection=tx.objectStore('family').get('local')
     selection.onsuccess=()=>{
       const state=selection.result
@@ -81,9 +83,17 @@ function archives(db,profileId,project,suggestionRevision,book) {
         return
       }
       // Vérifier la séance active dans la transaction de lecture des suggestions.
+      if (suggestionRevision!==undefined) {
+        schedule={revision:0,sessionRevision:0}
+        const saved=tx.objectStore(storeName).get([profileId,'review-delays-v1'])
+        saved.onsuccess=()=>{
+          if (saved.result) Object.assign(schedule,{value:saved.result.value,revision:saved.result.revision})
+        }
+      }
       if (suggestionRevision!==undefined || book) {
         const active=tx.objectStore(storeName).get([profileId,'interactive-v1'])
         active.onsuccess=()=>{
+          if (schedule) schedule.sessionRevision=active.result?.revision ?? 0
           if (['question','feedback'].includes(active.result?.value?.status)) {
             if (book) {
               blocked=active.result.value.mode
@@ -153,21 +163,23 @@ function snapshot(db, profileId, key, change, active = false, draftKey, original
     if (active) {
       const selection = tx.objectStore('family').get('local')
       selection.onsuccess = () => {
-        const revision=originalRevision ?? change?.clear?.profileRevision
+        const revision=originalRevision ?? change?.clear?.profileRevision ?? change?.delay?.profileRevision
         if (originalRevision!==undefined) {
           progressAfter=selection.result?.children.find(c=>c.id===profileId)?.progressAfter
         }
-        if (selection.result?.active !== profileId || (revision!==undefined &&
-            selection.result.children.find(c=>c.id===profileId)?.revision!==revision)) {
+        const child=selection.result?.children.find(c=>c.id===profileId)
+        if (selection.result?.active !== profileId || (revision!==undefined && child?.revision!==revision) ||
+            (change?.delay && (!child || revision===undefined || child.suggestions===false))) {
           failure = new DOMException('Profil changé', 'ConflictError')
           tx.abort()
         }
       }
     }
-    if (originalRevision!==undefined) {
+    if (originalRevision!==undefined || change?.delay) {
       const session=store.get([profileId,'interactive-v1'])
       session.onsuccess=()=>{
-        if (['question','feedback'].includes(session.result?.value?.status)) {
+        if (['question','feedback'].includes(session.result?.value?.status) ||
+            (change?.delay && (session.result?.revision ?? 0)!==change.delay.sessionRevision)) {
           failure=new DOMException('Séance en cours','ConflictError')
           tx.abort()
         }

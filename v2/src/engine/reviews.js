@@ -45,3 +45,14 @@ export function cadence(answers,errors,position,now,limit=rotation) {
     now-latest.completedAt>=Math.min(limit.days,interval.days)*day
   return {phase,returning,repeated,due:bySession || byDate,bySession}
 }
+
+// Un seul instant par couple classe-notion. La durée est écoulée, indépendante
+// de l'heure civile. Une horloge passée en arrière n'allonge pas le report.
+export const deferDuration=day
+export function activeDelays(source,now) {
+  const state=source.schedule?.value
+  if (!validTime(now) || state?.version!==1 || state.after!==source.after ||
+      !Array.isArray(state.entries)) return []
+  return state.entries.filter(e=>typeof e?.grade==='string' && typeof e.notion==='string' &&
+    validTime(e.at) && e.at<=now && now-e.at<deferDuration)
+}

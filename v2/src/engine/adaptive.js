@@ -4,7 +4,7 @@ import { skillOf } from '../content/skills.js'
 import { progress } from './progress.js'
 
 import { notebook } from './notebook.js'
-import { cadence,rotation,timeline } from './reviews.js'
+import { activeDelays,cadence,rotation,timeline } from './reviews.js'
 export { rotation }
 
 function candidate(topic,latest,errors,positions,now,rule) {
@@ -53,6 +53,7 @@ export function recommend(source,{grade,subject,mode,now,period},rule=rotation) 
   if (![rule.days,rule.otherSessions].every(n=>Number.isSafeInteger(n) && n>0)) throw new RangeError('Fréquence invalide')
   const report=progress(source,
     {grade,subject:subject==='all'?undefined:subject})
+  const postponed=new Set(activeDelays(source,now).filter(e=>e.grade===grade).map(e=>e.notion))
   const positions=timeline(report.history)
   const errors=new Map()
   for (const item of notebook(source,report).items) {
@@ -67,6 +68,7 @@ export function recommend(source,{grade,subject,mode,now,period},rule=rotation) 
       g.notion===topic.id && g.subject===topic.subject)
     if (latest) {
       usedSkills.add(skillOf(topic.id))
+      if (postponed.has(topic.id)) continue
       const comparable=(errors.get(topic.id) ?? []).filter(e=>e.level===latest.level && e.sequence>latest.since)
       practiced.push(candidate(topic,latest,comparable,positions,now,rule))
     } else {

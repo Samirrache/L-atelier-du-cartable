@@ -30,3 +30,9 @@ Rejeu du socle sur copie isolée de 6f223f7. 137 tests unitaires réussis, build
 Après le cadrage 7667d6d, ajout de v2/src/engine/reviews.js et de v2/tests/unit/reviews.test.js. Adaptation de adaptive.js et notebook.js pour partager la récurrence, le retrait et le calcul des intervalles. Le moteur ne produit aucune écriture. Toute séance avec un historique comparable garde le calcul de palier 6B. La nouvelle règle change la priorité et le moment du rappel. Les succès accompagnés et les répétitions ne suffisent pas pour conclure.
 
 Contrôles locaux de cette étape, 51 tests ciblés puis 144/144 unitaires et compilation réussie avec avertissement PDF historique. Sept nouveaux scénarios incluent les bornes, changements d’heure, répétitions, transition et neuf classes. Rejeu navigateur initial toujours en cours. Revue indépendante des règles demandée. Prochaine étape, report facultatif transactionnel, entrée Mes révisions et tests. Finir ensuite la recette globale et compléter les preuves.
+
+## Jalon 3 — Reports locaux
+
+Après 1bbcf88, ajout de v2/src/storage/reviews.js et de v2/tests/unit/delays.test.js. Modifications de storage/database.js et engine/{adaptive,reviews}.js. Une seule enveloppe review-delays-v1 par profil, aucune écriture à la consultation. Vérification du profil actif, du consentement, de la révision des reports et de la séance sous le même verrou. Annulation par classe et extinction logique au nouveau départ.
+
+Socle initial terminé, 137 + 97 = 234 succès. À ce jalon, 148/148 unitaires et build réussis. Reste à corriger les cas soulevés par la revue du jalon 2 (chronologie de la réapparition, hausse simultanée et transition), à intégrer l’écran, à terminer les tests et la revue. Aucun changement distant pour l’instant.
