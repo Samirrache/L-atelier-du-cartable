@@ -38,3 +38,11 @@ Produire uniquement les captures utiles des interfaces modifiées.
 - Ne modifier aucun cahier des charges validé.
 - Ne réduire aucune exigence pédagogique.
 - Ne fusionner ni déployer sans autorisation.
+
+### Arbitrage du bureau d’études sur la CI
+
+- Conserver les workflows GitHub Actions et les protections existantes. Ne jamais contourner un contrôle obligatoire.
+- Éviter les publications intermédiaires inutiles. Privilégier les tests ciblés pendant le développement.
+- Exécuter une régression complète à chaque livraison fonctionnelle. Exploiter les résultats de la CI sans répéter inutilement les mêmes contrôles.
+- Réserver les contre-audits approfondis aux modifications sensibles ou aux anomalies significatives.
+- Privilégier des rapports de livraison synthétiques.
