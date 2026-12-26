@@ -1,10 +1,11 @@
+import { activities } from './activities.js'
 import { catalogue, difficulties } from '../content/catalogue.js'
 import { language } from '../content/language.js'
 import { world } from '../content/world.js'
 import { maths } from './maths.js'
 
 const factories = { maths, francais:language, culture:world }
-export const questionTypes = ['free','choice','gap','matching','visual','audio','ordering','column','clock','fraction','problem']
+export const questionTypes = ['free','choice','gap','matching','visual','audio','ordering','column','clock','fraction','problem','line','objects']
 export const maxQuestions = 100
 
 export function bank(topic, level) {
@@ -13,7 +14,8 @@ export function bank(topic, level) {
   }
   const {id, grade, chapter, subject, version} = topic
   const rows = new Map()
-  for (const candidate of factories[subject](id,grade,level)) {
+  const candidates = topic.activity ? activities(topic,level) : factories[subject](id,grade,level)
+  for (const candidate of candidates) {
     const {prompt, answer, explanation, data, key, type} = candidate
     // Identité pédagogique indépendante du profil, de la classe et du tirage.
     const signature = JSON.stringify([id, key ?? prompt])
@@ -39,16 +41,18 @@ export function seeded(seed) {
 
 // Les banques ne se recouvrent pas entre notions. Une passe au maximum
 // sur chaque banque par question, même si le hasard renvoie toujours zéro.
-export function generate({grade, notions, count, level}, previous = {}, random = Math.random) {
+export function generate({grade, notions, count, level}, previous = {}, random = Math.random, available = catalogue, exclude) {
   if (!Array.isArray(notions) || !notions.length || new Set(notions).size !== notions.length ||
     !Number.isInteger(count) || count < notions.length || count > maxQuestions) {
     throw new RangeError('Prévoir au moins une question par notion')
   }
-  const topics = catalogue(grade)
+  const topics = available(grade)
   const pools = notions.map(id => {
     const topic = topics.find(t => t.id === id)
     if (!topic) throw new RangeError('Notion inconnue')
-    return bank(topic, level)
+    const pool=bank(topic,level).filter(q=>q.signature!==exclude)
+    if (!pool.length) throw new RangeError('Aucune variante disponible')
+    return pool
   })
   const history = new Map(Object.entries(previous))
   let total = 0

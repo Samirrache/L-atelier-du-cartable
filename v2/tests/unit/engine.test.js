@@ -70,7 +70,7 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
     }
   }
   console.log(counts)
-  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(34130)
+  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(34136)
 })
 test('banque épuisée et historique déséquilibré, sans doublons évitables',()=>{
   const opts={grade:'CP',level:0,notions:['sciences'],count:100}

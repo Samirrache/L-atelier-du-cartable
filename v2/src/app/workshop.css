@@ -1,0 +1,70 @@
+#session-stage .workshop, #session-stage .guide:has(input), #session-stage .clues:not(:empty) {
+  background: #f0f6ff;
+  color: #1e3a8a;
+  border-radius: 18px;
+  padding: clamp(10px,2.4vw,20px);
+  margin-block: 14px;
+}
+#session-stage .workshop p { margin: 0 0 10px; text-align: center; }
+#session-stage .workshop p:last-child { margin: 10px 0 0; }
+#session-stage .workshop p:empty { margin: 0; }
+#session-stage .workshop input, #session-stage .workshop select, #session-stage .guide input {
+  background: white; color: #24364b; min-height: 46px; min-width: 0;
+}
+#session-stage .secondary {
+  width: 100%; color: #1e40af; font-weight: 800; border: 1.5px solid #2563eb;
+  border-radius: 14px; padding: 10px 12px; min-height: 46px;
+}
+#session-stage .clues:not(:empty) { background: #fef3c7; padding-block: 4px; }
+#session-stage .clues p { color: #78350f; font-weight: 700; }
+#session-stage .guide strong { font: 550 1.2rem Fredoka,sans-serif; }
+#session-stage .guide label:last-child { margin: 0; }
+#session-stage .diagram { width: min(100%,360px); margin: auto; font: 800 18px Nunito,sans-serif; }
+#session-stage .dial { max-width: 245px; touch-action: none; user-select: none; cursor: pointer; margin-bottom: 12px; }
+#session-stage .hand-fields { display: flex; gap: 10px; flex-wrap: wrap; }
+#session-stage .hand-fields label { flex: 1 1 140px; min-width: 0; margin: 0; }
+#session-stage .hand-fields label:last-child { color: #92400e; }
+#session-stage .matches label {
+  display: grid; align-items: center; grid-template-columns: minmax(0,1.3fr) minmax(108px,1fr);
+  gap: 10px; margin: 0; padding-block: 8px; font-size: 1.1rem;
+}
+#session-stage .matches label + label { border-top: 1px solid #bfdbfe; }
+#session-stage .tiles, #session-stage .marbles { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+#session-stage .tile, #session-stage .tick {
+  border-radius: 12px; border: 1.5px solid #2563eb; background: white; min-height: 46px;
+  min-width: 44px; font: 550 1.2rem Fredoka,sans-serif;
+}
+#session-stage .tile { touch-action: none; user-select: none; cursor: grab; padding-inline: 12px; }
+#session-stage .tile.landing { background: #fef3c7; border-style: dashed; }
+#session-stage :is(.tile,.tick)[aria-pressed=true] { color: white; background: #1e40af; box-shadow: 0 3px #172554; }
+#session-stage .track, #session-stage .ends {
+  display: flex; justify-content: space-between; font-weight: 800; max-width: 420px; margin: 0 auto;
+}
+#session-stage .ends span { min-width: 44px; text-align: center; }
+#session-stage .track { position: relative; padding-top: 26px; }
+#session-stage .track::before {
+  content: ''; position: absolute; left: 21px; right: 21px; top: 10px;
+  border-top: 3px solid #1e3a8a;
+}
+#session-stage .tick { position: relative; }
+#session-stage .tick::before {
+  content: ''; position: absolute; top: -25px; left: calc(50% - 1.5px);
+  height: 18px; border-left: 3px solid #1e3a8a;
+}
+#session-stage .marbles { max-width: 272px; margin: auto; gap: 4px; }
+#session-stage .marble {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid #1e40af;
+  background: radial-gradient(circle at 32% 28%, white 5%, #7dd3fc 12%, #2563eb 60%, #1e3a8a 98%);
+}
+#session-stage .marble[aria-pressed=true] { background: white; border-style: dashed; }
+#session-stage .marble[aria-pressed=true]::before { content: '×'; font: 800 1.4rem Nunito,sans-serif; }
+#session-stage .column-board { width: max-content; margin: auto; font: 800 1.45rem Nunito,sans-serif; }
+#session-stage .column-board > div { display: flex; justify-content: end; align-items: center; gap: 2px; }
+#session-stage .column-board :is(span,input) {
+  width: clamp(40px,12vw,50px); text-align: center; margin: 0; padding: 0; font-size: inherit;
+}
+#session-stage .column-board .carry { padding-right: calc(clamp(40px,12vw,50px) + 2px); margin-bottom: 6px; }
+#session-stage .column-board .carry input { color: #92400e; background: #fef3c7; font-size: 1.05rem; }
+#session-stage .column-board .sum { border-top: 3px solid #1e3a8a; padding-top: 8px; margin-top: 6px; }
+#session-stage .guide label span { display: block; font-size: .94rem; font-weight: 600; }
+#session-stage .session-prompt { text-wrap: pretty; }

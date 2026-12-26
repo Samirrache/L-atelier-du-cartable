@@ -97,7 +97,13 @@ test('parcours hors ligne, rubriques, historique et retour sans faux résultats'
   for (const [title] of cards) {
     await page.getByRole('link', {name: new RegExp(title)}).click()
     await expect(page.getByRole('heading', {name: title})).toBeFocused()
-    if (title === 'Mes fiches') await expect(page.locator('#builder')).toBeVisible()
+    if (title === 'Mes leçons') await expect(page.locator('#library select').first()).toBeVisible()
+    else if (title === 'Mes erreurs') await expect(page.locator('#notebook')).toContainText('occasion d’apprendre')
+    else if (title === 'Mes fiches') await expect(page.locator('#builder')).toBeVisible()
+    else if (title === 'M’entraîner' || title === 'M’évaluer' || title === 'Mes révisions') {
+      await expect(page.locator('#session-setup')).toBeVisible()
+      await expect(page.locator('#exam-note')).toBeVisible({visible:title === 'M’évaluer'})
+    }
     else await expect(page.locator('#pending p')).toHaveText('Cette rubrique sera disponible prochainement.')
     await page.getByRole('link', {name:'Retour à l’accueil'}).click()
     await expect(page.locator('#greeting')).toBeFocused()
@@ -136,9 +142,13 @@ test('clavier et petits écrans', async ({page}) => {
   }
   await page.keyboard.press('Enter')
   await expect(page.locator('#parents h2').first()).toBeFocused()
-  for (let i = 0; i < 10; i++) {
+  // Le carnet et le calendrier ajoutent deux arrêts. Contrôler chaque étape, y compris les
+  // rubriques repliées, au lieu de supposer un maximum de dix tabulations.
+  for (const selector of ['#children .cancel','#children .danger','#add','#configure',
+    '#see-progress','#family-progress a[href="#erreurs"]','#toggle-ideas','#calendar summary','#restart-progress',
+    '#about summary','#about + details summary','#parents a.back-home']) {
     await page.keyboard.press('Tab')
-    if (await page.locator('#parents a.back-home:focus').count()) break
+    await expect(page.locator(selector)).toBeFocused()
   }
   await expect(page.locator('#parents a.back-home')).toBeFocused()
   await page.keyboard.press('Enter')
@@ -153,7 +163,7 @@ test('accessibilité automatisée accueil, rubrique et parents', async ({page}) 
   await ready(page)
   for (const hash of ['accueil', 'lecons', 'parents']) {
     await page.locator('a[href="#' + hash + '"]').filter({visible:true}).click()
-    if (hash !== 'accueil') await expect(page.locator(hash === 'parents' ? '#parents' : '#pending')).toBeVisible()
+    if (hash !== 'accueil') await expect(page.locator(hash === 'parents' ? '#parents' : '#lessons')).toBeVisible()
     const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
     expect(result.violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([])
   }

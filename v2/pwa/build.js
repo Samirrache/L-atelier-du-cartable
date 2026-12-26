@@ -1,3 +1,4 @@
+import { build } from 'vite'
 import { createHash } from 'node:crypto'
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 
@@ -13,6 +14,11 @@ for (const path of readdirSync('dist', { recursive: true, withFileTypes: true })
     createHash('sha256').update(readFileSync(file)).digest('base64')
 }
 const manifest = JSON.stringify(assets, Object.keys(assets).sort())
-const source = readFileSync('pwa/worker.js', 'utf8')
+// Incorporer le même accès transactionnel que la page dans un worker autonome.
+const [bundle] = await build({
+  configFile:false, publicDir:false,
+  build:{write:false, minify:false, lib:{entry:'pwa/worker.js',formats:['iife'],name:'cartable'}},
+})
+const source = bundle.output[0].code
 const version = createHash('sha256').update(manifest).update(source).digest('hex')
-writeFileSync('dist/sw-v2.js', `const assets = ${manifest}\nconst version = "${version}"\n${source}`)
+writeFileSync('dist/sw-v2.js', `const assets = ${manifest}\nconst version = "${version}";\n${source}`)

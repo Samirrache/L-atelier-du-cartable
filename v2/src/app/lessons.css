@@ -1,0 +1,60 @@
+#lessons h2 img { display:inline-block; width:40px; margin-right:12px; vertical-align:middle; }
+#lessons select { background:white; min-width:0; min-height:46px; }
+#lessons label { min-width:0; margin-block:6px; }
+.chapter { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:10px; margin-top:24px; }
+.chapter h3 { grid-column:1/-1; }
+.lesson-link {
+  display:flex; justify-content:space-between; gap:10px; align-items:center;
+  font-weight:800; padding:12px 15px; background:white; color:#1e3a8a;
+  border-radius:16px; text-align:left; box-shadow:0 2px 6px #24364b0a;
+}
+.lesson-link::after { content:''; width:10px; height:10px; border:solid #2563eb; border-width:2px 2px 0 0; transform:rotate(45deg); flex:none; margin-right:5px; }
+.lesson-link:hover, .lesson-link:focus-visible { background:#e0f2fe; }
+.lesson-card { line-height:1.55; font-size:1.08rem; }
+.lesson-card .context { font-size:.95rem; font-weight:750; margin:0 0 6px; }
+.family .lesson-card h3 { color:#1e3a8a; font-size:1.62rem; }
+.lesson-card h4 { font:550 1.23rem Fredoka,sans-serif; }
+.lesson-card :is(.model,.memo) { padding:16px; margin-top:16px; border-radius:18px; background:#e0f2fe; }
+.lesson-card .memo { background:#dcfce7; }
+.lesson-card .memo p { margin-bottom:0; color:#14532d; }
+.lesson-card ol { list-style:decimal; padding-left:1.6em; margin-block:20px; }
+.lesson-card li + li { margin-top:10px; }
+.lesson-card li::marker { color:#1e40af; font-weight:900; }
+.lesson-source summary { font:750 .96rem Nunito,sans-serif; color:#475569; margin-top:10px; }
+.lesson-strip { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; align-items:center; color:#1e3a8a; font-weight:850; }
+.lesson-strip > span, .column-sum { background:white; padding:6px 10px; border-radius:12px; }
+.lesson-strip > span:last-child { background:#fef3c7; }
+.beads { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; }
+.beads i { display:block; width:20px; height:20px; border-radius:50%; background:#2563eb; border:2px solid #1e3a8a; }
+.beads i { flex:none; }
+.beads.vides i { background:white; }
+.beads.barrés i { background:linear-gradient(135deg,white 40%,#24364b 41% 59%,white 60%); }
+.column-sum { font:800 1.3rem monospace; text-align:right; padding:10px 20px; }
+.column-sum div:last-child { border-top:2px solid; }
+.lesson-strip.graduations { flex-wrap:nowrap; gap:0; }
+.lesson-strip.graduations span { flex:1; text-align:center; padding-inline:0; background:transparent; border-radius:0; border-top:2px solid; position:relative; }
+.graduations span::before { content:''; width:2px; background:currentColor; height:12px; position:absolute; top:-7px; left:50%; }
+.lesson-card .diagram { width:min(100%,300px); margin:auto; font:800 18px Nunito,sans-serif; }
+.family .lesson-card .dial { width:min(100%,180px); cursor:auto; touch-action:auto; }
+.angle { width:145px; height:145px; border:solid #1e3a8a; border-width:0 0 3px 3px; position:relative;
+  background:linear-gradient(45deg,white 49%,#1e3a8a 49% 51%,transparent 51%); }
+.angle span { position:absolute; font-size:1rem; left:8px; top:39px; }
+.angle span + span { top:auto; bottom:5px; }
+.angle span:last-child { left:auto; right:26px; }
+@media print {
+  body:has(#lessons:not([hidden]) article) { background:white; display:block; min-height:0; }
+  body:has(#lessons:not([hidden]) article) > :not(main),
+  #lessons:has(article) > :not(#library), #library button, #library .lesson-source { display:none !important; }
+  #lessons { max-width:none; margin:0; }
+  #library article { margin:0; padding:16mm; box-shadow:none; font-size:13pt; break-inside:avoid; print-color-adjust:exact; }
+}
+
+/* La barre basse garde sa propre place, hors de la zone de lecture. */
+@media screen and (min-height: 430px) {
+  body:has(#lessons:not([hidden])) { height:100dvh; }
+  main:has(#lessons:not([hidden])) { overflow-y:auto; scroll-padding-block:8px; }
+  #lessons { padding:6px; }
+}
+@media screen and (max-height:429px) {
+  body:has(#lessons:not([hidden])) nav { position:static; }
+}

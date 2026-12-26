@@ -1,3 +1,4 @@
+import { listen } from './speech.js'
 import { grades } from '../domain/family.js'
 import { catalogue, subjects, chapters, difficulties } from '../content/catalogue.js'
 import { maxQuestions, reportFor } from '../engine/sheet.js'
@@ -79,7 +80,9 @@ export function initSheets(db) {
     if (!result) return
     el('reading').replaceChildren(...result.questions.map(q=>{
       const li = document.createElement('li')
-      li.textContent = q.prompt + (el('mode').value==='sheet' ? '' : ' — '+q.answer+'. '+q.explanation)
+      const text=document.createElement('span')
+      text.textContent = q.prompt + (el('mode').value==='sheet' ? '' : ' — '+q.answer+'. '+q.explanation)
+      li.append(text,listen('Écouter',()=>[text]))
       return li
     }))
     pages = paginate(result.questions,printOptions(),(text,size,bold) => {

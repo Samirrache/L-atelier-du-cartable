@@ -65,7 +65,7 @@ test('tactile hors ligne, création, sélection, invité et fermeture', async ({
   await expect(page.locator('#level')).toHaveText('Mode invité')
   await capture(page,'invite')
   await page.locator('.cards a').first().tap()
-  await expect(page.locator('#pending p')).toContainText('prochainement')
+  await expect(page.locator('#library')).toContainText('Additions')
   expect(await registry(page)).toEqual(before)
   expect(await page.pageErrors()).toEqual([])
   await page.close()
@@ -215,7 +215,7 @@ test('invité sans profil, aucune écriture familiale ni pédagogique', async ({
   await page.locator('.switch').click()
   await page.locator('#guest').click()
   await page.locator('.cards a').first().click()
-  await expect(page.locator('#pending')).toBeVisible()
+  await expect(page.locator('#library .lesson-menu')).toBeVisible()
   expect(await registry(page)).toBeUndefined()
   expect(await page.evaluate(() => new Promise(resolve => {
     const req = indexedDB.open('atelier-cartable-v2')

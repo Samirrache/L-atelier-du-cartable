@@ -330,3 +330,64 @@ input:not([type=radio]), select {
 #about select { width:100%; min-width:0; font-weight:600; }
 #source-detail { margin-top:12px; padding:12px 16px; border-radius:14px; background:#f5f7fb; }
 #source-detail h4, #source-detail p { margin:0; }
+
+/* Séances interactives */
+#interactive { max-width: 760px; }
+#interactive h2 img { display: inline-block; width: 40px; margin-right: 12px; vertical-align: middle; }
+#interactive .panel { padding: clamp(16px, 3vw, 28px); }
+#interactive .panel > :first-child { margin-top: 0; }
+#interactive legend { font: 550 1.2rem Fredoka, sans-serif; margin-bottom: 12px; }
+#interactive fieldset { min-width: 0; margin-block: 20px; }
+#interactive .field-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+#interactive .field-grid label { min-width: 0; margin: 0; }
+#interactive select, #interactive input[type=number] { font-weight: 650; min-height: 46px; }
+#interactive .mode-grid, #session-topics { display: grid; gap: 10px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+#interactive fieldset label {
+  display: flex; gap: 10px; align-items: center; min-height: 48px; margin: 0;
+  background: #f5f7fb; padding: 11px 14px; border-radius: 14px; cursor: pointer;
+}
+#interactive fieldset label:has(:checked) { background: #e0eafe; box-shadow: inset 0 0 0 2px var(--blue); }
+#interactive fieldset input { flex: none; width: 20px; height: 20px; accent-color: #1e40af; margin: 0; }
+#interactive .mode-grid label { align-items: flex-start; padding-block: 16px; }
+#interactive .mode-grid input { margin-top: 3px; }
+#interactive .mode-grid label:has(:checked) { background: #dcfce7; box-shadow: inset 0 0 0 2px #15803d; }
+#interactive .mode-grid input { accent-color: #15803d; }
+#interactive .session-note, #interactive .mode-grid { margin-bottom: 18px; }
+.session-note, .session-score, .session-correction { padding: 16px; border-radius: 16px; }
+.session-note { background: #ede9fe; }
+#interactive .action { min-height: 50px; margin: 8px 0; width: 100%; font-size: 1.08rem; }
+#interactive button:disabled { background: #475569; color: white; cursor: progress; }
+#interactive [role=alert]:empty { margin: 0; }
+#interactive [role=alert]:not(:empty) { color: #9f1239; background: #fff1f2; padding: 12px; border-radius: 14px; }
+#lessons .back-home, #interactive .back-home { display: inline-flex; min-height: 44px; align-items: center; color: #1e40af; font-weight: 800; }
+#session-context, #answer-format, #interactive .pause-note { font-size: .93rem; }
+.session-progress { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-block: 14px 20px; font-weight: 800; color: #1e3a8a; }
+.session-progress progress { width: 100%; height: 10px; border-radius: 5px; overflow: hidden; accent-color: var(--blue); }
+.session-progress progress::-webkit-progress-bar { background: #e0eafe; }
+.session-progress progress::-webkit-progress-value { background: var(--blue); }
+#interactive .session-prompt { font-size: clamp(1.34rem, 4vw, 1.75rem); margin: 14px 0 22px; line-height: 1.35; }
+#session-stage fieldset label { margin-bottom: 10px; font-size: 1.1rem; }
+#session-stage input[type=text], #session-stage input:not([type]) { font-size: 1.2rem; }
+.session-score { text-align: center; color: #1e3a8a; background: #e0eafe; }
+.session-score img { width: 40px; margin: 0 auto 6px; }
+.session-score strong { margin-block: 6px; font-size: 2.2rem; }
+.session-correction { background: #f5f7fb; margin-bottom: 12px; }
+#interactive .session-correction p:last-child { margin-bottom: 0; }
+#interactive details { border-top: 1px solid #e2e8f0; margin-top: 10px; }
+#interactive summary { font: 800 1rem/1.65 Nunito, sans-serif; }
+#interactive summary span { display: inline-block; border-radius: 14px; padding: 1px 10px; margin-left: 8px; font-size: .88rem; }
+#interactive .wrong { color: #9a3412; }
+#interactive .right { color: #166534; }
+#interactive summary .right { background: #dcfce7; }
+#interactive summary .wrong { background: #ffedd5; }
+@media (max-width: 560px) {
+  #interactive .mode-grid, #session-topics { grid-template-columns: 1fr; gap: 7px; }
+  #interactive .mode-grid label { padding-block: 12px; }
+  #interactive .field-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: 8px; }
+  #interactive .field-grid:last-of-type { grid-template-columns: 1fr; }
+  #interactive select { padding-inline: 6px; }
+  .session-progress { font-size: .91rem; }
+}
+@media (max-width: 380px) {
+  #interactive .field-grid { grid-template-columns: 1fr; }
+}

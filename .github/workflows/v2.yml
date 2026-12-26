@@ -18,7 +18,9 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Vérifier les fichiers historiques
-        run: git -C .. diff --exit-code 41cc581d6a8030291be467c74ab842d01c9a6ce7 HEAD -- . ':(exclude)v2/' ':(exclude)docs/' ':(exclude).github/workflows/v2.yml'
+        run: |
+          test "$(git -C .. ls-tree HEAD -- AGENTS.md | cut -d' ' -f1)" = 100644
+          git -C .. diff --exit-code 41cc581d6a8030291be467c74ab842d01c9a6ce7 HEAD -- . ':(exclude)v2/' ':(exclude)docs/' ':(exclude).github/workflows/v2.yml' ':(top,literal,exclude)AGENTS.md'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'

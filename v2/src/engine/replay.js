@@ -1,0 +1,34 @@
+import { illustrate } from './activities.js'
+import { isCorrect } from './answers.js'
+import { interactiveCatalogue } from '../content/activities.js'
+import { bank } from './sheet.js'
+
+// L’archive reste consultable même si le support n’est plus jouable.
+// Vérifier les dimensions et les données AVANT de créer une séance active.
+export function replayable(q,level) {
+  try {
+    const topic=interactiveCatalogue(q.grade).find(t=>t.id===q.notion &&
+      t.subject===q.subject && t.status==='disponible')
+    if (!topic || !isCorrect(q,q.answer)) return false
+    // En 6C les douze réglages directs du CP ont été regroupés au palier 0.
+    const oldClock=q.notion==='horloge' && q.grade==='CP' && q.version===1
+    const source=bank(topic,oldClock?0:level).find(item=>item.signature===q.signature)
+    if (!source || source.answer!==q.answer || source.explanation!==q.explanation ||
+        JSON.stringify(source.data)!==JSON.stringify(q.data)) return false
+    const visual=illustrate(source,()=>0)
+    if (q.notion==='ordre') {
+      if (source.prompt+' '+q.visual.items.join(' ; ')+'.'!==q.prompt) return false
+    } else if (source.prompt!==q.prompt) return false
+    if (!q.visual) return !topic.activity || q.notion==='trajet'
+    if (!visual) return false
+    // La permutation des étiquettes et des choix a été figée à la création.
+    const actual={...q.visual}
+    const key=q.notion==='ordre'?'items':q.notion==='associer'?'options':null
+    if (key) {
+      if (!Array.isArray(actual[key]) || actual[key].length!==visual[key].length) return false
+      actual[key]=actual[key].toSorted()
+      visual[key]=visual[key].toSorted()
+    }
+    return JSON.stringify(actual)===JSON.stringify(visual)
+  } catch { return false }
+}
