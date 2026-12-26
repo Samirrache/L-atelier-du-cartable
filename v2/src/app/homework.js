@@ -6,7 +6,8 @@ import { assignment,available,prepareHomework,printable } from '../engine/homewo
 import { projectArchive } from '../engine/progress.js'
 import { sessionView } from '../engine/session.js'
 import { storageMessage } from '../storage/database.js'
-import { paginate,preview } from '../print/pages.js'
+import { layoutPaper,loadPaperFonts } from '../print/layout.js'
+import { preview } from '../print/pages.js'
 import { labels,correction } from './interactive.js'
 import './homework.css'
 
@@ -120,15 +121,15 @@ function detail(archive) {
 }
 
 async function paper(questions,plan,mode) {
-  await Promise.all([400,800].map(w=>document.fonts.load(w+' 14px Feuille')))
-  const ctx=document.createElement('canvas').getContext('2d')
-  const pages=paginate(questions.map(printable),{mode,title:'Mes devoirs · '+labels[plan.mode],
-    date:dateText(plan.date),scoring:true},(text,size,bold)=>{
-    ctx.font=(bold?'800 ':'400 ')+size+'px Feuille'
-    return ctx.measureText(text).width
-  })
+  await loadPaperFonts()
   const box=node('div',null,'task-pages')
-  box.append(...preview(pages))
+  const items=questions.map(printable)
+  box.layout=()=>{
+    const pages=layoutPaper(items,{mode,title:'Mes devoirs · '+labels[plan.mode],
+      date:dateText(plan.date),scoring:true})
+    box.replaceChildren(...preview(pages))
+  }
+  box.layout()
   return box
 }
 
@@ -138,6 +139,7 @@ function ordered(list) {
 }
 
 export function initHomework(db,start,notify) {
+  window.addEventListener('paperchange',()=>planner.querySelectorAll('.task-pages').forEach(box=>box.layout()))
   let state,signature,version=0,selected,refresh=()=>{}
   function clear() {
     version++

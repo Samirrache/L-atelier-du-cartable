@@ -37,6 +37,7 @@ export function navigate(onRoute) {
     pending.querySelector('.back').hidden = true
     if (section === pending) heading.textContent = (link.querySelector('strong') ?? link).textContent.trim()
     for (const view of [home, tasks, pending, parents, notebook, profiles, paper, interactive, games, lessons]) view.hidden = view !== section
+    document.querySelector('#display-options').hidden = section === home
     const target = section.querySelector('h2')
     const title = section === home ? 'Accueil' : target.textContent
     document.title = title + ' — L’Atelier du Cartable V2'

@@ -1,3 +1,4 @@
+import { initDisplay } from './accessibility.js'
 import { initHomework } from './homework.js'
 import { speechProfile } from './speech.js'
 import { schoolPeriod } from '../domain/periods.js'
@@ -45,7 +46,7 @@ function setupFields() {
     wrapper.append(radio, image(value))
     animals.append(wrapper)
   }
-  for (const dialog of document.querySelectorAll('dialog')) {
+  for (const dialog of document.querySelectorAll('main dialog')) {
     dialog.querySelector('.cancel').onclick = () => dialog.close()
     dialog.onclose = () => {
       dialog.querySelector('form')?.reset()
@@ -71,6 +72,7 @@ export async function startFamily(db) {
   let epoch = 0
   let pending = false
   const channel = db && 'BroadcastChannel' in window ? new BroadcastChannel('cartable-v2-family') : null
+  const syncDisplay = initDisplay(db,()=>channel?.postMessage('display'))
   const syncSheets = initSheets(db)
   const syncInteractive = initInteractive(db,()=>{
     syncProgress.refresh()
@@ -84,6 +86,7 @@ export async function startFamily(db) {
 
   function render() {
     const current = !guest && state.children.find(item => item.id === state.active)
+    syncDisplay(current || null)
     speechProfile(db,current || null)
     syncSheets(current || null)
     syncInteractive(current || null)
@@ -360,6 +363,7 @@ export async function startFamily(db) {
   }
   el('#guest').onclick = () => {
     guest = true
+    syncDisplay(null,true)
     syncSheets(null,true)
     syncInteractive(null,true)
     syncGames(null,true)
@@ -374,6 +378,7 @@ export async function startFamily(db) {
     report('Stockage indisponible. Rouvrez l’application.')
   })
   if (channel) channel.onmessage = event=>{
+    if (event.data==='display') return syncDisplay.refresh()
     if (event.data==='homework') return syncTasks.refresh()
     if (event.data==='delays') return syncInteractive.reports()
     if (event.data==='reward-settings') return syncInteractive.rewards()
@@ -390,6 +395,7 @@ export async function startFamily(db) {
   }
   window.addEventListener('focus', ()=>{
     if (!channel) {
+      syncDisplay.refresh()
       syncInteractive.rewards()
       syncBook.refresh()
       syncTasks.refresh()

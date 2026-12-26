@@ -2,7 +2,7 @@ import { build } from 'vite'
 import { createHash } from 'node:crypto'
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 
-for (const font of ['@fontsource-variable/nunito', '@fontsource-variable/fredoka', '@fontsource/patrick-hand']) {
+for (const font of ['@fontsource-variable/nunito', '@fontsource-variable/fredoka', '@fontsource/patrick-hand', '@fontsource/opendyslexic']) {
   copyFileSync('node_modules/' + font + '/LICENSE', 'dist/' + font.split('/')[1] + '-LICENSE.txt')
 }
 

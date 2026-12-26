@@ -28,7 +28,7 @@ function wrap(value, limit, measure) {
 
 // Le SVG, l’impression et le PDF partagent les mêmes coordonnées en points.
 export function paginate(questions, options, measure) {
-  const {title, name, date, mode, scoring, mono} = options
+  const {title, name, date, mode, scoring, mono, roomy, dyslexic} = options
   const {grade, difficulty} = questions[0]
   const young = ['CP','CE1','CE2'].includes(grade)
   const pages = []
@@ -41,8 +41,10 @@ export function paginate(questions, options, measure) {
     const answers = kind === 'answers'
     const label = answers ? 'Corrigé' : 'Fiche'
     const accent = mono ? ink : answers ? '#146354' : '#1e40af'
-    const size = answers ? 12 : young ? 15 : 13
-    const leading = size+5
+    const size = (answers ? 12 : young ? 15 : 13)+(roomy ? 3 : 0)
+    const leading = roomy || dyslexic ? Math.ceil(size*1.85) : size+5
+    const left = Math.max(74,48+Math.ceil(measure(questions.length+'.',size,true)))
+    const limit = (scoring?503:544)-left
     let page, y
     const lines = (value, limit, fontSize, bold) =>
       wrap(value,limit,str=>measure(str,fontSize,bold))
@@ -53,36 +55,46 @@ export function paginate(questions, options, measure) {
       page.items.push({x,y,color})
     }
     function start() {
-      page = {label,items:[]}
+      page = {label,items:[],dyslexic}
       pages.push(page)
-      text([label,grade,subject,difficulty].join('   /   '),40,46,12,true,accent)
-      if (scoring) text('/ '+questions.length+' pts',488,46,12,true)
-      y = 52
-      for (const part of lines(title,508,21,true)) text(part,40,y+=26,21,true)
+      y = 24
+      for (const part of lines([label,grade,subject,difficulty].join(' / '),scoring?396:500,12,true)) {
+        text(part,40,y+=22,12,true,accent)
+      }
+      if (scoring) text('/ '+questions.length+' pts',455,46,12,true)
+      y += 6
+      for (const part of lines(title,508,21,true)) text(part,40,y+=(dyslexic?38:26),21,true)
       if (name || date) {
         for (const part of lines([name,date].filter(Boolean).join('     ·     '),508,12,false)) {
-          text(part,40,y+=18,12)
+          text(part,40,y+=(dyslexic?24:18),12)
         }
       }
       line(y+=14,accent)
       y+=10
     }
     start()
+    const top=y
     questions.forEach((question,i) => {
-      const prompts = lines(question.prompt,435,size,true)
-      const details = answers ? lines(question.answer+' — '+question.explanation,474,size,false) : []
+      const prompts = lines(question.prompt,limit,size,true)
+      const details = answers ? lines(question.answer+' — '+question.explanation,544-left,size,false) : []
       const steps = ['problem','ordering'].includes(question.type) ||
         ['equation','pythagore','division','proportion','remise','monnaie','somme','developper'].includes(question.notion)
-      const space = answers ? 0 : (young ? 32 : 24)*(steps ? 2 : 1)
+      const space = answers ? 0 : (young ? 32 : 24)*(steps ? 2 : 1)*(roomy ? 1.6 : 1)
       const block = leading*(prompts.length+details.length)+space+20
-      if (y+block > 775) start()
+      if (y+block > 775 && y>top) start()
+      // Pour une consigne exceptionnellement longue, couper uniquement entre
+      // deux lignes, en gardant la zone de réponse avec la dernière ligne.
+      function row(part,bold,color,last) {
+        if (y+leading+(last?space:0)>769) start()
+        text(part,left,y+=leading,size,bold,color)
+      }
       text(String(i+1)+'.',40,y+leading,size,true,accent)
-      if (scoring) text('1 pt',530,y+leading,10)
-      for (const part of prompts) text(part,74,y+=leading,size,true)
-      for (const part of details) text(part,74,y+=leading,size,false,accent)
+      if (scoring) text('1 pt',514,y+leading,10)
+      prompts.forEach((part,j)=>row(part,true,ink,j===prompts.length-1))
+      details.forEach(part=>row(part,false,accent,false))
       if (space) {
-        if (steps) line(y+space/2,rule,74)
-        line(y+=space,rule,74)
+        if (steps) line(y+space/2,rule,left)
+        line(y+=space,rule,left)
       }
       y+=20
     })
@@ -90,15 +102,16 @@ export function paginate(questions, options, measure) {
   pages.forEach(({items,label},i) => {
     items.push({x:40,y:784,color:rule},
       {x:40,y:803,size:10,value:label,color:ink},
-      {x:475,y:803,size:10,value:`Page ${i+1} / ${pages.length}`,color:ink})
+      {x:414,y:803,size:10,value:`Page ${i+1} / ${pages.length}`,color:ink})
   })
   return pages
 }
 
 export function preview(pages) {
   const ns = 'http://www.w3.org/2000/svg'
-  return pages.map(({items,label},i) => {
+  return pages.map(({items,label,dyslexic},i) => {
     const svg = document.createElementNS(ns,'svg')
+    if (dyslexic) svg.classList.add('dyslexic')
     svg.setAttribute('viewBox',`0 0 ${width} ${height}`)
     svg.setAttribute('role','group')
     svg.setAttribute('aria-label',label+' · Page '+(i+1))

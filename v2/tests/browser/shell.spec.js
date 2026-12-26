@@ -26,14 +26,16 @@ test('installation, ressources locales, CSP, démarrage hors ligne', async ({ co
     const [key] = await caches.keys()
     return (await (await caches.open(key)).keys()).map(r => new URL(r.url).pathname)
   })
-  expect(paths.filter(path => path.endsWith('.woff2'))).toHaveLength(3)
+  expect(paths.filter(path => path.endsWith('.woff2'))).toHaveLength(5)
+  expect(paths.filter(path => path.includes('opendyslexic') && path.endsWith('.woff2'))).toHaveLength(2)
+  expect(paths).toContain('/opendyslexic-LICENSE.txt')
   expect(paths).toContain('/index.html')
   await page.close()
   await context.setOffline(true)
   const next = await context.newPage()
   await start(next)
   expect(await next.evaluate(async () => {
-    const fonts = await Promise.all(['Fredoka','Nunito','Patrick Hand'].map(
+    const fonts = await Promise.all(['Fredoka','Nunito','Patrick Hand','OpenDyslexic'].map(
       family => document.fonts.load('16px "' + family + '"')))
     return fonts.every(faces => faces.length > 0)
   })).toBe(true)

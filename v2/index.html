@@ -19,8 +19,56 @@
         <h1>L’Atelier du Cartable</h1>
         <p>Apprendre en s’amusant</p>
       </div>
-      <a class="switch" href="#profils" aria-label="Changer de profil"><img class="avatar" src="/icons/backpack.svg" alt=""></a>
+      <a class="switch" href="#profils" aria-label="Changer de profil" aria-description="Tu y trouveras aussi les réglages d’accessibilité."><img class="avatar" src="/icons/backpack.svg" alt=""></a>
+      <button id="display-options" class="cancel" title="Accessibilité" aria-label="Accessibilité" aria-haspopup="dialog" aria-controls="accessibility" hidden>
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="11"></circle>
+          <circle cx="12" cy="6" r="1" fill="currentColor"></circle>
+          <path d="M6 9l6 1 6-1M12 10v4m-3 5 3-5 3 5"></path>
+        </svg>
+        <span>Accessibilité</span>
+      </button>
     </header>
+    <dialog id="accessibility" aria-labelledby="display-title">
+      <div class="display-heading">
+        <h2 id="display-title" tabindex="-1" autofocus>Accessibilité</h2>
+        <button id="display-dismiss" aria-label="Fermer les réglages">×</button>
+      </div>
+      <p role="status"></p>
+      <div class="display-grid">
+        <label>Thème
+          <select name="theme">
+            <option value="light">Clair</option><option value="soft">Doux</option><option value="dark">Sombre</option>
+          </select>
+        </label>
+        <label>Taille du texte
+          <select name="size">
+            <option value="100">100 %</option><option value="125">125 %</option><option value="150">150 %</option>
+            <option value="175">175 %</option><option value="200">200 %</option>
+          </select>
+        </label>
+        <label>Entre les lettres
+          <select name="letters">
+            <option value="normal">Standard</option><option value="wide">Espacé</option><option value="extra">Très espacé</option>
+          </select>
+        </label>
+        <label>Entre les lignes
+          <select name="lines">
+            <option value="normal">Standard</option><option value="wide">Aéré</option><option value="extra">Très aéré</option>
+          </select>
+        </label>
+      </div>
+      <label><input type="checkbox" name="dyslexic">Police OpenDyslexic</label>
+      <label><input type="checkbox" name="contrast">Contraste renforcé</label>
+      <label><input type="checkbox" name="quiet" aria-describedby="quiet-help">Mode concentration</label>
+      <p id="quiet-help">Moins de décorations et de mouvements pour lire et travailler.</p>
+      <label><input type="checkbox" name="still">Sans animations</label>
+      <label><input type="checkbox" name="paper" aria-describedby="paper-help">Fiches A4 aérées</label>
+      <p id="paper-help">Texte agrandi, lignes et réponses plus espacées sur les fiches et les devoirs. La police choisie et le contraste s’appliquent aussi au papier.</p>
+      <p>Avec le haut-parleur « Écouter », tu peux choisir une voix locale et sa vitesse.</p>
+      <button class="action" id="display-close">Terminer</button>
+      <button class="reset" id="display-reset">Rétablir l’affichage par défaut</button>
+    </dialog>
     <main class="frame">
       <noscript>Activez JavaScript pour utiliser la navigation.</noscript>
       <div id="home">

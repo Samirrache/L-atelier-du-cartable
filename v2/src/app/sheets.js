@@ -4,7 +4,8 @@ import { catalogue, subjects, chapters, difficulties } from '../content/catalogu
 import { maxQuestions, reportFor } from '../engine/sheet.js'
 import { sheetStore } from '../storage/sheets.js'
 import { storageMessage } from '../storage/database.js'
-import { paginate, preview } from '../print/pages.js'
+import { layoutPaper,loadPaperFonts } from '../print/layout.js'
+import { preview } from '../print/pages.js'
 
 const el = id => document.getElementById(id)
 const grade = el('paper-grade')
@@ -56,7 +57,6 @@ function report(questions) {
 
 export function initSheets(db) {
   let draw
-  const metrics = document.createElement('canvas').getContext('2d')
   let current, result, pages, epoch = 0
   grades.forEach(value=>grade.add(new Option(value,value)))
   Object.entries(subjects).forEach(([key,label])=>subject.add(new Option(label,key)))
@@ -85,12 +85,14 @@ export function initSheets(db) {
       li.append(text,listen('Écouter',()=>[text]))
       return li
     }))
-    pages = paginate(result.questions,printOptions(),(text,size,bold) => {
-      metrics.font = (bold?'800 ':'400 ')+size+'px Feuille'
-      return metrics.measureText(text).width
-    })
+    layoutPages()
+  }
+  function layoutPages() {
+    if (!result) return
+    pages = layoutPaper(result.questions,printOptions())
     el('pages').replaceChildren(...preview(pages))
   }
+  window.addEventListener('paperchange',layoutPages)
   builder.oninput = () => clear()
   grade.onchange = subject.onchange = refreshTopics
   el('print-options').oninput = layout
@@ -110,7 +112,7 @@ export function initSheets(db) {
     controls.forEach(item=>item.disabled=true)
     error.textContent = ''
     try {
-      await Promise.all([document.fonts.load('400 14px Feuille'), document.fonts.load('800 14px Feuille')])
+      await loadPaperFonts()
       if (token !== epoch) return
       const next = await draw(profileId, options)
       if (token !== epoch) return
