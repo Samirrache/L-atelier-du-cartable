@@ -76,12 +76,13 @@ export function profileSessions(db, profileId, random) {
 }
 
 // Une instance par passage en mode invité, sans accès au stockage du navigateur.
-export function guestSessions(random) {
+export function guestSessions(random,onArchive) {
   let record
   return client(
     () => record,
     (revision,value,updated) => {
       if ((record?.revision ?? 0)!==revision || record?.draft?.updated!==updated) conflict()
+      if (value.status==='completed') onArchive?.({...value,completedAt:Date.now(),sequence:revision+1})
       record = {revision:revision+1,value}
       return record.revision
     },

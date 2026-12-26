@@ -1,3 +1,4 @@
+import { initRewards,congratulate } from './rewards.js'
 import { listen } from './speech.js'
 import { initLibrary,reading } from './lessons.js'
 import { initSuggestions } from './suggestions.js'
@@ -158,7 +159,9 @@ function results(view, restart) {
   return panel
 }
 
-export function initInteractive(db, onComplete, onStart, onDelay) {
+export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
+  const syncRewards=initRewards(db,onSettings)
+  let collection
   const ideas=initSuggestions(db,setup,refreshTopics,onDelay)
   let client, profile, route, version = 0, busy = false, pending, draft
   function releaseDraft() {
@@ -272,7 +275,7 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
     window.scrollTo(0,0)
   }
 
-  function display(view) {
+  function display(view,justAnswered=false) {
     if (!view || view.status==='abandoned') return restart()
     const destination = view.mode==='assessment'?'#evaluation':view.review?'#revisions':'#entrainement'
     if (route!==destination) {
@@ -282,7 +285,12 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
       interactiveTitle(route)
     }
     if (!exam()) setup.elements.mode.value = view.mode
-    if (view.status==='completed') return show(results(view,restart))
+    if (view.status==='completed') {
+      const panel=results(view,restart)
+      show(panel)
+      if (justAnswered) congratulate(panel,view.revision,profile?.grade ?? view.grade,collection)
+      return
+    }
     const panel = node('div',null,'panel')
     if (view.retry) panel.append(node('h3',view.retry==='same'?'Je réessaie':'Un exercice similaire'),
       node('p','Carnet d’erreurs · Sans note · '+view.grade))
@@ -304,7 +312,7 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
           const result=await c.answer(view,answer)
           if (registered && result.status==='completed') onComplete?.()
           return result
-        },display)
+        },result=>display(result,true))
       }))
     }
     panel.append(button('Faire une pause',()=>afterSaving(()=>view,current=>welcome(current,true)),'cancel'))
@@ -380,8 +388,9 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
   function sync(child,reset=false) {
     const nextRoute = section.hidden ? null : location.hash
     const changed = reset || !client || profile?.id!==child?.id
+    collection=syncRewards(child,changed)
     if (changed) {
-      client = child ? profileSessions(db,child.id) : guestSessions()
+      client = child ? profileSessions(db,child.id) : guestSessions(undefined,collection.remember)
     }
     if (changed || profile?.grade!==child?.grade) defaults(child)
     syncLibrary(child,client)
@@ -441,6 +450,7 @@ export function initInteractive(db, onComplete, onStart, onDelay) {
     request=selection
     location.hash='entrainement'
   }
+  sync.rewards=syncRewards.refresh
   sync.reports=ideas.reports
   const learningForm=()=>stage.querySelector('form .lesson-inline')
   const visibleResult=()=>stage.querySelector('.session-correction, .session-score')

@@ -2,7 +2,7 @@ const home = document.querySelector('#home')
 const pending = document.querySelector('#pending')
 const heading = pending.querySelector('h2')
 const description = pending.querySelector('p')
-const placeholder = description.textContent
+const rewards = document.querySelector('#rewards')
 const notebook = document.querySelector('#notebook')
 const progress = document.querySelector('#progress')
 const tabs = document.querySelectorAll('nav a')
@@ -30,9 +30,10 @@ export function navigate(onRoute) {
       link.hash==='#lecons' ? lessons : link.hash==='#erreurs' ? notebook : link.hash === '#fiches' ? paper : link === tabs[0] ? home : pending
     if (section === interactive) interactiveTitle(link.hash)
     progress.hidden = link.hash!=='#progression'
-    description.textContent = progress.hidden ? placeholder : 'Mon cahier de progrès'
-    pending.classList.toggle('progress-heading', !progress.hidden)
-    pending.querySelector('.back').hidden = !progress.hidden
+    rewards.hidden = link.hash!=='#reussites'
+    description.textContent = progress.hidden ? 'Mes récompenses' : 'Mon cahier de progrès'
+    pending.classList.toggle('progress-heading', section===pending)
+    pending.querySelector('.back').hidden = true
     if (section === pending) heading.textContent = (link.querySelector('strong') ?? link).textContent.trim()
     for (const view of [home, pending, parents, notebook, profiles, paper, interactive, games, lessons]) view.hidden = view !== section
     const target = section.querySelector('h2')

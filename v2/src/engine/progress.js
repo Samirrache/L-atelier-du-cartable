@@ -107,7 +107,7 @@ function add(stats,a) {
 // observations sont comparables. Les jeux n’empruntent pas ce contrat.
 // Deux archives différentes ne peuvent pas avoir la même révision de clôture.
 // En cas de conflit, ne pas départager selon l'UUID, l'horloge ou le curseur.
-function chronology({rows,after,skipped=0}) {
+export function chronology({rows,after,skipped=0}) {
   const ids=new Set(), sequences=new Map(), undated=[]
   for (const row of rows) {
     if (!row || ids.has(row.id)) continue

@@ -246,7 +246,9 @@ function dashboard(child,profile,source,requestIdeas) {
   }
   for (const control of [filters,refine,preview]) control.onchange=render
   const header=node('div',null,'panel progress-tools')
-  header.append(node('h3','Le parcours de '+child.name),filters,refine,toggle,rules)
+  const collection=node('a','Mes récompenses','cancel')
+  collection.href='#reussites'
+  header.append(node('h3','Le parcours de '+child.name),filters,refine,toggle,rules,collection)
   render()
   page.append(header,status,content)
 }

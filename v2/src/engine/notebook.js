@@ -22,7 +22,7 @@ const groupKey=a=>JSON.stringify([a.grade,a.subject,a.notion,a.level])
 // Rejouer les clôtures datées dans l’ordre transactionnel. Les preuves d’un
 // palier ne traversent pas un changement de difficulté. Un retrait reste
 // acquis même si une autre erreur survient ensuite.
-function milestones(rows) {
+export function milestones(rows) {
   const current=new Map(), cutoffs=new Map()
   for (let i=rows.length-1;i>=0;) {
     const last=rows[i]

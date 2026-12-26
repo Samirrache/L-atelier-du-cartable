@@ -93,7 +93,7 @@ function archives(db,profileId,project,suggestionRevision,book) {
           if (saved.result) Object.assign(schedule,{value:saved.result.value,revision:saved.result.revision})
         }
       }
-      if (suggestionRevision!==undefined || book) {
+      if (suggestionRevision!==undefined || (book && !book.collection)) {
         const active=tx.objectStore(storeName).get([profileId,'interactive-v1'])
         active.onsuccess=()=>{
           if (schedule) schedule.sessionRevision=active.result?.revision ?? 0
@@ -109,7 +109,8 @@ function archives(db,profileId,project,suggestionRevision,book) {
         }
       }
       after=child.progressAfter
-      if (!book) readRows()
+      // La collection n'expose aucun énoncé, indice ou corrigé.
+      if (!book || book.collection) readRows()
     }
     function readRows() {
       if (book) {
@@ -269,7 +270,12 @@ function family(db, command) {
           const last = tx.objectStore(storeName).get([command.id,'interactive-v1'])
           last.onsuccess = () => {
             const child = result.children.find(item=>item.id===command.id)
-            child.progressAfter = last.result?.revision ?? 0
+            // Conserver les coupures entre périodes sans recopier les résultats.
+            const boundary=last.result?.revision ?? 0
+            if (child.progressAfter>0 && child.progressAfter<boundary) {
+              child.previousStarts=[...(Array.isArray(child.previousStarts)?child.previousStarts:[]),child.progressAfter]
+            }
+            child.progressAfter = boundary
             registry.put(result,'local')
           }
           return
