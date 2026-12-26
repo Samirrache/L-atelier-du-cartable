@@ -1,3 +1,4 @@
+import { homework,finishHomework } from './homework.js'
 import { validStoredDraft } from './drafts.js'
 import { applyChange, conflict } from '../domain/family.js'
 import { databaseName, migrations, storeName, validKey } from './schema.js'
@@ -43,6 +44,7 @@ export function openStorage(onChange = () => {}) {
           if (!validKey(profileId)) throw new TypeError('Identifiant invalide')
           return {
             // Le curseur ne lit jamais les brouillons, jeux, fiches ou séances en cours.
+            homework: (access,command) => homework(db,profileId,access,command),
             archives: (project,revision,book) => archives(db,profileId,project,revision,book),
             saveDelays: (schedule,value,profileRevision) => {
               if (schedule.profileId!==profileId || schedule.profileRevision!==profileRevision) conflict()
@@ -235,6 +237,9 @@ function snapshot(db, profileId, key, change, active = false, draftKey, original
         if (Object.hasOwn(change, 'archiveKey')) {
           if (!validKey(change.archiveKey) || change.archiveKey===key || change.archive===undefined) {
             throw new TypeError('Archive invalide')
+          }
+          if (change.archive.homework) {
+            finishHomework(store,profileId,change.archive,error=>{failure=error;tx.abort()})
           }
           store.add({profileId, key:change.archiveKey, revision:1, value:change.archive})
         }

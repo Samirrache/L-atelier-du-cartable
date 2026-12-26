@@ -1,5 +1,6 @@
 import { attemptOf, topicFor } from '../engine/notebook.js'
 import { original } from './notebook.js'
+import { prepareHomework,resumeHomework } from '../engine/homework.js'
 import { startRetry,startSession, transition, sessionView } from '../engine/session.js'
 import { conflict } from '../domain/family.js'
 import { sessionKey as key, draftKey, validDraft, validStoredDraft, contextOf } from './drafts.js'
@@ -36,6 +37,25 @@ function client(read, write, saveDraft, random, profile) {
       const draft = {id:token.id,revision:token.revision,fields,updated,hints,work}
       if (!validDraft(token,draft)) throw new TypeError('Brouillon invalide')
       await saveDraft({id:draft.id,revision:draft.revision,fields:[...fields],updated,...contextOf(draft)})
+    },
+    async beginHomework(child,task) {
+      if (!profile) conflict()
+      const access={activeId:child.id,revision:child.revision}
+      const record=await profile.homework(access,{action:'begin',key:task.key,revision:task.revision,restore:resumeHomework})
+      return view(record)
+    },
+    async pauseHomework(child,token) {
+      if (!profile || !token.homework) conflict()
+      const access={activeId:child.id,revision:child.revision}
+      await profile.homework(access,{action:'pause',key:token.homework,revision:token.homeworkRevision,
+        sessionRevision:token.revision,updated:token.draft?.updated})
+    },
+    async releaseHomework(child,token) {
+      if (!profile || !token.homework || token.mode!=='assessment') conflict()
+      const access={activeId:child.id,revision:child.revision}
+      await profile.homework(access,{action:'release',key:token.homework,revision:token.homeworkRevision,
+        sessionRevision:token.revision,updated:token.draft?.updated,
+        redraw:(plan,history)=>prepareHomework(plan,{key:token.homework},random).prepare(history).session})
     },
     async retry(ref,kind,profileRevision) {
       if (!profile) conflict()

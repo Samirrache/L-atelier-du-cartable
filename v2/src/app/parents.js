@@ -1,3 +1,4 @@
+import { initHomework } from './homework.js'
 import { speechProfile } from './speech.js'
 import { schoolPeriod } from '../domain/periods.js'
 import { initNotebook } from './notebook.js'
@@ -75,6 +76,7 @@ export async function startFamily(db) {
     syncProgress.refresh()
     channel?.postMessage('progress')
   },()=>channel?.postMessage('started'),()=>channel?.postMessage('delays'),()=>channel?.postMessage('reward-settings'))
+  const syncTasks=initHomework(db,syncInteractive.homework,()=>channel?.postMessage('homework'))
   const syncProgress = initProgress(db,syncInteractive.requestIdeas)
   const syncBook = initNotebook(db,syncInteractive.requestIdeas)
   const syncGames = initGames(db)
@@ -97,6 +99,7 @@ export async function startFamily(db) {
     const locked = Boolean(state.lock && state.lock.id !== unlockedId)
     unlock.hidden = !locked
     el('#settings').hidden = locked || el('#parents').hidden
+    syncTasks(current || null,state.children,!el('#settings').hidden,unlockedId ?? undefined)
     const progress = el('#family-progress')
     progress.hidden = !current || el('#settings').hidden
     progress.querySelector('p').textContent = progress.hidden ? '' : 'Profil actif · '+current.name
@@ -371,6 +374,7 @@ export async function startFamily(db) {
     report('Stockage indisponible. Rouvrez l’application.')
   })
   if (channel) channel.onmessage = event=>{
+    if (event.data==='homework') return syncTasks.refresh()
     if (event.data==='delays') return syncInteractive.reports()
     if (event.data==='reward-settings') return syncInteractive.rewards()
     if (event.data==='progress') {
@@ -378,6 +382,7 @@ export async function startFamily(db) {
       syncInteractive.rewards()
     }
     if (event.data==='progress' || event.data==='started') {
+      syncTasks.refresh()
       syncInteractive.invalidate()
       syncBook.refresh()
     }
@@ -387,6 +392,7 @@ export async function startFamily(db) {
     if (!channel) {
       syncInteractive.rewards()
       syncBook.refresh()
+      syncTasks.refresh()
       syncInteractive.checkActive()
     }
     sync()

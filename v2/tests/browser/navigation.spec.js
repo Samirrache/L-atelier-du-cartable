@@ -145,7 +145,7 @@ test('clavier et petits écrans', async ({page}) => {
   // Le carnet et le calendrier ajoutent deux arrêts. Contrôler chaque étape, y compris les
   // rubriques repliées, au lieu de supposer un maximum de dix tabulations.
   for (const selector of ['#children .cancel','#children .danger','#add','#configure',
-    '#see-progress','#family-progress a[href="#erreurs"]','#toggle-ideas','#calendar summary','#restart-progress',
+    '#see-progress','#family-progress a[href="#erreurs"]','#toggle-ideas','#calendar summary','#restart-progress','#homework summary',
     '#about summary','#about + details summary','#parents a.back-home']) {
     await page.keyboard.press('Tab')
     await expect(page.locator(selector)).toBeFocused()

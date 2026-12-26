@@ -58,9 +58,25 @@ export function startRetry(previous,archive,index,kind,id,random) {
 
 // Une question tirée à l’avance n’est comptée qu’à sa présentation effective.
 function present(session) {
-  const {signature, repeated} = session.questions[session.index]
+  const question=session.questions[session.index]
+  const {signature}=question
+  const repeated=session.homework?Boolean(session.history[signature]):question.repeated
+  if (repeated!==question.repeated) {
+    session.questions=session.questions.with(session.index,{...question,repeated})
+  }
   session.history[signature] = (session.history[signature] ?? 0)+1
   if (!repeated) session.fresh++
+}
+
+// Un devoir est tiré à la préparation. Seules les présentations réelles
+// alimentent la mémoire commune, même en alternant avec des séances libres.
+export function restoreHomework(snapshot,history,first) {
+  const session={...snapshot,history:{...history}}
+  if (first) {
+    session.fresh=0
+    present(session)
+  }
+  return session
 }
 
 function nextQuestion(session) {
@@ -97,6 +113,7 @@ export function transition(previous, action, input, draft) {
   if (!previous || !['question','feedback'].includes(previous.status)) {
     throw new DOMException('Séance inactive','InvalidStateError')
   }
+  if (action==='abandon' && previous.homework) throw new DOMException('Devoir en cours','ConflictError')
   if (action==='abandon') {
     // Aucune réponse ou note d’une séance abandonnée n’entre dans un bilan.
     return {id:previous.id, version:previous.version, status:'abandoned', history:previous.history}
@@ -128,6 +145,7 @@ export function sessionView(session) {
   if (status==='abandoned') return {id,status}
   const view = {id, status, mode, grade, count:questions.length, answered:responses.length,
     presented:index+1, fresh, repeated:index+1-fresh}
+  if (session.homework) Object.assign(view,{homework:session.homework,homeworkRevision:session.homeworkRevision})
   if (session.retry) view.retry=session.retry.kind
   if (session.review) view.review=true
   if (status==='completed') {

@@ -66,6 +66,7 @@
       <section id="interactive" class="family" hidden>
         <h2 tabindex="-1"></h2>
         <a id="games-link" href="#jeux" hidden><img src="/icons/bullseye.svg" alt=""><strong>Atelier des jeux</strong><span aria-hidden="true">→</span></a>
+        <a id="tasks-link" class="cancel" href="#devoirs" hidden>Mes devoirs</a>
         <div id="session-stage"></div>
         <form id="session-setup" class="panel" autocomplete="off" hidden>
           <div id="review-intro" hidden>
@@ -119,6 +120,11 @@
         </form>
         <p id="session-alert" role="alert" tabindex="-1"></p>
         <a class="back-home" href="#accueil">Retour à l’accueil</a>
+      </section>
+      <section id="devoirs" class="family" hidden>
+        <h2 tabindex="-1">Mes devoirs</h2>
+        <div id="tasks"></div>
+        <a class="cancel" href="#accueil">Retour à l’accueil</a>
       </section>
       <section id="lessons" class="family" hidden>
         <h2 tabindex="-1"><img src="/icons/open-book.svg" alt="">Mes leçons</h2>
@@ -305,9 +311,13 @@
             </details>
             <button class="cancel" id="restart-progress">Réinitialiser le suivi</button>
           </section>
+          <details class="panel" id="homework" hidden>
+            <summary>Préparer et suivre les devoirs</summary>
+            <div id="planner"></div>
+          </details>
           <section class="panel">
             <h3>Prochainement</h3>
-            <p>Devoirs, sauvegarde et restauration seront disponibles dans de prochains lots.</p>
+            <p>Sauvegarde et restauration seront disponibles dans de prochains lots.</p>
           </section>
           <details id="about" class="panel">
             <summary>À propos et sources pédagogiques</summary>

@@ -248,7 +248,9 @@ function dashboard(child,profile,source,requestIdeas) {
   const header=node('div',null,'panel progress-tools')
   const collection=node('a','Mes récompenses','cancel')
   collection.href='#reussites'
-  header.append(node('h3','Le parcours de '+child.name),filters,refine,toggle,rules,collection)
+  const tasks=node('a','Mes devoirs','cancel')
+  tasks.href='#devoirs'
+  header.append(node('h3','Le parcours de '+child.name),filters,refine,toggle,rules,collection,tasks)
   render()
   page.append(header,status,content)
 }

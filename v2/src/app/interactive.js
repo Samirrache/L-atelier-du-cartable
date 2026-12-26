@@ -155,6 +155,7 @@ function results(view, restart) {
     if (lastFeedback) heading.after(detail)
     else panel.append(detail)
   })
+  if (view.homework) panel.append(button('Retour à mes devoirs',()=>location.hash='devoirs','cancel'))
   panel.append(button('Nouvelle séance',restart))
   return panel
 }
@@ -241,16 +242,27 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
   }
 
   function abandon(view) {
+    const child=profile
+    stop.querySelector('p').textContent='Les réponses de cette séance seront effacées. Tu ne recevras aucune note.'+
+      (view.homework?' Ton devoir restera disponible avec un nouveau tirage.':'')
     stop.querySelector('.danger').onclick = () => {
       stop.close()
       const registered=Boolean(profile)
       run(async c=>{
-        const result=await c.abandon(view)
+        const result=view.homework?await c.releaseHomework(child,view):await c.abandon(view)
         if (registered) onComplete?.()
         return result
       },display)
     }
     stop.showModal()
+  }
+
+  function pauseHomework(view) {
+    const child=profile
+    afterSaving(async c=>{
+      await c.pauseHomework(child,view)
+      onComplete?.()
+    },()=>{location.hash='devoirs'})
   }
 
   function welcome(view, focus=false) {
@@ -261,11 +273,15 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
     }
     const panel = node('div',null,'panel')
     panel.classList.add('resume-panel')
-    panel.append(node('h3','Une séance en cours'),progress(view),
+    panel.append(node('h3',view.homework?'Un devoir en cours':'Une séance en cours'),progress(view),
       node('p',view.status==='feedback'?'Retrouve l’explication de ta dernière réponse.':
         'Reprends à la question '+view.presented+' sur '+view.count+'.'),
       button('Reprendre la séance',()=>run(c=>c.resume(),display)),
-      button('Abandonner',()=>abandon(view),'danger'))
+      view.homework && view.mode!=='assessment'?button('Mettre le devoir en pause',()=>pauseHomework(view),'cancel'):
+        button('Abandonner',()=>abandon(view),'danger'))
+    if (view.homework && view.mode==='assessment') {
+      panel.append(node('p','La pause garde tes réponses. Tu peux aussi abandonner sans note et recommencer ce devoir plus tard.'))
+    }
     show(panel,focus)
   }
 
@@ -283,6 +299,7 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
       history.replaceState(history.state,'',destination)
       route = destination
       interactiveTitle(route)
+      el('tasks-link').hidden = !profile || destination!=='#entrainement'
     }
     if (!exam()) setup.elements.mode.value = view.mode
     if (view.status==='completed') {
@@ -292,6 +309,7 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
       return
     }
     const panel = node('div',null,'panel')
+    if (view.homework) panel.append(node('p','Mes devoirs · '+labels[view.mode]+' · '+view.grade,'task-label'))
     if (view.retry) panel.append(node('h3',view.retry==='same'?'Je réessaie':'Un exercice similaire'),
       node('p','Carnet d’erreurs · Sans note · '+view.grade))
     else panel.append(progress(view))
@@ -315,7 +333,7 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
         },result=>display(result,true))
       }))
     }
-    panel.append(button('Faire une pause',()=>afterSaving(()=>view,current=>welcome(current,true)),'cancel'))
+    panel.append(button('Faire une pause',()=>view.homework && view.mode!=='assessment'?pauseHomework(view):afterSaving(()=>view,current=>welcome(current,true)),'cancel'))
     show(panel)
     if (view.question) draft = bindDraft(panel.querySelector('form'),view,client,profile?.id,
       ()=>run(c=>c.resume(),current=>welcome(current,true)))
@@ -387,6 +405,7 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
 
   function sync(child,reset=false) {
     const nextRoute = section.hidden ? null : location.hash
+    el('tasks-link').hidden = !child || nextRoute!=='#entrainement'
     const changed = reset || !client || profile?.id!==child?.id
     collection=syncRewards(child,changed)
     if (changed) {
@@ -416,6 +435,15 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
     alert.textContent = ''
     const selection=request
     request=null
+    if (route && selection?.task && profile && profile.id===selection.id && profile.revision===selection.revision) {
+      const child=profile
+      run(async c=>{
+        const view=await c.beginHomework(child,selection.task)
+        onStart?.()
+        return view
+      },display)
+      return
+    }
     if (route==='#entrainement' && selection?.retry && profile?.id===selection.id && profile.revision===selection.revision) {
       run(async c=>{
         const view=await c.retry(selection.retry,selection.kind,selection.revision)
@@ -445,6 +473,10 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
       el('suggestions').open=true
       el('suggestions').querySelector('summary').focus()
     })
+  }
+  sync.homework=(child,task)=>{
+    request={id:child.id,revision:child.revision,task}
+    location.hash=task.plan.mode==='assessment'?'evaluation':'entrainement'
   }
   sync.requestIdeas=selection=>{
     request=selection
