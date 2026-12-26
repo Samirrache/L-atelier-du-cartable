@@ -88,3 +88,21 @@ test('plusieurs retours en même temps, trois cartes maximum et une ouverture ve
   expect(ideas([...rows,...rows].reverse(),{now:now+365*day})).toEqual(picks)
   expect(intervals.maintenance).toEqual({days:21,otherSessions:3})
 })
+
+test('une erreur pendant la première consolidation ne constitue pas un retour ultérieur',()=>{
+  const rows=[row(1,'0'),row(2,'11'),row(3,'110')]
+  expect(notebook({rows}).items.map(e=>e.resolvedAt)).toEqual([undefined,3])
+  expect(addition(rows).evidence.returning).toBe(false)
+  const later=[row(1,'0'),row(2,'11'),row(3,'111'),row(4,'0')]
+  expect(addition(later)).toMatchObject({reason:'revisit',level:1,evidence:{phase:'close',returning:true}})
+})
+
+test('transition avec deux obstacles distincts, sans exiger cinq observations ni diminuer le palier',()=>{
+  const picks=plan({rows:obstacles},{...settings,grade:'CE1'},'CP').picks
+  expect(picks).toMatchObject([{grade:'CP',level:1,evidence:{repeated:true}},{grade:'CE1',level:0}])
+})
+
+test('un ancien horodatage futur ne bloque pas les rappels ultérieurs cohérents',()=>{
+  const rows=[row(1,'1','soustraction',{completedAt:now+300*day}),row(2,'1')]
+  expect(addition(rows,now+21*day).review).toBe(true)
+})

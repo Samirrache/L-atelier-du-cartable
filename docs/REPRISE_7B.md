@@ -36,3 +36,7 @@ Contrôles locaux de cette étape, 51 tests ciblés puis 144/144 unitaires et co
 Après 1bbcf88, ajout de v2/src/storage/reviews.js et de v2/tests/unit/delays.test.js. Modifications de storage/database.js et engine/{adaptive,reviews}.js. Une seule enveloppe review-delays-v1 par profil, aucune écriture à la consultation. Vérification du profil actif, du consentement, de la révision des reports et de la séance sous le même verrou. Annulation par classe et extinction logique au nouveau départ.
 
 Socle initial terminé, 137 + 97 = 234 succès. À ce jalon, 148/148 unitaires et build réussis. Reste à corriger les cas soulevés par la revue du jalon 2 (chronologie de la réapparition, hausse simultanée et transition), à intégrer l’écran, à terminer les tests et la revue. Aucun changement distant pour l’instant.
+
+## Jalon 4 — Chronologie et rentrée
+
+Après e92a0a7, v2/src/engine/{notebook,reviews,adaptive}.js et tests/unit/reviews.test.js. Date de consolidation calculée par séquence, réapparition strictement ultérieure, maintien du palier en cas de rappel rapproché incompatible avec une hausse et ancien besoin de rentrée reconnu dès la récurrence. Un horodatage futur isolé ne bloque plus toute la chronologie. 151/151 unitaires et build réussis. Contre-épreuve demandée. Reste le raccordement de Mes révisions, les parcours navigateur, les preuves et la livraison.

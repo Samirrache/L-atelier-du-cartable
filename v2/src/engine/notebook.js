@@ -40,7 +40,14 @@ function milestones(rows) {
       const window=current.get(key)
       const candidates=answers.reverse().concat(window.prior)
       const recent=sample(candidates)
-      if (recent.state==='consolidated') cutoffs.set(groupKey(answers[0]),recent.last)
+      if (recent.state==='consolidated') {
+        const group=groupKey(answers[0])
+        if (!cutoffs.has(group)) cutoffs.set(group,[])
+        const dates=cutoffs.get(group)
+        if (!dates.length || recent.last>dates.at(-1).before) {
+          dates.push({before:recent.last,at:last.sequence})
+        }
+      }
       // Cinq signatures distinctes au plus sont utiles à la séance suivante.
       const signatures=new Set()
       window.prior=[]
@@ -74,12 +81,17 @@ export function notebook(source,report=progress(source)) {
       continue
     }
     group.failed++
-    const resolved=Boolean(a.sequence && cutoffs.get(key)>a.sequence)
+    // Parcours décroissant des erreurs. Conserver la première clôture qui a
+    // effectivement retiré cette erreur, sans la confondre avec sa fenêtre.
+    const dates=cutoffs.get(key)
+    while (dates?.length>1 && dates.at(-2).before>a.sequence) dates.pop()
+    const resolved=Boolean(a.sequence && dates?.at(-1).before>a.sequence)
+    const resolvedAt=resolved?dates.at(-1).at:undefined
     if (!resolved && a.sequence) {
       group.sessions.add(a.id)
       group.signatures.add(a.signature)
     }
-    errors.set(address(a),{...a,resolved,group,attempts:[]})
+    errors.set(address(a),{...a,resolved,resolvedAt,group,attempts:[]})
   }
   for (const group of groups.values()) {
     group.recurring=recurring(group.sessions,group.signatures)

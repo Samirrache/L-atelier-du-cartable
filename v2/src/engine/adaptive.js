@@ -36,7 +36,13 @@ function candidate(topic,latest,errors,positions,now,rule) {
   } else if (answers.length>new Set(answers.map(a=>a.signature)).size) {
     reason='variety'
   }
-  if (phase==='close') priority=0
+  if (phase==='close') {
+    priority=0
+    if (reason==='challenge' || reason==='maintain') {
+      target=level
+      reason='revisit'
+    }
+  }
   else if (phase==='building') priority=Math.min(priority,2)
   return {topic,level:target,reason,priority,sequence,due,
     evidence:{from:level,distinct:recent.count,sessions:recent.sessions,correct:recent.correct,
@@ -54,7 +60,7 @@ export function recommend(source,{grade,subject,mode,now,period},rule=rotation) 
   const report=progress(source,
     {grade,subject:subject==='all'?undefined:subject})
   const postponed=new Set(activeDelays(source,now).filter(e=>e.grade===grade).map(e=>e.notion))
-  const positions=timeline(report.history)
+  const positions=timeline(report.history,now)
   const errors=new Map()
   for (const item of notebook(source,report).items) {
     if (!item.sequence) continue
@@ -112,7 +118,7 @@ export function plan(source,options,previousGrade) {
   const result=recommend(source,options)
   if (!previousGrade || previousGrade===options.grade || !result.picks.length) return result
   const prior=recommend(source,{...options,grade:previousGrade,period:null})
-  const revisit=prior.picks.find(p=>['simplify','together','practice','assisted','assistedWin'].includes(p.reason))
+  const revisit=prior.picks.find(p=>p.evidence?.phase==='close' || ['simplify','together','practice','assisted','assistedWin'].includes(p.reason))
   const current=result.picks.find(p=>p.kind==='discover') ?? result.picks[0]
   return {...result,picks:revisit?[revisit,current]:[current]}
 }
