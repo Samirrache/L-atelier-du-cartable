@@ -1,3 +1,4 @@
+import { listen } from './speech.js'
 import { initLibrary,reading } from './lessons.js'
 import { initSuggestions } from './suggestions.js'
 import { bindDraft } from './drafts.js'
@@ -65,7 +66,11 @@ function responseForm(view, submit) {
   form.autocomplete = 'off'
   const prompt = node('h3',question.prompt,'session-prompt')
   prompt.id = 'session-prompt'
-  form.append(prompt)
+  // Même liste explicite dans les trois modes. Aucun accès au corrigé,
+  // aux champs de saisie, aux indices ou aux sélecteurs de l’exercice.
+  form.append(listen('Écouter l’énoncé',()=>[prompt,
+    ...form.querySelectorAll('.workshop > p:not([role]), .work-instruction, #answer-format, fieldset legend, fieldset label > span')
+  ]),prompt)
   const custom = exercise(form,view)
   if (question.choices) {
     const answers = node('fieldset')
@@ -110,6 +115,9 @@ export function correction(item) {
   box.append(node('strong',item.correct?'Bonne réponse !':'À revoir',item.correct?'right':'wrong'),
     node('p','Ta réponse · '+item.submitted),node('b','Réponse attendue · '+item.expected),
     node('p',item.explanation,'explanation'))
+  const expected=box.querySelector('b')
+  const explanation=box.querySelector('.explanation')
+  box.append(listen('Écouter le corrigé',()=>[expected,explanation]))
   reviewSteps(box,item)
   return box
 }

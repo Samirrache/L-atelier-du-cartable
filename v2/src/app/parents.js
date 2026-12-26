@@ -1,3 +1,4 @@
+import { speechProfile } from './speech.js'
 import { schoolPeriod } from '../domain/periods.js'
 import { initNotebook } from './notebook.js'
 import { initProgress } from './progress.js'
@@ -81,6 +82,7 @@ export async function startFamily(db) {
 
   function render() {
     const current = !guest && state.children.find(item => item.id === state.active)
+    speechProfile(db,current || null)
     syncSheets(current || null)
     syncInteractive(current || null)
     syncGames(current || null)

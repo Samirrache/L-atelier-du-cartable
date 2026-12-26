@@ -1,3 +1,4 @@
+import { listen } from './speech.js'
 import { node,button,select } from './elements.js'
 import { fraction,geometry,clockPicture } from './diagrams.js'
 import { lessonFor,library } from '../content/lessons.js'
@@ -57,6 +58,15 @@ function article(topic) {
       'Leçon v'+version+' · '+topic.review+'.'))
   card.append(node('p',topic.grade+' · '+subjects[topic.subject]+' · '+chapters[topic.chapter],'context'),
     title,node('p',rule),model,method,node('h4','Le piège à éviter'),node('p',caution),memo,source)
+  const exampleParts=()=>[model.querySelector('p'),
+    ...model.querySelectorAll('.lesson-strip > span:not(.beads), .column-sum > div'),...method.children]
+  const memoParts=()=>[memo.querySelector('h4'),memo.querySelector('p')]
+  const ruleText=title.nextElementSibling
+  const warning=method.nextElementSibling
+  title.after(listen('Écouter la leçon',()=>[title,ruleText,model.querySelector('h4'),
+    ...exampleParts(),warning,warning.nextElementSibling,...memoParts()]))
+  model.querySelector('h4').after(listen('Écouter l’exemple',exampleParts))
+  memo.append(listen('Écouter le résumé',memoParts))
   return card
 }
 

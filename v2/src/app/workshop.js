@@ -1,3 +1,4 @@
+import { listen } from './speech.js'
 import { reading } from './lessons.js'
 import { node, button } from './elements.js'
 import { clock, fraction, geometry } from './diagrams.js'
@@ -198,7 +199,8 @@ export function exercise(form,view) {
     return field
   }
   function select(parent,title,options) {
-    const field = node('label',title)
+    const field = node('label')
+    field.append(node('span',title,'work-instruction'))
     const input = node('select')
     input.required = true
     input.add(new Option('Choisir',''))
@@ -237,6 +239,7 @@ export function assistance(form,view) {
   list.setAttribute('aria-live','polite')
   const more = button('J’ai besoin d’aide',()=>{
     const i = list.childElementCount
+    if (!i) list.after(listen('Écouter mes indices',()=>[...list.children]))
     list.append(node('p','Indice '+(i+1)+' · '+hints[i]))
     form.dataset.hints = String(i+1)
     if (i+1===hints.length) {

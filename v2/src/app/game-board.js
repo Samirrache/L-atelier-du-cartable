@@ -191,7 +191,8 @@ function questions(board) {
   if (g.kind==='mystery') {
     box.append(node('p','Trouve le nombre qui remplace le point d’interrogation dans chaque calcul.'))
     g.items.forEach((q,i)=>{
-      const row = node('label',q.prompt,'missing')
+      const row = node('label',null,'missing')
+      row.append(node('span',q.prompt))
       if (play) {
         const field = node('input')
         Object.assign(field,{maxLength:16,spellcheck:false,value:values[i],inputMode:['CP','CE1','CE2','CM1','CM2','6e'].includes(g.grade)?'numeric':'text'})

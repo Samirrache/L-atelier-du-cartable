@@ -1,3 +1,4 @@
+import { listen } from './speech.js'
 import { node,button } from './elements.js'
 import { grades } from '../domain/family.js'
 import { difficulties } from '../content/catalogue.js'
@@ -146,7 +147,7 @@ export function initGames(db) {
     form.autocomplete='off'
     const board = boardFor(g,'play',view.draft?.fields)
     const finish = ()=>run(c=>c.finish(view),result)
-    form.append(board.box,node('button','Vérifier','action'))
+    form.append(readGame(board.box),node('button','Vérifier','action'))
     form.onsubmit = event=>{
       event.preventDefault()
       const errors = checkGame(g,board.values)
@@ -174,6 +175,12 @@ export function initGames(db) {
       reload()
     })
   }
+  function readGame(box,solved=false) {
+    const parts=[...box.querySelectorAll('p:not(.game-live), legend, .missing > span, fieldset > strong, .missing > strong')]
+    if (parts.length) box.prepend(listen(solved?'Écouter la solution':'Écouter les consignes',()=>parts,box.classList.contains('paint')))
+    return box
+  }
+
   function result(view) {
     const g = view.question
     const panel = node('div',null,'panel')
@@ -182,7 +189,7 @@ export function initGames(db) {
     Object.assign(star,{src:'/icons/star.svg',alt:''})
     heading.append(star,node('h3',view.result.solved?'Bravo, tu as réussi !':'Bien essayé !'),
       node('p',view.result.solved?'Tu peux expliquer ta méthode à quelqu’un.':'Regarde la solution à ton rythme.'))
-    panel.append(heading,node('h4',title(g)+' · solution'),boardFor(g,'solution').box,
+    panel.append(heading,node('h4',title(g)+' · solution'),readGame(boardFor(g,'solution').box,true),
       button('Nouvelle partie',()=>start(view,{grade:g.grade,level:g.level,kind:g.kind})),
       button('Choisir un jeu',reload,'cancel'),button('Imprimer le jeu',()=>window.print(),'cancel'))
     show(panel)
