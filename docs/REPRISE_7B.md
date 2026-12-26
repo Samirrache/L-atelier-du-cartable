@@ -23,7 +23,7 @@ Hypothèses à faire valider. Proposer des rappels à 1 séance ou 7 jours lors 
 2. Persistance des reports et interface. Tests de conflits et de reprise. Ne jamais stocker de second historique.
 3. Recette complète, captures, mesures, contre-audit et revérification, documentation et CI de livraison.
 
-Rejeu du socle sur copie isolée de 6f223f7. 137 tests unitaires réussis, build réussi, 97 navigateurs en cours. Si le même espace est disponible, consulter /workspace/check7b/baseline.log. Reproduction depuis v2 avec Node 24 et CHROMIUM_PATH=/usr/bin/chromium, npm run check. Voir git log --oneline 6f223f7..HEAD et git diff --stat 6f223f7 pour les jalons et fichiers exacts. Avant livraison, reprendre toutes les réserves de [7A](LOT_7A.md).
+Rejeu du socle sur copie isolée de 6f223f7. 137 tests unitaires réussis, build réussi, 97 parcours navigateur en cours. Si le même espace est disponible, consulter /workspace/check7b/baseline.log. Reproduction depuis v2 avec Node 24 et CHROMIUM_PATH=/usr/bin/chromium, npm run check. Voir git log --oneline 6f223f7..HEAD et git diff --stat 6f223f7 pour les jalons et fichiers exacts. Avant livraison, reprendre toutes les réserves de [7A](LOT_7A.md).
 
 ## Jalon 2 — Calcul partagé
 
@@ -52,3 +52,9 @@ L’interface et sa recette navigateur sont en cours dans le répertoire de trav
 Après 3cb4838, v2/index.html, src/app/{interactive,navigation,parents,suggestions}.js, src/app/suggestions.css, src/engine/session.js, tests/browser/{navigation,reviews}.spec.js et scripts/measure-reviews.mjs sous v2. Entrée depuis la carte existante. Sélection libre ou personnalisée, report et annulation, atelier, navigation et reprise avec marqueur facultatif. Le profil invité reste en mémoire. Les corrigés de révision déjà affichés sont retirés lors d’une évaluation ouverte dans une autre fenêtre, au retour au premier plan si le canal de diffusion est absent.
 
 Les huit parcours ciblés sont passés après corrections des tailles de cibles, des accès clavier et du contrôle de changement de question. Le test de mesure sur 1 000 anciennes archives et l’audit npm ont réussi. Le dernier ajustement évite de redemander les idées au démarrage, protège aussi les retours intermédiaires et ajoute deux captures. Recette globale après ces ajustements en cours, 153 tests Vitest et compilation réussis. Vérifier les 105 cas Playwright, l’ensemble des captures et le précache. Journaux temporaires dans /workspace/check7b. Compléter les rapports, vérifier le diff puis publier les commits sur la branche de travail et vérifier la CI du dernier SHA. Aucun lot ultérieur autorisé.
+
+## Jalon 7 — Recette terminée et dossier de validation
+
+Le code testé est au commit 3bb2eff. Le dernier jalon ajoute uniquement ce journal, le [rapport et sa matrice](LOT_7B.md), les [258 contrôles détaillés](lot-7b/recette.md), le [contre-audit et ses contre-épreuves](lot-7b/contre-audit.md) et six captures dans lot-7b. Après les 234 tests du socle, la recette complète a réussi avec 153 tests unitaires et 105 parcours navigateur, dont les 97 intitulés historiques. Compilation réussie, 38 ressources vérifiées, aucune vulnérabilité signalée par npm. Les liens du dossier et le bloc d’accueil ont été contrôlés.
+
+Pour vérifier la livraison distante, comparer le SHA de tête de la PR nº5 au contrôle GitHub Actions lié dans sa description. Les résultats locaux sont indépendants de cette vérification. Aucun travail fonctionnel prévu avant arbitrage des intervalles, des priorités et du report par le chef de projet. Les limites documentaires, pédagogiques et matérielles restent consignées au rapport. Arrêt en 7B.
