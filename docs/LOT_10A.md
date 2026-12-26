@@ -15,6 +15,8 @@ Socle `74c3cb2` · [PR nº5 en brouillon et contrôles de livraison](https://git
 - [Tests unitaires](../v2/tests/unit/homework.test.js) et [parcours Playwright](../v2/tests/browser/homework.spec.js). Contrôles ciblés des neuf classes, du PIN, des changements de profil et classe, de la simultanéité, de la fermeture, de la reprise hors connexion, des trois modes et des impressions A4 simulées. Contrôle automatisé d’accessibilité, formats dès 320 px et quatre références d’accueil. Build vérifié avec 40 empreintes de précache. Régression complète et audit npm confiés à GitHub Actions.
 - Contre-audit indépendant ciblé. Deux cas reproduits puis revérifiés après correction. L’évaluation suspendue conserve ses protections et un tirage incomplet est refusé avant activation. Une date invalide est isolée. Cases de sélection agrandies après le contrôle tactile.
 
+- [Première CI](https://github.com/Samirrache/L-atelier-du-cartable/actions/runs/52012654481) sur `e19b258`. Trois échecs Playwright corrigés. Le lien Mes devoirs passe après la zone de séance pour laisser visible l’explication. Le test IndexedDB autorise aussi le seul nouveau module local de stockage. Les six contrôles ciblés rejoués passent, sans retrait d’assertion. La suite de livraison recense 185 tests unitaires et 134 parcours navigateur.
+
 ## Réserves et reprise
 
 Pour la future restauration, conserver ensemble les entrées du profil, leurs clés et révisions, les devoirs, les séances, les brouillons et les archives. Le PIN est une protection locale contre les manipulations involontaires. Les exemplaires déjà imprimés restent sous la responsabilité des parents. En l’absence de BroadcastChannel, actualisation au retour au premier plan.
