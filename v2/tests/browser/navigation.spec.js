@@ -39,7 +39,7 @@ test('charte de référence et textes contractuels', async ({ page }) => {
   await ready(page)
   const check = (selector, property, hex) => expect(page.locator(selector)).toHaveCSS(property, rgb(hex))
   await check('body', 'background-color', '#f5f7fb')
-  await check('h1', 'color', '#24364b')
+  await check('h1', 'color', '#03355D')
   await expect(page.locator('h1')).toHaveText('Lumélan')
   await expect(page.locator('header p')).toHaveText('Éclairer chaque esprit.')
   await expect(page.locator('.avatar')).toHaveAccessibleName(/lion/)
