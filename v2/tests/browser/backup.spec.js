@@ -174,7 +174,7 @@ test('contact volontaire et guide A4 illustré, navigation hors ligne à 320 px'
   const text=page.locator('#composed-message')
   await expect(text).toHaveValue('Problème technique\n\nLa page reste blanche.')
   await page.check('#include-version')
-  await expect(text).toHaveValue(/Lumélan V2 · Lot 11/)
+  await expect(text).toHaveValue(/Lumélan V2 · Lot 12 · RC1/)
   await page.click('#copy-message')
   await expect(page.locator('#contact-status')).toContainText(/copié|Copier/)
   await audit(page)

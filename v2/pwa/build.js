@@ -1,3 +1,4 @@
+import { originDefinition } from './origin.js'
 import { build } from 'vite'
 import { createHash } from 'node:crypto'
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -17,6 +18,7 @@ const manifest = JSON.stringify(assets, Object.keys(assets).sort())
 // Incorporer le même accès transactionnel que la page dans un worker autonome.
 const [bundle] = await build({
   configFile:false, publicDir:false,
+  define: originDefinition(),
   build:{write:false, minify:false, lib:{entry:'pwa/worker.js',formats:['iife'],name:'cartable'}},
 })
 const source = bundle.output[0].code

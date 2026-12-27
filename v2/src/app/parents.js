@@ -77,7 +77,7 @@ export async function startFamily(db) {
   draftGeneration(db?.generation)
   const transfers=initTransfers(db,()=>channel?.postMessage('restored'))
   const syncDisplay = initDisplay(db,()=>channel?.postMessage('display'))
-  const syncSheets = initSheets(db)
+  const syncSheets = initSheets(db,()=>syncInteractive.resume())
   const syncInteractive = initInteractive(db,()=>{
     syncProgress.refresh()
     channel?.postMessage('progress')
@@ -92,8 +92,8 @@ export async function startFamily(db) {
     const current = !guest && state.children.find(item => item.id === state.active)
     syncDisplay(current || null)
     speechProfile(db,current || null)
-    syncSheets(current || null)
     syncInteractive(current || null)
+    syncSheets(current || null)
     syncGames(current || null)
     syncProgress(current || null)
     syncBook(current || null)
@@ -396,11 +396,10 @@ export async function startFamily(db) {
     if (event.data==='homework') return syncTasks.refresh()
     if (event.data==='delays') return syncInteractive.reports()
     if (event.data==='reward-settings') return syncInteractive.rewards()
-    if (event.data==='progress') {
-      syncProgress.refresh()
-      syncInteractive.rewards()
-    }
+    if (event.data==='progress') syncInteractive.rewards()
     if (event.data==='progress' || event.data==='started') {
+      syncProgress.refresh()
+      syncSheets.refresh()
       syncTasks.refresh()
       syncInteractive.invalidate()
       syncBook.refresh()
@@ -410,6 +409,8 @@ export async function startFamily(db) {
   window.addEventListener('focus', ()=>{
     if (!channel) {
       syncDisplay.refresh()
+      syncSheets.refresh()
+      syncProgress.refresh()
       syncInteractive.rewards()
       syncBook.refresh()
       syncTasks.refresh()
@@ -420,7 +421,11 @@ export async function startFamily(db) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && location.hash === '#parents') leave()
     else if (!document.hidden) {
-      if (!channel) syncInteractive.checkActive()
+      if (!channel) {
+        syncProgress.refresh()
+        syncSheets.refresh()
+        syncInteractive.checkActive()
+      }
       sync()
     }
   })

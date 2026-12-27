@@ -84,8 +84,18 @@ export function isCorrect(question, input) {
     case 'developper': {
       if (/\d \d/.test(text)) return false
       const expression = text.replaceAll(' ','').replace(/(\d)[*×](?=[x(])/g,'$1')
+      // Version 4 : accepter les deux ordres d’une différence développée.
+      // Comparer seulement les monômes attendus, sans évaluer l’expression.
+      if (question.version>=4 && question.data?.expand) {
+        const [linear,constant]=expected.split(' - ')
+        const term=expression.replace(/(^|\+)x[*×](\d+)/,'$1$2x')
+        return term===linear+'-'+constant || term==='-'+constant+'+'+linear
+      }
+      // Même facteur imposé, à droite ou à gauche de la parenthèse.
+      const product=question.version>=4 ?
+        expression.replace(/^(\(.*\))[*×](\d+)$/,'$2$1').replace(/([(+])x[*×](\d+)/,'$1$2x') : expression
       // Dans la forme factorisée, les termes de la somme sont interchangeables.
-      return expression.replace(/\((\d+)\+(\d+x)\)/,'($2+$1)')===expected.replaceAll(' ','')
+      return product.replace(/\((\d+)\+(\d+x)\)/,'($2+$1)')===expected.replaceAll(' ','')
     }
     case 'puissances': {
       const power = text.replace(/^10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/, (_,digits) =>

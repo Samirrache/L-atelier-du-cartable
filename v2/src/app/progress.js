@@ -167,7 +167,8 @@ function journal(history,profile) {
             content.append(question)
           })
         } catch(error) {
-          content.textContent=storageMessage(error)
+          content.textContent=error.name==='AssessmentError'?
+            'Tu pourras retrouver ce corrigé après ton évaluation.':storageMessage(error)
         }
       }
       list.append(entry)

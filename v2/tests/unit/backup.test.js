@@ -219,3 +219,30 @@ test('une reprise du carnet reste rattachée à sa seule erreur, sans nouvelle n
   expect(await readNotebook(restored,1)).toEqual(await readNotebook(p,1))
   expect(await readProgress(restored)).toEqual(await readProgress(p))
 })
+
+test('migration ciblée en algèbre · copie ancienne, réponse déjà notée puis nouvelle réponse équivalente',async()=>{
+  const view=await c.start({...plan,grade:'4e',notions:['developper'],mode:'assessment',count:2})
+  const reversed=q=>{
+    const [a,b]=q.answer.match(/\d+/g)
+    return '-'+b+' + '+a+'x'
+  }
+  const data=await read(db)
+  const s=data.rows.find(r=>r.key==='interactive-v1').value
+  expect(s.id).toBe(view.id)
+  s.questions.forEach(q=>{q.version=3})
+  s.responses.push({answer:reversed(s.questions[0]),earned:0,correct:false})
+  s.index=1
+  s.history[s.questions[1].signature]=1
+  s.fresh=2
+  const saved=new Blob([(await encodeBackup(data)).bytes])
+  const target=await fresh()
+  await (await previewBackup(target,undefined,saved)).confirm(yes)
+  const restored=await openStorage()
+  const client=profileSessions(restored,child.id)
+  const done=await client.answer(await client.resume(),reversed(s.questions[1]))
+  expect(done.score.outOf20).toBe(10)
+  const archive=(await read(restored)).rows.find(r=>r.key==='session-'+s.id).value
+  expect(archive.questions.map(q=>q.version)).toEqual([3,4])
+  expect(archive.responses.map(r=>r.correct)).toEqual([false,true])
+  await file(restored)
+})

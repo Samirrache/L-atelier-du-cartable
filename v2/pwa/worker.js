@@ -7,7 +7,7 @@ const owned = /^atelier-cartable-v2-shell-[0-9a-f]{64}$/
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    if (self.location.origin !== 'http://127.0.0.1:4174') throw new Error('Origine non prévue')
+    if (self.location.origin !== __LUMELAN_ORIGIN__) throw new Error('Origine non prévue')
     const cache = await caches.open(nameV2)
     // addAll est atomique. Chaque réponse doit correspondre au build attendu.
     await cache.addAll(Object.entries(assets).map(([path, integrity]) =>

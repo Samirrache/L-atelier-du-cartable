@@ -190,10 +190,21 @@ function snapshot(db, profileId, key, change, active = false, draftKey, original
         }
       }
     }
-    if (originalRevision!==undefined || change?.delay) {
+    // Le journal peut rester consultable, mais un ancien corrigé peut
+    // contenir la question en cours. Contrôler dans la même transaction.
+    const journal=active && !change && originalRevision===undefined && key.startsWith('session-')
+    if (journal || originalRevision!==undefined || change?.delay) {
       const session=store.get([profileId,'interactive-v1'])
       session.onsuccess=()=>{
-        if (['question','feedback'].includes(session.result?.value?.status) ||
+        const live=session.result?.value
+        if (journal) {
+          if (live?.mode==='assessment' && ['question','feedback'].includes(live.status)) {
+            failure=new DOMException('Corrigé indisponible pendant l’évaluation','AssessmentError')
+            tx.abort()
+          }
+          return
+        }
+        if (['question','feedback'].includes(live?.status) ||
             (change?.delay && (session.result?.revision ?? 0)!==change.delay.sessionRevision)) {
           failure=new DOMException('Séance en cours','ConflictError')
           tx.abort()

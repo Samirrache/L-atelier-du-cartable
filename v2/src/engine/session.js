@@ -89,7 +89,12 @@ function mark(session, input, draft) {
   const question = session.questions[session.index]
   const answer = responseText(input)
   if (question.choices && !question.choices.includes(answer)) throw new TypeError('Choix non proposé')
-  const correct = isCorrect(question,answer)
+  // Sur une reprise ou un devoir déjà préparé, seule la nouvelle réponse
+  // utilise la règle révisée. Les résultats antérieurs gardent leur version.
+  if (question.notion==='developper' && question.version<4) {
+    session.questions=session.questions.with(session.index,{...question,version:4})
+  }
+  const correct = isCorrect(session.questions[session.index],answer)
   const response = {answer, correct, earned:correct ? question.points : 0}
   if (session.mode!=='assessment') {
     if (draft?.hints) response.hints = draft.hints

@@ -55,7 +55,7 @@ function report(questions) {
   el('copied').textContent = ''
 }
 
-export function initSheets(db) {
+export function initSheets(db,resume) {
   let draw
   let current, result, pages, epoch = 0
   grades.forEach(value=>grade.add(new Option(value,value)))
@@ -99,7 +99,7 @@ export function initSheets(db) {
   el('again').onclick = () => builder.requestSubmit()
   builder.onsubmit = async event => {
     event.preventDefault()
-    if (submit.disabled) return
+    if (submit.disabled || builder.hidden) return
     const options = { grade:grade.value, level:Number(el('difficulty').value), count:amount.valueAsNumber, notions:selected() }
     if (!options.notions.length || options.count < options.notions.length) {
       error.textContent = 'Sélectionne au moins une notion et prévois au moins une question par notion.'
@@ -124,6 +124,7 @@ export function initSheets(db) {
         `Cumul ${profileId ? 'du profil' : 'invité dans cet onglet'} : ${next.total} questions, ${next.unique} distinctes.`
       el('issue-index').replaceChildren(...next.questions.map((_,i)=>new Option('Question '+(i+1))))
       report(next.questions)
+      if (builder.hidden) return
       el('preview').hidden = false
       el('preview').querySelector('h3').focus()
       el('preview').scrollIntoView()
@@ -161,8 +162,37 @@ export function initSheets(db) {
       el('copied').textContent = 'Copiez le texte sélectionné avec votre appareil.'
     }
   }
-  return (profile, reset = false) => {
-    if (!reset && current?.id === profile?.id && current?.revision === profile?.revision && current !== undefined) return
+  // Le rapport de signalement et le PDF contiennent aussi la solution.
+  // Ne rouvrir aucun de ces supports avant la lecture de la séance active.
+  let check=0,visible=false
+  async function verify() {
+    const token=++check
+    visible=!el('paper').hidden
+    builder.hidden=el('print-options').hidden=el('preview').hidden=true
+    if (!visible) return
+    const context=el('paper-context')
+    context.textContent='Vérification de la séance…'
+    try {
+      const session=await resume()
+      if (token!==check) return
+      if (session?.mode==='assessment' && ['question','feedback'].includes(session.status)) {
+        clear()
+        context.textContent='Les fiches et leurs corrigés seront disponibles après ton évaluation.'
+        return
+      }
+      context.textContent=current ? 'Explore toutes les classes sans modifier ton profil.' :
+        'Mode invité · Les questions déjà vues restent en mémoire dans cet onglet uniquement.'
+      builder.hidden=el('print-options').hidden=false
+      el('preview').hidden=!result
+    } catch {
+      if (token===check) context.textContent='Impossible de vérifier ta séance. Rouvre Mes fiches.'
+    }
+  }
+  function sync(profile, reset = false) {
+    if (!reset && current?.id === profile?.id && current?.revision === profile?.revision && current !== undefined) {
+      if (visible===el('paper').hidden) verify()
+      return
+    }
     draw = sheetStore(db)
     current = profile
     clear()
@@ -170,7 +200,8 @@ export function initSheets(db) {
     grade.value = profile?.grade ?? 'CP'
     subject.value = 'maths'
     refreshTopics()
-    el('paper-context').textContent = profile ? 'Explore toutes les classes sans modifier ton profil.' :
-      'Mode invité · Les questions déjà vues restent en mémoire dans cet onglet uniquement.'
+    verify()
   }
+  sync.refresh=()=>{if (visible) verify()}
+  return sync
 }

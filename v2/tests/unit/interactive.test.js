@@ -187,3 +187,38 @@ test('sélection multiple, tirage injectable, 100 réponses et sérialisation ex
   }
   expect(sessionView(session).score).toEqual({earned:100,maximum:100,outOf20:20})
 })
+
+test('distributivité · ordres, signes et coefficients sur les trois niveaux',()=>{
+  for (const grade of ['4e','3e']) for (const level of [0,1,2]) {
+    for (const q of bank(catalogue(grade).find(t=>t.id==='developper'),level)) {
+      if (level===2) {
+        const [a,b,k]=q.prompt.match(/\d+/g).map(Number)
+        assert(isCorrect(q,'('+b/k+' + x × '+a/k+') × '+k))
+        assert(!isCorrect(q,'('+b/k+' - x × '+a/k+') × '+k))
+        assert(!isCorrect(q,'('+a+'x + '+b+') × 1'))
+        continue
+      }
+      const [k,a,b]=q.prompt.match(/\d+/g).map(Number)
+      assert(isCorrect(q,'−'+k*b+' + '+k*a+'x'))
+      assert(isCorrect(q,'-'+k*b+' + x × '+k*a))
+      assert(!isCorrect(q,k*b+' - '+k*a+'x'))
+      assert(!isCorrect(q,'-'+k*b+' - '+k*a+'x'))
+      assert(!isCorrect(q,k+'('+a+'x-'+b+')'))
+      if (k*a===12) assert(!isCorrect(q,'1x*2-'+k*b))
+    }
+  }
+})
+
+test('barème exhaustif de 1 à 100 questions, arrondi au dixième par quotient entier',()=>{
+  const s=startSession(null,{...options,mode:'assessment',count:1},'score',seeded(42))
+  const [q]=s.questions
+  for (let count=1;count<=100;count++) {
+    const questions=Array(count).fill(q)
+    for (let right=0;right<=count;right++) {
+      const responses=Array.from({length:count-1},(_,i)=>({earned:Number(i<right)}))
+      const result=transition({...s,questions,index:count-1,responses},'answer',right===count?q.answer:'999')
+      const tenth=(400n*BigInt(right)+BigInt(count))/(2n*BigInt(count))
+      assert.deepEqual(result.score,{earned:right,maximum:count,outOf20:Number(tenth)/10})
+    }
+  }
+})

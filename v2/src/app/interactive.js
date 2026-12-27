@@ -482,6 +482,7 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
     request=selection
     location.hash='entrainement'
   }
+  sync.resume=()=>client.resume()
   sync.rewards=syncRewards.refresh
   sync.reports=ideas.reports
   const learningForm=()=>stage.querySelector('form .lesson-inline')

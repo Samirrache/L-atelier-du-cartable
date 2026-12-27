@@ -252,3 +252,14 @@ test('quatre séries de cinq sur les 519 banques, aucun acquis sur banque trop c
   }
   expect(small).toEqual([])
 },30000)
+
+test('ancien corrigé verrouillé pendant une évaluation même suspendue, rétabli après abandon',async()=>{
+  const {profile,client}=await setup()
+  const old=await client.answer(await client.start(config),'3')
+  const active=await client.start({...config,mode:'assessment'})
+  await client.saveDraft(active,['4'],10)
+  await expect(readCorrections(profile,old.id)).rejects.toMatchObject({name:'AssessmentError'})
+  expect(progress(await readProgress(profile)).stats.count).toBe(1)
+  await client.abandon(await client.resume())
+  expect((await readCorrections(profile,old.id)).score.earned).toBe(1)
+})
