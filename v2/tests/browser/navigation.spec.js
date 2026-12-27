@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { create } from './family.js'
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
@@ -39,8 +40,8 @@ test('charte de référence et textes contractuels', async ({ page }) => {
   const check = (selector, property, hex) => expect(page.locator(selector)).toHaveCSS(property, rgb(hex))
   await check('body', 'background-color', '#f5f7fb')
   await check('h1', 'color', '#24364b')
-  await expect(page.locator('h1')).toHaveText('L’Atelier du Cartable')
-  await expect(page.locator('header p')).toHaveText('Apprendre en s’amusant')
+  await expect(page.locator('h1')).toHaveText('Lumélan')
+  await expect(page.locator('header p')).toHaveText('Éclairer chaque esprit.')
   await expect(page.locator('.avatar')).toHaveAccessibleName(/lion/)
   await check('.welcome', 'background-color', '#e0eafe')
   await check('#greeting', 'color', '#1e3a8a')
@@ -84,7 +85,25 @@ for (const [width, height] of formats) {
       expect(Math.min(area.width, area.height)).toBeGreaterThanOrEqual(44)
       await expect(link).toBeInViewport({ ratio: 1 })
     }
-    await expect(page).toHaveScreenshot('accueil-' + width + 'x' + height + '.png', {
+    // Comparer aussi les deux références figées. Seule la zone de marque
+    // à gauche de l’avatar est autorisée à changer depuis le lot 2.
+    const png=prefix=>readFileSync('../docs/lot-2/'+prefix+'-'+width+'x'+height+'.png').toString('base64')
+    const changed=await page.evaluate(async images=>{
+      const [old,current]=await Promise.all(images.map(async base64=>{
+        const bytes=Uint8Array.from(atob(base64),ch=>ch.charCodeAt(0))
+        const img=await createImageBitmap(new Blob([bytes],{type:'image/png'}))
+        if(img.width!==innerWidth || img.height!==innerHeight) throw Error('Format de référence')
+        const ctx=new OffscreenCanvas(innerWidth,innerHeight).getContext('2d')
+        ctx.drawImage(img,0,0)
+        return new Uint32Array(ctx.getImageData(0,0,innerWidth,innerHeight).data.buffer)
+      }))
+      const {left,height}=document.querySelector('header').getBoundingClientRect()
+      const right=Math.min(document.querySelector('.switch').getBoundingClientRect().left,left+350)
+      return current.some((pixel,i)=>pixel!==old[i] &&
+        (i%innerWidth<left || i%innerWidth>=right || i>=innerWidth*height))
+    },[png('accueil'),png('lumelan')])
+    expect(changed).toBe(false)
+    await expect(page).toHaveScreenshot('lumelan-' + width + 'x' + height + '.png', {
       animations: 'disabled', maxDiffPixelRatio: 0.005,
     })
   })
@@ -167,4 +186,37 @@ test('accessibilité automatisée accueil, rubrique et parents', async ({page}) 
     const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
     expect(result.violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([])
   }
+})
+
+test('identité hors ligne, thèmes, sources et guide des parents',async({page,context})=>{
+  await ready(page)
+  await context.setOffline(true)
+  for (const [theme,width,height] of [['light',320,800],['dark',390,844],['soft',768,1024]]) {
+    await page.setViewportSize({width,height})
+    await page.goto('/#parents')
+    await page.click('#display-options')
+    await page.selectOption('#accessibility [name=theme]',theme)
+    await page.click('#display-close')
+    await page.goto('/#accueil')
+    await expect(page).toHaveTitle('Accueil — Lumélan V2')
+    const symbol=page.locator('header .brand-symbol')
+    await expect(symbol).toBeVisible()
+    if(theme==='dark') await expect(symbol).toHaveCSS('content',/symbole-sombre/)
+    else await expect(symbol).toHaveAttribute('src','/lumelan/symbole-clair.svg')
+    await expect(page.locator('h1')).toHaveText('Lumélan')
+    await page.evaluate(()=>document.fonts.ready)
+    await page.screenshot({path:'test-results/lumelan/'+theme+'.png'})
+    await page.goto('/#parents')
+    const about=page.locator('#about')
+    if(!await about.evaluate(el=>el.open)) await about.locator('summary').click()
+    await expect(about.getByRole('heading',{name:'Lumélan — Éclairer chaque esprit.'})).toBeVisible()
+    await expect(about).toContainText('Créé par Samir RACHEDI')
+    if(theme==='dark') await expect(about.locator('img')).toHaveCSS('content',/complet-sombre/)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
+    await page.locator('.about-intro').screenshot({path:'test-results/lumelan/about-'+theme+'.png'})
+  }
+  await expect(page.locator('body')).not.toContainText('L’Atelier du Cartable')
+  await page.goto('/guide-parents.html')
+  await expect(page).toHaveTitle(/Lumélan/)
+  await expect(page.locator('body')).not.toContainText(/atelier du cartable/i)
 })

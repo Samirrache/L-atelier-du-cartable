@@ -20,7 +20,7 @@ export function interactiveTitle(hash) {
   document.querySelector('#games-link').hidden = hash!=='#entrainement'
   const title = link.querySelector('strong').textContent
   interactive.querySelector('h2').replaceChildren(link.querySelector('img').cloneNode(),title)
-  document.title = title + ' — L’Atelier du Cartable V2'
+  document.title = title + ' — Lumélan V2'
 }
 
 export function navigate(onRoute) {
@@ -40,7 +40,7 @@ export function navigate(onRoute) {
     document.querySelector('#display-options').hidden = section === home
     const target = section.querySelector('h2')
     const title = section === home ? 'Accueil' : target.textContent
-    document.title = title + ' — L’Atelier du Cartable V2'
+    document.title = title + ' — Lumélan V2'
     for (const tab of tabs) {
       if (tab === link) tab.setAttribute('aria-current', 'page')
       else tab.removeAttribute('aria-current')

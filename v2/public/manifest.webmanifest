@@ -1,16 +1,18 @@
 {
   "id": "/atelier-v2",
-  "name": "L’Atelier du Cartable V2",
-  "short_name": "Cartable V2",
+  "name": "Lumélan",
+  "short_name": "Lumélan",
+  "description": "Éclairer chaque esprit. Des activités gratuites du CP à la 3e.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f5f7fb",
-  "theme_color": "#24364b",
+  "theme_color": "#03355D",
   "icons": [
     {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/lumelan/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
     {"src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }

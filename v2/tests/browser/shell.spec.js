@@ -132,7 +132,26 @@ test('critères Chromium dans un profil temporaire non privé', async ({baseURL}
     expect((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([])
     const manifest = await cdp.send('Page.getAppManifest')
     expect(manifest.errors).toEqual([])
-    expect(JSON.parse(manifest.data)).toMatchObject({ start_url: '/', display: 'standalone' })
+    const app=JSON.parse(manifest.data)
+    expect(app).toMatchObject({id:'/atelier-v2',scope:'/',start_url:'/',display:'standalone',
+      name:'Lumélan',short_name:'Lumélan',theme_color:'#03355D'})
+    for(const purpose of ['any','maskable']) {
+      expect(app.icons.filter(i=>(i.purpose ?? 'any')===purpose).map(i=>i.sizes).sort()).toEqual(['192x192','512x512'])
+    }
+    await context.setOffline(true)
+    await page.reload()
+    const dimensions=await page.evaluate(async icons=>{
+      const links=[...document.querySelectorAll('link[rel$=icon]')].map(l=>({src:l.href,sizes:l.sizes.value}))
+      return Promise.all([...icons,...links].map(async({src,sizes})=>{
+        const cached=await caches.match(src)
+        if (!cached?.ok) throw Error(src)
+        const img=new Image()
+        img.src=src
+        await img.decode()
+        return sizes==='any' || sizes.split(' ').includes(img.naturalWidth+'x'+img.naturalHeight)
+      }))
+    },app.icons)
+    expect(dimensions).toEqual(Array(8).fill(true))
   } finally {
     await context.close()
   }

@@ -150,6 +150,7 @@ test('aperçu provisoire, progression sur quatre séances, filtres, bilan A4 et 
     expect(Math.abs(sheet.getHeight()-842)).toBeLessThan(2)
   }
   await page.emulateMedia({media:'print'})
+  expect(await page.locator('.progress-heading').evaluate(el=>getComputedStyle(el,'::before').content)).toContain('Lumélan')
   await expect(report(page).locator('.journal')).toBeHidden()
   await expect(report(page).locator('.skill')).toBeVisible()
   await expect(page.locator('nav')).toBeHidden()

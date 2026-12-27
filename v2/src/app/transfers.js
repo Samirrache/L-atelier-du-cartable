@@ -16,7 +16,7 @@ function contact() {
       'Précisez la rubrique concernée.',
       'Écrivez quelques mots à l’équipe.',
     ][reason.selectedIndex]
-    result.value=[reason.value,version.checked?'L’Atelier du Cartable V2 · Lot 11':'',message.value.trim()].filter(Boolean).join('\n\n')
+    result.value=[reason.value,version.checked?'Lumélan V2 · Lot 11':'',message.value.trim()].filter(Boolean).join('\n\n')
     status.textContent=''
   }
   reason.onchange=version.onchange=message.oninput=prepare
@@ -95,7 +95,7 @@ export function initTransfers(db,notify) {
     await db.transfer(scope.pin,'date')
     if (!valid(scope)) return
     const link=document.createElement('a')
-    link.download='Cartable-V2-v1-'+created.replaceAll(':','-')+'.json'
+    link.download='Lumelan-V2-v1-'+created.replaceAll(':','-')+'.json'
     link.href=URL.createObjectURL(new Blob([bytes],{type:'application/json'}))
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)

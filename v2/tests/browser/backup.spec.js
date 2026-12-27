@@ -29,7 +29,7 @@ async function download(page) {
   const event=page.waitForEvent('download')
   await page.click('#export-backup')
   const file=await event
-  expect(file.suggestedFilename()).toMatch(/^Cartable-V2-v1-.*Z\.json$/)
+  expect(file.suggestedFilename()).toMatch(/^Lumelan-V2-v1-.*Z\.json$/)
   await expect(page.locator('#backup-date')).toContainText('générée ici le')
   return file.path()
 }
@@ -174,7 +174,7 @@ test('contact volontaire et guide A4 illustré, navigation hors ligne à 320 px'
   const text=page.locator('#composed-message')
   await expect(text).toHaveValue('Problème technique\n\nLa page reste blanche.')
   await page.check('#include-version')
-  await expect(text).toHaveValue(/V2 · Lot 11/)
+  await expect(text).toHaveValue(/Lumélan V2 · Lot 11/)
   await page.click('#copy-message')
   await expect(page.locator('#contact-status')).toContainText(/copié|Copier/)
   await audit(page)

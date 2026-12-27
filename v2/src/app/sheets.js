@@ -142,7 +142,7 @@ export function initSheets(db) {
       if (requested !== pages) return
       const link = document.createElement('a')
       link.href = URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))
-      link.download = 'fiche.pdf'
+      link.download = 'Lumelan-fiche.pdf'
       link.click()
       setTimeout(()=>URL.revokeObjectURL(link.href),30000)
     } catch (e) {

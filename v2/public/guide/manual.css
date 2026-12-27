@@ -38,3 +38,6 @@ a:focus-visible {outline:3px solid #1e3a8a;outline-offset:3px}
   #contact img {max-height:137mm}
   nav a {min-height:0}
 }
+header {align-items:center;color:#03355d}
+header span:first-child {display:flex;align-items:center;gap:.55em;font-size:1.15em}
+header img {width:2.2em;border-radius:0}

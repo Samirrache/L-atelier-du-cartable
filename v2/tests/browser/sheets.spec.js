@@ -43,7 +43,10 @@ async function download(page,name) {
   const file = await event
   const path = 'test-results/'+name+'.pdf'
   await file.saveAs(path)
-  await checkPdf(await readFile(path),await page.locator('#pages svg').count())
+  const bytes=await readFile(path)
+  await checkPdf(bytes,await page.locator('#pages svg').count())
+  expect((await PDFDocument.load(bytes)).getTitle()).toContain('Lumélan')
+  for(const sheet of await page.locator('#pages svg').all()) await expect(sheet).toContainText('Lumélan')
 }
 
 async function records(page) {

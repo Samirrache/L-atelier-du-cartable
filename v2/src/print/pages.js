@@ -102,6 +102,7 @@ export function paginate(questions, options, measure) {
   pages.forEach(({items,label},i) => {
     items.push({x:40,y:784,color:rule},
       {x:40,y:803,size:10,value:label,color:ink},
+      {x:268,y:803,size:10,value:'Lumélan',bold:true,color:mono?ink:'#03355D'},
       {x:414,y:803,size:10,value:`Page ${i+1} / ${pages.length}`,color:ink})
   })
   return pages

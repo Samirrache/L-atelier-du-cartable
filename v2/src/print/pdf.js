@@ -8,6 +8,8 @@ import { width, height } from './pages.js'
 
 export async function makePDF(pages) {
   const pdf = await PDFDocument.create()
+  pdf.setTitle('Lumélan — '+[...new Set(pages.map(p=>p.label))].join(' et '))
+  pdf.setCreator('Lumélan')
   pdf.registerFontkit(fontkit)
   const sources = pages[0].dyslexic ? [accessible,accessibleBold] : [regular,bold]
   const fonts = await Promise.all(sources.map(async url => {

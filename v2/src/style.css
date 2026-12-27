@@ -45,8 +45,9 @@ header img { width: 42px; }
   background: #fef3c7;
   box-shadow: 0 0 0 3px white, 0 2px 8px #24364b18;
 }
-h1 { font-size: clamp(1.16rem, 5.5vw, 1.8rem); line-height: 1.17; font-weight: 600; }
-header p { color: #475569; font-size: .88rem; font-weight: 600; }
+header > .brand-symbol { width: clamp(52px, 14vw, 72px); flex: none; }
+h1 { color:#03355D; font-family:Nunito,sans-serif; font-size: clamp(1.16rem, 5.5vw, 1.8rem); line-height: 1.17; font-weight: 900; }
+header p { color: #475569; font-size: .88rem; font-weight: 700; }
 main { margin-bottom: auto; padding-bottom: 22px; }
 #home, .cards { display: grid; gap: var(--gap); }
 .welcome, .cards a, .latest, #pending {
@@ -309,11 +310,16 @@ input:not([type=radio]), select {
 #paper .pencil { font-size: .94rem; font-style: italic; }
 #about { line-height: 1.55; }
 #about .about-intro {
-  display:flex; align-items:center; gap:14px; margin-block:14px 20px;
-  padding:18px; border-radius:18px; background:#e0eafe; color:#1e3a8a;
+  display:grid; justify-items:center; text-align:center; gap:22px; margin-block:14px 20px;
+  padding:22px; border-radius:18px; background:#e0eafe; color:#1e3a8a;
 }
-.about-intro img { width:48px; }
+.about-intro img { width:208px; }
+@media screen {
+  :root[data-theme=dark] .brand-symbol { content:url("/lumelan/symbole-sombre.svg"); }
+  :root[data-theme=dark] .about-intro img { content:url("/lumelan/complet-sombre.svg"); }
+}
 .about-intro span { font-size:.94rem; }
+#school-year { white-space: nowrap; }
 #about > h3 { margin-top:1.55rem; color:#1e3a8a; }
 #about h4 { margin-top:1rem; font-weight:800; }
 #about .source-note { border-left:4px solid #e8ad39; padding-left:14px; }
@@ -390,4 +396,18 @@ input:not([type=radio]), select {
 }
 @media (max-width: 380px) {
   #interactive .field-grid { grid-template-columns: 1fr; }
+}
+@media print {
+  body:has(#progress:not([hidden])) .progress-heading::before,
+  #library article::before,
+  #game-print article::before {
+    content: "Lumélan";
+    display: block;
+    flex-basis: 100%;
+    color: #03355d;
+    font: 900 12pt Nunito,sans-serif;
+  }
+  /* Utiliser la marge haute existante pour garder la pagination des jeux et leçons. */
+  :is(#library,#game-print) article { position:relative; }
+  :is(#library,#game-print) article::before { position:absolute; top:6mm; }
 }
