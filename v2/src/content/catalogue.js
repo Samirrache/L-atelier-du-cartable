@@ -1,3 +1,4 @@
+import { topics2,cycleTopic } from './numbers2.js'
 import { pilotNote } from './pilot.js'
 import { grades } from '../domain/family.js'
 
@@ -62,6 +63,7 @@ const definitions = [
   ['analyse', 'Analyse grammaticale', grades, 'grammar', 'francais', 'à vérifier'],
   ['homophones', 'Homophones', grades.slice(1), 'grammar', 'francais', 'à vérifier'],
   ['trajet', 'Problème du bus', grades.slice(0,3), 'problems'],
+  ...topics2.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ['audio', 'Compréhension orale', grades, 'oral', 'francais', 'à développer'],
 ]
 
@@ -70,11 +72,11 @@ export function catalogue(grade) {
   if (index < 0) throw new RangeError('Classe inconnue')
   return definitions.filter(([, , levels]) => levels.includes(grade))
     .map(([id, label, , chapter, subject = 'maths', status = 'disponible']) => {
-      const pilot=pilotNote(id,grade)
+      const pilot=pilotNote(id,grade) || cycleTopic(id)
       if (pilot) status='disponible'
       return {
         ...(id==='trajet' && {activity:true}),
-        id, label:grade==='6e' && id==='priorites' ? 'Calculs avec parenthèses' : label,
+        id, label:grade==='CP' && id==='colonne'?'Addition en colonnes · fin de CP':grade==='6e' && id==='priorites' ? 'Calculs avec parenthèses' : label,
         chapter, subject, grade, status, version:pilot ? (id==='trajet'?2:1) : ['complement','developper'].includes(id)?4:version, year,
         ...alignment(grade,subject,chapter,id,status),
         origin: (pilot || id === 'arrondi') ? 'V2' : 'V1 adaptée',

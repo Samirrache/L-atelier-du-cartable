@@ -1,3 +1,4 @@
+import { cycleTopic,guides } from './numbers2.js'
 // Conseils à la demande. Les trois niveaux portent sur la méthode et ne
 // dépendent jamais du corrigé ni d’une comparaison avec la saisie.
 const hints = {
@@ -50,6 +51,36 @@ const hints = {
 export function hintsFor(view) {
   if (!view.question || !['learning','practice'].includes(view.mode)) return []
   const {notion,prompt} = view.question
+  if (cycleTopic(notion)) {
+    const [,approach,trap,memo]=guides[notion]
+    if (notion==='tout' && prompt.includes('euros')) return [
+      'Dans quelle unité sont les prix ?', 'Un euro vaut cent centimes.', 'Réunis les deux prix en centimes, puis regroupe par centaines.']
+    if (notion==='etapes' && prompt.includes('Lou')) return [
+      'De qui connais-tu le nombre de cartes ?', 'Dessine deux barres, dont une plus longue.',
+      'Trouve la longueur de la plus grande barre, puis réunis les deux.']
+    if (notion==='combinaisons' && !prompt.includes('badge')) return [
+      'Qui a le plus de perles ?', '« Fois » indique des groupes de même taille.',
+      'Dessine une barre pour le petit groupe. Répète-la pour former le grand.']
+    if (notion==='partagerdeux' && prompt.includes('impair')) return [
+      'Observe les unités.', 'Essaie de faire des groupes de deux.', 'S’il reste une unité seule, le nombre est impair.']
+    if (notion==='partagerdeux' && prompt.includes('Décompose')) return [
+      'Quel produit cherches-tu ?', 'Avance de groupe en groupe.', 'Vérifie le facteur manquant en multipliant.']
+    if (notion==='lirepart' && prompt.includes('Complète')) return [
+      'Compare les dénominateurs.', 'Chaque part est redécoupée de la même façon.',
+      'Multiplie le numérateur par le nombre de nouveaux morceaux dans une part.']
+    if (notion==='balance' && prompt.includes('Choisis')) return [
+      'Observe le résultat.', 'Ajouter une quantité positive fait grandir le nombre.', 'Compare le premier nombre et le résultat. Faut-il avancer ou reculer ?']
+    if (notion==='numeration') return [approach,memo,'Sépare les paquets et les unités. Relis le nombre entier pour vérifier chaque rang.']
+    if (notion==='dizaine' && prompt.includes('Additionne')) return [
+      'Observe le deuxième nombre.', 'Sépare ses dizaines et ses unités.', 'Avance par dizaines entières, puis ajoute les unités restantes.']
+    if (notion==='echelons' && view.grade==='CE2') return [
+      'Repère le nombre de dizaines.', 'Multiplier par cent revient à multiplier deux fois par dix.',
+      'Pour multiplier par des dizaines, multiplie par leur nombre puis décale les chiffres d’un rang vers la gauche.']
+    if (notion==='partagerdeux' && prompt.includes('double')) return [
+      'Quelle quantité faut-il répéter ?', 'Le double est la réunion de deux quantités identiques.',
+      'Dessine deux boîtes contenant chacune le nombre de départ et réunis leurs contenus.']
+    return [approach,memo,trap]
+  }
   if (notion==='relatifs' && prompt.includes('×')) return ['Observe les signes des facteurs.',
     'Un produit de deux facteurs de même signe est positif.', 'Multiplie les distances à zéro puis vérifie le signe du produit.']
   if (notion==='analyse' && view.grade==='CP') {

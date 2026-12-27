@@ -28,6 +28,7 @@ export const labels = {learning:'Apprentissage',practice:'Entraînement',assessm
 const formats = {
   decomposition:'Sépare les termes par un signe +.',
   alphabet:'Sépare les mots par des virgules.',
+  calculpart:'Écris une fraction avec / ou une valeur exacte.',
   somme:'Utilise / pour la barre de fraction.',
   puissances:'Utilise ^ pour écrire une puissance.',
   scientifique:'Utilise * pour multiplier et ^ pour la puissance.',
@@ -109,6 +110,21 @@ function responseForm(view, story, submit) {
     const label = node('label','Ta réponse')
     label.append(input)
     form.append(label)
+    const signs=question.prompt.includes('avec <, > ou =')?['<','=','>']:
+      question.prompt.startsWith('Choisis + ou −')?['+','−']:null
+    if (signs) {
+      const panel=node('div',null,'tiles')
+      for (const sign of signs) {
+        const choice=button(sign,()=>{
+          input.value=sign
+          input.dispatchEvent(new Event('input',{bubbles:true}))
+          input.focus()
+        },'tile')
+        choice.setAttribute('aria-label',({'<':'Inférieur à','>':'Supérieur à','=':'Égal à','+':'Plus','−':'Moins'})[sign])
+        panel.append(choice)
+      }
+      form.append(panel)
+    }
     if (formats[question.notion]) {
       const format = node('p',formats[question.notion])
       format.id = 'answer-format'

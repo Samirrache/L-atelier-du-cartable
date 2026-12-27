@@ -1,14 +1,16 @@
+import { topics2 } from './numbers2.js'
 // Regroupements descriptifs internes à l’application. Les acquis restent
 // estimés par notion et palier, jamais extrapolés à la compétence entière.
+const extra=skill=>topics2.filter(t=>t.skill===skill).map(t=>t.id)
 export const skills = {
   syntax:['Repérer les mots et les groupes','analyse'],
   listening:['Comprendre un message entendu','audio'],
-  calculate:['Calculer avec les entiers','addition','soustraction','complement','produit','double','division','pose'],
-  represent:['Lire, ordonner et représenter les nombres','comparaison','suite','decomposition','ordre','droite'],
+  calculate:['Calculer avec les entiers','addition','soustraction','complement','produit','double','division','pose',...extra('calculate')],
+  represent:['Lire, ordonner et représenter les nombres','comparaison','suite','decomposition','ordre','droite',...extra('represent')],
   connect:['Relier calculs et résultats','associer'],
-  fractions:['Calculer avec les fractions et décimaux','decimaux','fraction','somme','echelle','arrondi'],
+  fractions:['Calculer avec les fractions et décimaux','decimaux','fraction','somme','echelle','arrondi',...extra('fractions')],
   expressions:['Calculer avec les priorités et les signes','priorites','relatifs','puissances','scientifique'],
-  problems:['Résoudre des problèmes de quantités','billes','objets','trajet','monnaie'],
+  problems:['Résoudre des problèmes de quantités','billes','objets','trajet','monnaie',...extra('problems')],
   ratios:['Utiliser la proportionnalité','proportion','remise'],
   measure:['Mesurer et convertir','conversion','duree','horloge'],
   geometry:['Raisonner sur les figures','rectangle','angle','pythagore'],

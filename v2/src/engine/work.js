@@ -1,6 +1,8 @@
 // Les étapes rédigées sont un brouillon de raisonnement. La réponse finale
 // est soumise au correcteur ordinaire dans les trois modes.
 export const steps = {
+  etapes:['Quelle quantité faut-il trouver en premier ?', 'Quel calcul permet ensuite de répondre ?'],
+  mixte:['Combien y a-t-il de chaises dans les premières rangées ?', 'Comment tenir compte des autres chaises ?'],
   trajet:['Combien restent après la descente ?', 'Que change la montée ?'],
   monnaie:['Combien coûtent tous les cahiers ?', 'Quelle monnaie doit-on rendre ?'],
   proportion:['Quel lot peut servir de repère ?', 'Comment obtenir la quantité demandée ?'],
@@ -19,6 +21,8 @@ export function validWork(view,work) {
     s.length<=120 && !/[\p{Cc}\p{Cf}]/u.test(s))
   if (!visual) return false
   switch (notion) {
+    case 'colonne': case 'multipose': case 'retrait':
+      return work.length===(notion==='multipose'?2:1) && work.every(v=>typeof v==='string' && /^\d{0,5}$/.test(v))
     case 'pose': return work.length===2*String(visual.terms[0]).length-1 &&
       work.every(v=>typeof v==='string' && /^\d?$/.test(v))
     case 'associer': return work.length===3 && work.every(v=>v==='' || visual.options.includes(v))

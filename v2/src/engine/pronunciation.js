@@ -3,7 +3,7 @@ const small=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','ne
   'onze','douze','treize','quatorze','quinze','seize']
 const tens=['','','vingt','trente','quarante','cinquante','soixante']
 
-function number(n) {
+export function number(n) {
   if (n<17) return small[n]
   if (n<20) return 'dix-'+small[n-10]
   if (n<100) {
@@ -22,7 +22,7 @@ function number(n) {
   return prefix+name+(rest?' '+number(rest):'')
 }
 
-const fractions=['','','demi','tiers','quart','cinquième','sixième','septième','huitième','neuvième','dixième']
+const fractions=['','','demi','tiers','quart','cinquième','sixième','septième','huitième','neuvième','dixième','onzième','douzième']
 const signs={'+':'plus','−':'moins','×':'fois','*':'fois','÷':'divisé par','/':'sur','=':'égale',
   '<':'inférieur à','>':'supérieur à','%':'pour cent','^':'puissance','²':'au carré','³':'au cube',
   '°':'degrés','…':'à compléter','→':'donne','↔':'équivaut à'}

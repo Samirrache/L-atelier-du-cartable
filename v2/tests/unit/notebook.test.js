@@ -92,7 +92,7 @@ test('catégorie observable et prudence quand la cause est inconnue',()=>{
   }
 })
 
-test('543 banques · reprise exacte et variante de même classe, notion et difficulté sans divulgation',()=>{
+test('729 banques · reprise exacte et variante de même classe, notion et difficulté sans divulgation',()=>{
   let total=0
   for (const grade of grades) for (const topic of interactiveCatalogue(grade).filter(t=>t.status==='disponible')) {
     for (let level=0;level<3;level++) {
@@ -119,7 +119,7 @@ test('543 banques · reprise exacte et variante de même classe, notion et diffi
       expect(archive).toEqual(copy)
     }
   }
-  expect(total).toBe(543)
+  expect(total).toBe(729)
 },30000)
 
 test('trois modes · échec validé archivé, correction disponible et référence exacte',async()=>{

@@ -140,7 +140,20 @@ export function illustrate(q,random) {
       if (items.every((v,i)=>v===d.items[i])) items.reverse()
       return {items}
     }
-    case 'alphabet': return {items:d.items}
+    case 'inverse': case 'alphabet': return {items:d.items}
+    case 'file': return d.point?{first:d.first,last:d.first+4*d.tick,point:d.point}:undefined
+    case 'collections':
+      if (d.kind==='count') return {groups:d.groups}
+      if (d.kind==='make') return {unit:d.unit}
+      break
+    case 'colonne': case 'multipose': case 'retrait': return {terms:d.terms ?? [d.a,d.b],op:d.op}
+    case 'lirepart':
+      if (d.kind==='paint') return {paint:d.d}
+      if (d.kind==='length') return {parts:d.d,filled:d.a}
+      if (d.kind==='equiv') return {parts:d.small,filled:d.numerator}
+      break
+    case 'comparerpart': return {bands:[[d.n,d.d],[d.m,d.b]]}
+    case 'calculpart': return {bands:[[d.left,d.d],[d.m,d.b]]}
     case 'horloge': return {tick:q.grade==='CP'?60:q.grade==='CE1'?15:1}
     case 'pose': return {terms:d.terms}
     case 'droite': return {first:d.first,last:d.last}

@@ -68,3 +68,15 @@
 #session-stage .column-board .sum { border-top: 3px solid #1e3a8a; padding-top: 8px; margin-top: 6px; }
 #session-stage .guide label span { display: block; font-size: .94rem; font-weight: 600; }
 #session-stage .session-prompt { text-wrap: pretty; }
+
+#session-stage .packet-strip div {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:5px; margin:8px 0;
+}
+#session-stage .packet-strip span { flex-basis:100%; text-align:center; font-weight:700; }
+#session-stage .packet-strip b {
+  background:#dcfce7; border:1px solid #166534; color:#14532d; border-radius:8px; padding:4px 8px;
+}
+#session-stage .track span.tick { display:grid; place-items:center; padding:0; min-width:0; width:18%; }
+#session-stage .workshop > .column-board + label { margin-top:12px; border-top:2px solid currentColor; }
+#session-stage .written-board { max-width:100%; }
+#session-stage .written-board span { width:clamp(28px,9vw,46px); }

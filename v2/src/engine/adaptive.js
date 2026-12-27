@@ -80,9 +80,9 @@ export function recommend(source,{grade,subject,mode,now,period},rule=rotation) 
     } else {
       // Programme de mathématiques cycle 2, p. 5. Une découverte seulement,
       // jamais de restriction des choix ni des activités déjà pratiquées.
-      const column=grade==='CP' && topic.id==='pose' && period
+      const column=grade==='CP' && ['pose','colonne'].includes(topic.id) && period
       if (column && period<4) continue
-      unseen.push({topic,level:0,reason:'discover',seasonal:column})
+      unseen.push({topic,level:0,reason:'discover',seasonal:column && topic.id==='pose'})
     }
   }
   const picks=[]

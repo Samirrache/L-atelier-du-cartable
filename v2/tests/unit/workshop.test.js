@@ -91,7 +91,7 @@ test('recalcul indépendant des 5 464 entrées ajoutées, unités et bornes',()=
   expect(answers.size).toBe(2891)
 })
 
-test('543 banques, trois modes, projection, trois indices distincts ou aucune aide', {timeout:30000},()=>{
+test('729 banques, trois modes, projection, trois indices distincts ou aucune aide', {timeout:30000},()=>{
   let total = 0
   for (const {grade,id} of topics) for (const level of levels) {
     let baseline
@@ -114,7 +114,7 @@ test('543 banques, trois modes, projection, trois indices distincts ou aucune ai
       total++
     }
   }
-  expect(total).toBe(1629)
+  expect(total).toBe(2187)
 })
 
 test('épuisement borné, reprise après sérialisation des nouveaux supports',()=>{

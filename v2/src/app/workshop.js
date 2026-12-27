@@ -156,6 +156,85 @@ function objects(box,{n},work) {
   box.append(mask,node('p','Touche une bille pour l’écarter ou la remettre.'),bag)
 }
 
+// Le même champ sert à la saisie au clavier et aux boutons, y compris à la reprise.
+function manipulable(box,answer,visual) {
+  const field=node('label','Ta réponse')
+  Object.assign(answer,{type:'text',required:true,maxLength:256,spellcheck:false})
+  const status=node('p')
+  status.setAttribute('role','status')
+  const panel=node('div',null,'tiles')
+  const picture=node('div')
+  function draw() {
+    const n=visual.paint?Number(answer.value.split('/')[0]):Number(answer.value)
+    if (!Number.isSafeInteger(n) || n<0 || n>(visual.paint || visual.unit) ||
+        (visual.paint && answer.value && answer.value.split('/')[1]!==String(visual.paint))) {
+      picture.replaceChildren()
+      status.textContent='Saisie au clavier. Le dessin suit les boutons.'
+      return
+    }
+    if (visual.paint) {
+      picture.replaceChildren(fraction({parts:visual.paint,filled:n}))
+      status.textContent=n+' sur '+visual.paint+' parts coloriées.'
+    } else {
+      picture.replaceChildren(packets([...String(n)].reverse().map(Number)))
+      status.textContent=n+' jeton'+(n>1?'s':'')+' ajouté'+(n>1?'s':'')+'.'
+    }
+  }
+  const steps=visual.paint?[1]:[100,10,1].filter(s=>s<visual.unit)
+  for (const step of steps) {
+    for (const delta of [-step,step]) {
+      const item=button((delta<0?'− ':'+ ')+step,()=>{
+        const current=Number(answer.value.split('/')[0])
+        const next=Math.min(visual.paint || visual.unit,Math.max(0,(Number.isSafeInteger(current)?current:0)+delta))
+        answer.value=String(visual.paint?next+'/'+visual.paint:next)
+        changed(answer)
+      },'tile')
+      label(item,(delta<0?'Retirer ':'Ajouter ')+step+(visual.paint?' part':step===1?' jeton':' jetons'))
+      panel.append(item)
+    }
+  }
+  answer.oninput=draw
+  draw()
+  field.append(answer)
+  box.append(node('p',visual.paint?'Colorie avec les boutons ou écris une fraction.':'Ajoute les jetons manquants avec les boutons ou écris leur nombre.'),picture,panel,status,field)
+}
+
+function packets(groups) {
+  const strip=node('div',null,'packet-strip')
+  const names=['unité','dizaine','centaine','millier']
+  groups.forEach((digit,k)=>{
+    if (!digit) return
+    const group=node('div')
+    group.append(node('span',digit+' '+names[k]+(digit>1?'s':'')))
+    for (let j=0;j<digit;j++) {
+      const token=node('b',String(10**k))
+      token.setAttribute('aria-hidden','true')
+      group.append(token)
+    }
+    strip.prepend(group)
+  })
+  return strip
+}
+
+function written(box,{terms,op},work) {
+  const board=node('div',null,'column-board written-board')
+  terms.forEach((term,i)=>{
+    const line=node('div')
+    if (i) line.append(node('span',op))
+    for (const digit of String(term)) line.append(node('span',digit))
+    board.append(line)
+  })
+  const fields=op==='×'?['Première ligne','Deuxième ligne']:['Notes de calcul']
+  box.append(board)
+  for (const text of fields) {
+    const item=node('label',text+' · facultatif')
+    const input=work(node('input'))
+    Object.assign(input,{inputMode:'numeric',pattern:'[0-9]*',maxLength:5})
+    item.append(input)
+    box.append(item)
+  }
+}
+
 function guide(form,notion,saved) {
   const box = node('div',null,'guide')
   const open = button('Résoudre par étapes',()=>{
@@ -214,7 +293,30 @@ export function exercise(form,view) {
       box.classList.add('matches')
       for (const term of visual.terms) select(box,term,visual.options.map(v=>[v,v]))
       break
-    case 'ordre': case 'alphabet': reorder(box,answer,visual,notion==='alphabet'); break
+    case 'collections':
+      if (visual.groups) { box.append(packets(visual.groups)); return false }
+      manipulable(box,answer,visual)
+      return true
+    case 'file': {
+      const track=node('div',null,'track')
+      track.setAttribute('aria-hidden','true')
+      for (const name of 'ABCDE') track.append(node('span',name,'tick'))
+      const endpoints=node('div',null,'ends')
+      endpoints.append(node('span',String(visual.first)),node('span',String(visual.last)))
+      box.append(endpoints,track)
+      return false
+    }
+    case 'colonne': case 'retrait': case 'multipose':
+      written(box,visual,work)
+      return false
+    case 'lirepart':
+      if (visual.paint) { manipulable(box,answer,visual); return true }
+      box.append(fraction(visual))
+      return false
+    case 'comparerpart': case 'calculpart':
+      for (const [filled,parts] of visual.bands) box.append(fraction({filled,parts}))
+      return false
+    case 'inverse': case 'ordre': case 'alphabet': reorder(box,answer,visual,notion==='alphabet'); break
     case 'horloge': clock(box,visual,select); break
     case 'pose': column(box,visual,work); break
     case 'droite': line(box,answer,visual); break

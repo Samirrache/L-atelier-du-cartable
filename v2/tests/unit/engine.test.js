@@ -4,6 +4,8 @@ import { bank, generate, seeded, questionTypes } from '../../src/engine/sheet.js
 import { catalogue, difficulties } from '../../src/content/catalogue.js'
 import { grades } from '../../src/domain/family.js'
 
+import { verify2 } from './oracle2.js'
+
 function verify(q,l) {
   const d=q.data, answer=q.answer
   const n=parseFloat(answer.replace(',','.'))
@@ -49,7 +51,7 @@ function verify(q,l) {
     case 'alphabet': return d.items.slice().sort(new Intl.Collator('fr').compare).join(', ')===answer
     case 'accord': case 'conjugaison': return q.explanation.includes(answer)
     case 'reperes': case 'sciences': return q.prompt.endsWith('?')
-    default: return false
+    default: return verify2(q)
   }
 }
 
@@ -73,7 +75,7 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
     }
   }
   console.log(counts)
-  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(34730)
+  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(46091)
 })
 test('banque épuisée et historique déséquilibré, sans doublons évitables',()=>{
   const opts={grade:'CP',level:0,notions:['sciences'],count:100}

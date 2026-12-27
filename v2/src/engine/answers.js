@@ -1,3 +1,4 @@
+import { cycleTopic } from '../content/numbers2.js'
 // Les valeurs attendues proviennent du générateur partagé avec les fiches.
 // Aucun calcul ni code saisi par l’élève n’est exécuté.
 const normalize = value => value.normalize('NFC').trim().replace(/\s+/gu, ' ')
@@ -21,6 +22,8 @@ function decimal(text) {
 }
 
 const unitNames = {
+  ...Object.fromEntries(['livre','carte','sac','chaise','perle','badge'].flatMap(unit=>
+    [unit,unit+'s'].map(label=>[label,[unit,unit+'s']]))),
   '€':['€','euro','euros'], centimes:['centime','centimes','c','ct','cts'],
   cm:['cm','centimètre','centimètres'], 'cm²':['cm²','cm2','cm^2','centimètre carré','centimètres carrés'],
   m:['m','mètre','mètres'], g:['g','gramme','grammes'], min:['min','minute','minutes'],
@@ -56,6 +59,29 @@ function french({notion, data}, text, expected) {
 export function isCorrect(question, input) {
   const text = normalize(responseText(input))
   const expected = normalize(question.answer)
+  if (cycleTopic(question.notion)) {
+    if (typeof question.data.unit==='string') return quantity(text,expected,question.notion)
+    if (question.notion==='numeration' && question.data.spell) {
+      const spelling=s=>s.replace(/[-‐‑ ]/gu,'-')
+      return spelling(text)===spelling(expected)
+    }
+    if (expected.includes(' ; ')) {
+      const values=expected.split(' ; ')
+      const parts=text.split(/ *[;,] */)
+      return parts.length===values.length && parts.every((v,i)=>decimal(v)===decimal(values[i]))
+    }
+    if (expected.includes('/')) {
+      // Comparaison exacte par produits en croix. Aucun arrondi implicite.
+      const [a,b]=expected.split('/').map(BigInt)
+      const ratio=text.match(/^(\d+) *\/ *(\d+)$/)
+      if (ratio) return BigInt(ratio[2])>0n && BigInt(ratio[1])*b===BigInt(ratio[2])*a
+      const value=decimal(text)
+      if (value===null) return false
+      const [whole,tail]=value.split('.')
+      return BigInt(whole+tail)*b===a*10n**BigInt(tail.length)
+    }
+    return /^\d+$/.test(expected)?decimal(text)===decimal(expected):text===expected
+  }
   if (question.subject==='francais') return french(question,text,expected)
   if (question.subject==='culture' || question.notion==='comparaison') return text===expected
   switch (question.notion) {
