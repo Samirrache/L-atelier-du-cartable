@@ -1,5 +1,11 @@
 # L’Atelier du Cartable — Consignes permanentes
 
+## Conservation permanente des référentiels pédagogiques
+
+- Conserver durablement dans GitHub, sur la branche de travail, les matrices, référentiels et tables de rattachement indispensables à la reprise des missions. Ne pas laisser leur seule copie dans une conversation, une pièce jointe temporaire ou un espace de travail local.
+- Préserver les originaux et leurs identifiants. Relier les enrichissements aux lignes sources sans écraser les données historiques. Documenter la version de référence, les contrôles et les réserves dans le dossier concerné.
+- Réutiliser les pièces déjà versionnées. Pour les exports reproductibles, indiquer la source et la méthode de régénération afin d’éviter les doublons inutiles.
+
 ## Optimisation des quotas
 
 Décision du chef de projet du 26 décembre 2026, applicable immédiatement à l’ensemble du dépôt.
