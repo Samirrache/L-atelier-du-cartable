@@ -84,7 +84,8 @@ function responseForm(view, story, submit) {
         story.finish()
         validate.disabled=answers.hidden=false
         confirm.hidden=true
-        (answers.querySelector('input:checked') ?? answers.querySelector('input')).focus()
+        const selected=answers.querySelector('input:checked') ?? answers.querySelector('input')
+        selected.focus()
       },'cancel')
       confirm.hidden=true
       form.append(node('p','Écoute tout le message. Si tu n’entends rien, vérifie le son et réessaie.'),

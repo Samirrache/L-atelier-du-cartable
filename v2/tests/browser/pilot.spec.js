@@ -53,6 +53,7 @@ for (const [mode,grade,width] of [['learning','CP',320],['practice','CE1',768],[
     await finish(page)
     await confirm(page).tap()
     await expect(radios.first()).toBeChecked()
+    await expect(radios.first()).toBeFocused()
     if (mode==='assessment') {
       await expect(page.locator('#session-stage')).not.toContainText(/Indice|besoin d’aide|Message :|corrigé|leçon/)
       await check(page,'ecoute')
