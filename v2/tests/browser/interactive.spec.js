@@ -10,7 +10,8 @@ test('évaluation hors réseau, réouverture et validation concurrente dans Inde
   await context.route('**/fixture5a', route=>route.fulfill({contentType:'text/html',body:'<!doctype html>'}))
   await context.route('**/src/**',route=>{
     const file = new URL(route.request().url()).pathname
-    if (!/^\/src\/(engine|content|storage|domain)\/[a-z-]+\.(js|json)$/.test(file)) return route.abort()
+    const cycleModule = ['/src/content/numbers2.js','/src/engine/numbers2.js'].includes(file)
+    if (!cycleModule && !/^\/src\/(engine|content|storage|domain)\/[a-z-]+\.(js|json)$/.test(file)) return route.abort()
     return route.fulfill({path:'.'+file,contentType:file.endsWith('.json')?'application/json':'text/javascript'})
   })
 

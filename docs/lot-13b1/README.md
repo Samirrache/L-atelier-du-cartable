@@ -58,3 +58,5 @@ L’écart dépend de la réutilisation du moteur et des supports. Ne pas dédui
 ## Reprise
 
 Jalon 13B.1 sur la branche de travail de la PR nº5. Sources clés dans `v2/src/content/{numbers2,lessons2}.js`, `v2/src/engine/numbers2.js` et `v2/src/app/workshop.js`. Catalogue régénérable depuis `v2` par `node scripts/catalogue.mjs`. Les tests navigateur du domaine reproduisent les exemples dans `test-results/13b1`. Conserver les réserves de la RC1, de 13A et du pilote, notamment annexes, calendrier, conditions pédagogiques, appareils physiques, voix françaises, TalkBack, stockage, transfert et impression réelle. Coût engagé 0 €. Attendre la décision du chef de projet avant 13B.2.
+
+Premier passage CI sur `d971565` : échec du chargement de la simulation de concurrence IndexedDB, 159 scénarios navigateur réussis sur 160. Le filtre du document de test excluait les chiffres dans les noms des modules. Ajout explicite des deux seuls chemins `numbers2.js` requis. Le test ciblé de reprise, de validation concurrente et de contrôle des notes passe sous Chromium. Aucun changement des assertions, de l’application ou des workflows pour cette correction.
