@@ -5,14 +5,24 @@ import { bank } from './sheet.js'
 
 // L’archive reste consultable même si le support n’est plus jouable.
 // Vérifier les dimensions et les données AVANT de créer une séance active.
-export function replayable(q,level) {
+export function replayable(q,level,cache) {
   try {
     const topic=interactiveCatalogue(q.grade).find(t=>t.id===q.notion &&
       t.subject===q.subject && t.status==='disponible')
     if (!topic || !isCorrect(q,q.answer)) return false
     // En 6C les douze réglages directs du CP ont été regroupés au palier 0.
     const oldClock=q.notion==='horloge' && q.grade==='CP' && q.version===1
-    const source=bank(topic,oldClock?0:level).find(item=>item.signature===q.signature)
+    const tier=oldClock?0:level
+    const id=[q.grade,q.notion,tier].join('/')
+    let source
+    if (cache) {
+      let pool=cache.get(id)
+      if (!pool) {
+        pool=new Map(bank(topic,tier).map(item=>[item.signature,item]))
+        cache.set(id,pool)
+      }
+      source=pool.get(q.signature)
+    } else source=bank(topic,tier).find(item=>item.signature===q.signature)
     if (!source || source.answer!==q.answer || source.explanation!==q.explanation ||
         JSON.stringify(source.data)!==JSON.stringify(q.data)) return false
     const visual=illustrate(source,()=>0)

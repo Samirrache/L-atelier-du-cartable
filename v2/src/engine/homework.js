@@ -37,7 +37,7 @@ export function prepareHomework(input,task,random=Math.random) {
 
 // Vérifier tout le tirage avant de réserver le créneau, y compris les
 // questions suivantes. Une entrée incompatible reste intacte dans IndexedDB.
-export function resumeHomework(session,history,first,input) {
+export function resumeHomework(session,history,first,input,cache) {
   const plan=assignment(input)
   const {questions,responses,index,status}=session
   const valid=typeof session.id==='string' && session.id.length>0 && !session.retry && !session.review &&
@@ -53,7 +53,7 @@ export function resumeHomework(session,history,first,input) {
       q.points===1 && q.generator===q.subject+'.'+q.notion && q.difficulty===difficulties[plan.level] &&
       (q.subject==='culture' || ['graphie','comparaison'].includes(q.notion)
         ? Array.isArray(q.choices) && q.choices.includes(q.answer) && new Set(q.choices).size>=2
-        : q.choices===undefined) && replayable(q,plan.level))
+        : q.choices===undefined) && replayable(q,plan.level,cache))
   if (!valid) throw new DOMException('Devoir incompatible','VersionError')
   return restoreHomework(session,history,first)
 }

@@ -1,3 +1,4 @@
+import { scopedConnection,transfer } from './transfer.js'
 import { homework,finishHomework } from './homework.js'
 import { validStoredDraft } from './drafts.js'
 import { applyChange, conflict } from '../domain/family.js'
@@ -29,14 +30,22 @@ export function openStorage(onChange = () => {}) {
     }
     request.onerror = () => reject(request.error)
     request.onsuccess = () => {
-      const db = request.result
-      if (blocked) return db.close()
-      db.onversionchange = () => {
+      const connection=request.result
+      if (blocked) return connection.close()
+      const initial=connection.transaction('family').objectStore('family').get('generation')
+      initial.onerror=()=>{ connection.close(); reject(initial.error) }
+      initial.onsuccess=()=>bind(connection,initial.result)
+    }
+    function bind(connection,generation) {
+      const db=scopedConnection(connection,generation)
+      connection.onversionchange = () => {
         db.close()
         onChange()
       }
-      db.onclose = onChange
+      connection.onclose = onChange
       resolve({
+        generation,
+        transfer: (protection,action,options)=>transfer(db,protection,action,options),
         close: () => db.close(),
         family: () => family(db),
         change: command => family(db, structuredClone(command)),
@@ -74,7 +83,7 @@ function archives(db,profileId,project,suggestionRevision,book) {
     const rows=[], attempts=[]
     let blocked, schedule
     let failure, after, skipped=0
-    tx.onabort=()=>reject(failure ?? tx.error)
+    tx.onabort=()=>reject(failure ?? tx.error ?? new DOMException('Données remplacées','ConflictError'))
     tx.oncomplete=()=>resolve({rows,after,skipped,...(book && {attempts,blocked}),...(schedule && {schedule})})
     const selection=tx.objectStore('family').get('local')
     selection.onsuccess=()=>{
@@ -263,7 +272,7 @@ function family(db, command) {
     const registry = tx.objectStore('family')
     let result, failure
     tx.oncomplete = () => resolve(result)
-    tx.onabort = () => reject(failure ?? tx.error)
+    tx.onabort = () => reject(failure ?? tx.error ?? new DOMException('Données remplacées','ConflictError'))
     const request = registry.get('local')
     request.onsuccess = () => {
       try {

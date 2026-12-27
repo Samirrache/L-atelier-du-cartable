@@ -48,9 +48,10 @@ self.addEventListener('fetch', event => {
 // Lors de la fermeture d’un onglet, la page peut disparaître avant que ses
 // callbacks IndexedDB aient été exécutés. Prolonger la vie du worker uniquement
 // pour le brouillon en attente, sans réseau ni passage par Cache Storage.
-async function finishDraft({profileId,draft}) {
+async function finishDraft({profileId,generation,draft}) {
   const db = await openStorage()
   try {
+    if (db.generation!==generation) return
     const profile = db.forProfile(profileId)
     const game = typeof draft.id==='string' && draft.id.startsWith('game-')
     const key = game ? gameKey : sessionKey
@@ -73,5 +74,5 @@ self.addEventListener('message',event=>{
   const {id,revision,updated,fields,hints,work,writer,base} = draft
   // La page reste responsable de l’indicateur de sauvegarde. Un relais
   // arrivé après validation ou suppression est rejeté sans rien recréer.
-  event.waitUntil(finishDraft({profileId,draft:{id,revision,updated,fields,hints,work,writer,base}}).catch(()=>{}))
+  event.waitUntil(finishDraft({profileId,generation:event.data.generation,draft:{id,revision,updated,fields,hints,work,writer,base}}).catch(()=>{}))
 })

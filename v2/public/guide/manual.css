@@ -1,0 +1,40 @@
+* {box-sizing:border-box}
+html {font:112.5%/1.52 Arial,sans-serif;color:#24364b;background:#edf2f9;overflow-wrap:anywhere}
+body {margin:0}
+section {max-width:56rem;margin:1rem auto;background:white;padding:clamp(1rem,5vw,3.5rem);border-top:7px solid #2563eb}
+header,footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;color:#475569;font-size:.87em}
+header {color:#1e40af;font-weight:bold;letter-spacing:.04em}
+footer {border-top:1px solid #b8c9e5;padding-top:.8em;margin-top:2em}
+h1,h2,h3 {line-height:1.14;color:#1e3a8a}
+h1,h2 {font-size:clamp(1.65rem,4vw,2.25rem);margin:.8em 0 .4em;letter-spacing:-.02em}
+h3 {margin:1.2em 0 .4em;font-size:1.15em}
+p {margin:.45em 0 .9em}
+.lead {font-size:1.12em;color:#344e6c;margin-bottom:1.4em}
+.layout {display:grid;grid-template-columns:1.28fr 1fr;align-items:start;gap:2em}
+.layout h3:first-child {margin-top:0}
+figure {margin:0;padding:.65em;background:#f5f7fb;border:1px solid #d7e1f5;border-radius:1em;text-align:center}
+img {display:block;max-width:100%;height:auto;margin:auto;border-radius:.55em}
+figcaption {color:#475569;font-size:.88em;line-height:1.35;margin-top:.7em}
+aside {background:#def5ee;border-left:.32em solid #14705a;padding:1em 1.2em;margin:1.45em 0 1em;border-radius:0 .8em .8em 0}
+#copie aside,#restauration aside {background:#fff3d4;border-color:#995400}
+nav a {display:flex;align-items:center;gap:.8em;padding:.45em 0;border-bottom:1px solid #ccd9ee;min-height:44px;text-decoration:none}
+nav b {font-variant-numeric:tabular-nums;color:#475569}
+a {color:#1e40af;text-underline-offset:.2em}
+a:hover {text-decoration:underline}
+a:focus-visible {outline:3px solid #1e3a8a;outline-offset:3px}
+@media screen and (max-width:42rem) {
+  .layout {display:block}
+  section {margin:0 auto}
+}
+@page {size:A4;margin:0}
+@media print {
+  html {font-size:12pt;background:white;print-color-adjust:exact}
+  section {margin:0;padding:13mm 15mm 10mm;height:296mm;display:flex;flex-direction:column;break-inside:avoid}
+  section+section {break-before:page}
+  section>* {flex-shrink:0}
+  footer {margin-top:auto}
+  h1,h2 {font-size:26pt}
+  img {max-height:158mm}
+  #contact img {max-height:137mm}
+  nav a {min-height:0}
+}

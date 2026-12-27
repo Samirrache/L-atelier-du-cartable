@@ -85,7 +85,7 @@ test('les 131 fiches documentaires se consultent hors ligne sans archiver les or
       for (const req of await cache.keys()) {
         const response = await cache.match(req)
         urls.push(req.url)
-        if(response.headers.get('Content-Type')?.includes('application/pdf')) throw new Error(req.url)
+        if(new URL(req.url).pathname!=='/guide-parents.pdf' && response.headers.get('Content-Type')?.includes('application/pdf')) throw new Error(req.url)
       }
     }
     return {notes,urls}
@@ -96,7 +96,8 @@ test('les 131 fiches documentaires se consultent hors ligne sans archiver les or
   expect(result.notes['4e-pythagore']).toContain('cycle 4 (2020), p. 135')
   expect(result.notes['CE2-sciences']).toContain('Seul le calendrier')
   expect(result.urls.length).toBeGreaterThan(5)
-  expect(result.urls.join('\n')).not.toMatch(/\.pdf($|[?#\n])|\.zip|\.csv|\/docs\/|\/programmes\/|education\.gouv\.fr/i)
+  expect(result.urls.map(url=>new URL(url).pathname)).toContain('/guide-parents.pdf')
+  expect(result.urls.filter(url=>new URL(url).pathname!=='/guide-parents.pdf').join('\n')).not.toMatch(/\.pdf($|[?#\n])|\.zip|\.csv|\/docs\/|\/programmes\/|education\.gouv\.fr/i)
   expect(await page.pageErrors()).toEqual([])
 })
 
@@ -108,6 +109,10 @@ test('le build et le manifeste de précache excluent la bibliothèque documentai
   for(const entry of files) {
     const path = entry.parentPath+'/'+entry.name
     const bytes = readFileSync(path)
+    if (path==='dist/guide-parents.pdf') {
+      expect(bytes.subarray(0,5).toString()).toBe('%PDF-')
+      continue
+    }
     expect(path).not.toMatch(/programmes|SHA256SUMS|\.(pdf|zip|csv|md)$/i)
     expect(bytes.subarray(0,5).toString()).not.toBe('%PDF-')
     if(/\.(js|html|css)$/.test(path)){

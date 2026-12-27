@@ -1,5 +1,8 @@
 import { storageMessage } from '../storage/database.js'
 
+let generation
+export function draftGeneration(value) { generation=value }
+
 // Lier le brouillon au formulaire, au client et à la révision qui l’ont créé.
 // Un changement de profil ne doit jamais rediriger une écriture en attente.
 export function bindDraft(form, view, client, profileId, reload) {
@@ -88,7 +91,7 @@ export function bindDraft(form, view, client, profileId, reload) {
     if (worker?.scriptURL!==location.origin+'/sw-v2.js') return
     const {id,revision} = view
     try {
-      worker.postMessage({type:'save-interactive-draft-v1',profileId,draft:{id,revision,updated,fields,hints,work,...view.lineage}})
+      worker.postMessage({type:'save-interactive-draft-v1',generation,profileId,draft:{id,revision,updated,fields,hints,work,...view.lineage}})
       relayed = updated
     } catch { /* La transaction de la page a déjà été lancée. */ }
   }

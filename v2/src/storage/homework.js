@@ -50,7 +50,7 @@ export function homework(db,profileId,access,command) {
     const store=tx.objectStore(storeName)
     let result,failure
     tx.oncomplete=()=>resolve(result)
-    tx.onabort=()=>reject(failure ?? tx.error)
+    tx.onabort=()=>reject(failure ?? tx.error ?? new DOMException('Données remplacées','ConflictError'))
     function guard(operation) {
       return ()=>{
         try { operation() }

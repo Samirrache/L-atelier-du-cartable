@@ -1,3 +1,5 @@
+import { initTransfers } from './transfers.js'
+import { draftGeneration } from './drafts.js'
 import { initDisplay } from './accessibility.js'
 import { initHomework } from './homework.js'
 import { speechProfile } from './speech.js'
@@ -72,6 +74,8 @@ export async function startFamily(db) {
   let epoch = 0
   let pending = false
   const channel = db && 'BroadcastChannel' in window ? new BroadcastChannel('cartable-v2-family') : null
+  draftGeneration(db?.generation)
+  const transfers=initTransfers(db,()=>channel?.postMessage('restored'))
   const syncDisplay = initDisplay(db,()=>channel?.postMessage('display'))
   const syncSheets = initSheets(db)
   const syncInteractive = initInteractive(db,()=>{
@@ -102,6 +106,7 @@ export async function startFamily(db) {
     const locked = Boolean(state.lock && state.lock.id !== unlockedId)
     unlock.hidden = !locked
     el('#settings').hidden = locked || el('#parents').hidden
+    transfers(!el('#settings').hidden,guest,unlockedId ?? undefined)
     syncTasks(current || null,state.children,!el('#settings').hidden,unlockedId ?? undefined)
     const progress = el('#family-progress')
     progress.hidden = !current || el('#settings').hidden
@@ -378,6 +383,15 @@ export async function startFamily(db) {
     report('Stockage indisponible. Rouvrez l’application.')
   })
   if (channel) channel.onmessage = event=>{
+    if (event.data==='restored') {
+      if (!guest) location.reload()
+      else {
+        const warning=node('p','Restauration dans un autre onglet. Terminez votre activité invitée, puis rechargez cette page pour accéder aux profils.','panel')
+        warning.setAttribute('role','alert')
+        el('main').prepend(warning)
+      }
+      return
+    }
     if (event.data==='display') return syncDisplay.refresh()
     if (event.data==='homework') return syncTasks.refresh()
     if (event.data==='delays') return syncInteractive.reports()

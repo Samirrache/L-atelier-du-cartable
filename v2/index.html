@@ -363,15 +363,59 @@
             <summary>Préparer et suivre les devoirs</summary>
             <div id="planner"></div>
           </details>
-          <section class="panel">
-            <h3>Prochainement</h3>
-            <p>Sauvegarde et restauration seront disponibles dans de prochains lots.</p>
-          </section>
+          <details class="panel" id="backup">
+            <summary>Sauvegarde et restauration</summary>
+            <p id="backup-unavailable" hidden></p>
+            <div id="backup-tools" hidden>
+              <div class="family-notice">
+                <h3>Garder une copie en lieu sûr</h3>
+                <p id="backup-date"></p>
+                <p>Le navigateur peut perdre ses données. Conservez une copie sur un autre appareil ou une clé USB. Vérifiez sa présence dans vos téléchargements.</p>
+              </div>
+              <p>Le fichier contient tous les profils, les réponses, les corrigés et les réglages. Il n’est pas chiffré. Ne le partagez pas. Le PIN et la clé de secours restent propres à chaque appareil.</p>
+              <button class="action" id="export-backup">Sauvegarder les données actuelles</button>
+              <h3>Restaurer ou changer d’appareil</h3>
+              <p>Fermez les autres onglets de l’application après avoir vérifié les enregistrements. Utilisez uniquement votre propre fichier JSON, sans le modifier. Taille maximale de 32 Mio.</p>
+              <label class="cancel file-choice">Choisir une sauvegarde<input id="backup-file" type="file" accept=".json,application/json"></label>
+              <p role="status" id="backup-status"></p>
+              <section id="backup-preview" hidden>
+                <h3 tabindex="-1">Vérifiez votre copie</h3>
+                <p id="backup-summary"></p>
+                <ul></ul>
+                <p id="replace-warning"></p>
+                <p>Vous pouvez encore sauvegarder les données actuelles avec le bouton ci-dessus.</p>
+                <label><input type="checkbox" id="accept-replace">Je comprends que toutes les données des profils actuels seront remplacées.</label>
+                <button class="cancel" id="cancel-backup">Annuler</button>
+                <button class="danger" id="restore-backup" disabled>Confirmer le remplacement</button>
+              </section>
+            </div>
+          </details>
+          <details class="panel" id="guide">
+            <summary>Guide des parents</summary>
+            <p>Des explications illustrées, étape par étape. Après installation complète, les deux versions sont disponibles hors connexion.</p>
+            <a class="action" href="/guide-parents.html" target="_blank" rel="noopener noreferrer">Lire le guide dans un nouvel onglet</a>
+            <a class="cancel" href="/guide-parents.pdf" download="Guide-des-parents-Cartable-V2.pdf">Télécharger le manuel PDF A4</a>
+          </details>
+          <details class="panel" id="contact">
+            <summary>Nous contacter</summary>
+            <p>Aucune adresse officielle n’est encore disponible. Vous pouvez préparer un message et le copier pour plus tard. Rien n’est envoyé automatiquement.</p>
+            <label>Motif<select id="reason">
+              <option>Erreur pédagogique</option><option>Problème technique</option><option>Suggestion d’amélioration</option>
+              <option>Question</option><option>Petit mot</option>
+            </select></label>
+            <p id="contact-hint"></p>
+            <p>Évitez les noms, notes et réponses des enfants. Si vous joignez une capture dans votre messagerie, masquez les données personnelles. Ne joignez jamais votre sauvegarde.</p>
+            <label>Votre message<textarea id="message" rows="4" maxlength="3000" autocomplete="off" spellcheck="false"></textarea></label>
+            <label><input type="checkbox" id="include-version">Inclure la version de l’application</label>
+            <label>Texte à copier<textarea id="composed-message" rows="5" readonly></textarea></label>
+            <button class="action" id="copy-message">Copier le message</button>
+            <p role="status" id="contact-status"></p>
+          </details>
           <details id="about" class="panel">
             <summary>À propos et sources pédagogiques</summary>
             <div class="about-intro">
               <img src="/icons/backpack.svg" alt="">
-              <div><h3>L’Atelier du Cartable</h3><span>Version 2 · Lot 4 · Année scolaire <span id="school-year"></span></span></div>
+              <div><h3>L’Atelier du Cartable</h3><span>Version 2 · Lot 11 · Année scolaire <span id="school-year"></span></span></div>
             </div>
             <p>L’Atelier du Cartable est un outil pédagogique complémentaire, conçu pour aider les enfants à apprendre, à s’entraîner et à progresser à leur rythme.</p>
             <p>Il ne remplace en aucun cas l’enseignement scolaire, les méthodes pédagogiques des enseignants ni la pratique de l’écriture manuscrite sur papier.</p>
@@ -402,6 +446,8 @@
           <details class="panel">
             <summary>Paramètres, technique et confidentialité</summary>
             <p>Les profils et le code de protection restent dans ce navigateur. Privilégiez un pseudonyme. Aucune transmission des informations des enfants.</p>
+            <p>Aucun compte obligatoire. Les copies exportées sont sous votre responsabilité. Conservez-les en lieu sûr.</p>
+            <p>Le message de contact reste temporaire. Seul un envoi volontaire depuis votre messagerie nécessite Internet et communique au destinataire votre adresse et le contenu que vous choisissez.</p>
       <section id="technical" aria-label="Informations techniques">
         <section class="my-6 rounded-xl bg-white p-5 space-y-3" aria-label="État du navigateur">
           <p id="offline" role="status">Vérification du mode hors connexion…</p>
