@@ -33,6 +33,8 @@
 | Parents et devoirs | homework, parents, backup. Préparation pour un enfant, reprise et correction protégée. Copie, annulation, aperçu, restauration atomique, manuel de 12 pages, contact par copie volontaire. |
 | Accessibilité | accessibility, speech et contrôles axe distribués. Thèmes clair, doux et sombre, texte à 200 % à 320 px, OpenDyslexic, espacements, contraste, focus et clavier, cibles tactiles, concentration, réduction des animations. Voix et annonces simulées, aucune certification WCAG. |
 
+Le [premier contrôle CI](https://github.com/Samirrache/L-atelier-du-cartable/actions/runs/52085352838) a interrompu la campagne avant les parcours navigateur. Le catalogue reproductible du lot 4 mentionnait encore le générateur 3. Régénération par le script du projet, comparaison cellule par cellule et test documentaire ciblé réussi. Seules les versions de developper en 4e et 3e passent à 4. Aucun changement du build.
+
 **Régression unique** prévue avec le workflow V2 inchangé sur le SHA livré. 347 tests conservés, sept ajouts, soit 206 Vitest et 148 Playwright. L’assertion de version du message de contact suit le lot 12. Tests ciblés locaux réussis sur les protections, la notation et l’import, dont quatre parcours Chromium (trois modes sans réseau, deux conflits d’accès aux corrigés et PDF hors ligne). Les simulacres de quota et d’écriture interrompue, fermeture d’onglet pendant restauration, fichiers tronqués, incohérents ou trop volumineux, et mise à jour corrompue relèvent de la suite automatisée. Le rapport de livraison joint le verdict CI au SHA final.
 
 ## Couverture pédagogique 2026–2027
