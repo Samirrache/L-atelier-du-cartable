@@ -1,3 +1,5 @@
+import { analysis } from './pilot.js'
+import { listening } from './listening.js'
 import verbs from './verbs.json' with { type: 'json' }
 
 const nouns = [
@@ -60,6 +62,8 @@ function conjugation(grade, level) {
 }
 
 export function language(id, grade, level) {
+  if (id==='analyse') return analysis(grade,level)
+  if (id==='audio') return listening(grade,level)
   switch (id) {
     case 'conjugaison': return conjugation(grade,level)
     case 'accord': {

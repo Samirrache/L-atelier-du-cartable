@@ -6,10 +6,14 @@ import { conflict } from '../domain/family.js'
 import { sessionKey as key, draftKey, validDraft, validStoredDraft, contextOf } from './drafts.js'
 
 function client(read, write, saveDraft, random, profile) {
+  // L’autorisation ne survit ni à une nouvelle vue ni à un changement de profil.
+  const messages=new WeakMap()
+  const heard=new WeakSet()
   function view(record) {
     if (!record) return null
     if (record.value?.version!==1) throw new DOMException('Version de séance inconnue','VersionError')
     const current = {...sessionView(record.value), revision:record.revision}
+    if (current.question?.notion==='audio') messages.set(current,record.value.questions[record.value.index].data.passage)
     if (record.draft && validDraft(current,record.draft)) {
       current.draft = {fields:[...record.draft.fields],updated:record.draft.updated,...contextOf(record.draft)}
     }
@@ -25,13 +29,18 @@ function client(read, write, saveDraft, random, profile) {
     if (previous?.draft?.updated!==updated) conflict()
     const session = action==='start'
       ? startSession(previous?.value,input,crypto.randomUUID(),random)
-      : transition(previous.value,action,input,current.draft)
+      : transition(previous.value,action,input,current.draft,heard.has(token))
     // Le client voit la question suivante uniquement après validation du stockage.
     const saved = await write(previous?.revision ?? 0,session,updated)
     return view({value:session,revision:saved})
   }
 
   return {
+    listening(token) {
+      const passage=messages.get(token)
+      if (!passage) conflict()
+      return {passage,finish:()=>heard.add(token)}
+    },
     resume: async () => view(await read()),
     async saveDraft(token,fields,updated,{hints,work}={}) {
       const draft = {id:token.id,revision:token.revision,fields,updated,hints,work}

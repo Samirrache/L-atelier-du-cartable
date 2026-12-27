@@ -21,11 +21,10 @@ export function interactiveCatalogue(grade) {
   if (index<=5) add('horloge','Régler une horloge',numbers,[[26],[28],[31],[18],[18],[20]][index],'measures')
   if (index<5) add('pose',index===0?'Addition posée · fin de CP':'Addition posée','addition',[[5],[13],[21],[7],[11]][index])
   if (index<3) add('objets','Manipuler des billes','soustraction')
-  if (index===0) add('trajet','Problème du bus','billes',[9],'problems')
   const labels = {
     fraction:'Fraction d’une quantité · dessin',
     rectangle:'Aire et périmètre · dessin', pythagore:'Théorème de Pythagore · dessin',
     alphabet:'Ordre alphabétique · étiquettes',
   }
-  return [...topics.map(t=>({...t,label:labels[t.id] ?? t.label})), ...additions]
+  return [...topics.filter(t=>!t.activity).map(t=>({...t,label:labels[t.id] ?? t.label})), ...additions, ...topics.filter(t=>t.activity)]
 }

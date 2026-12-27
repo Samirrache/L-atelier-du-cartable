@@ -1,3 +1,4 @@
+import { hasChoices } from '../content/choices.js'
 import { grades } from '../domain/family.js'
 import { subjects, difficulties } from '../content/catalogue.js'
 import { skillOf } from '../content/skills.js'
@@ -5,9 +6,9 @@ import { guided,validWork } from './work.js'
 import { isCorrect } from './answers.js'
 import { modes } from './session.js'
 
-// Les trois familles à choix sont enregistrées avec leurs propositions depuis 5A.
+// Les familles à choix sont enregistrées avec leurs propositions depuis 5A.
 function validChoices({choices,subject,notion,answer},submitted) {
-  if (subject!=='culture' && !['comparaison','graphie'].includes(notion)) return choices===undefined
+  if (!hasChoices({subject,notion})) return choices===undefined
   return Array.isArray(choices) && choices.length>=2 && choices.length<=3 &&
     [...choices].every(c=>typeof c==='string' && c.trim()) && new Set(choices).size===choices.length &&
     choices.includes(answer) && choices.includes(submitted)
@@ -31,7 +32,7 @@ export function projectArchive(s,key) {
     const r=s.responses[index]
     if (!q || !r || q.grade!==grade || typeof q.subject!=='string' || !Object.hasOwn(subjects,q.subject) ||
         q.difficulty!==difficulties[level] || typeof q.notion!=='string' || q.generator!==q.subject+'.'+q.notion ||
-        !validChoices(q,r.answer) ||
+        !validChoices(q,r.answer) || (q.notion==='audio' && r.heard!==true) ||
         !q.notion || typeof q.signature!=='string' || !q.signature ||
         !Number.isFinite(q.points) || q.points<=0 || typeof r.correct!=='boolean' ||
         r.earned!==(r.correct?q.points:0) || typeof r.answer!=='string' ||

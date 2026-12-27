@@ -1,4 +1,4 @@
-import { replayable } from '../engine/replay.js'
+import { replayable,outsideRange } from '../engine/replay.js'
 import { notebook } from '../engine/notebook.js'
 import { projectArchive } from '../engine/progress.js'
 import { sessionView } from '../engine/session.js'
@@ -24,5 +24,6 @@ export async function original(profile,{id,index},revision) {
 export async function readMistake(profile,ref,revision) {
   const archive=await original(profile,ref,revision)
   return {...sessionView(archive).corrections[ref.index],
+    outsideRange:outsideRange(archive.questions[ref.index]),
     replayable:replayable(archive.questions[ref.index],archive.level)}
 }

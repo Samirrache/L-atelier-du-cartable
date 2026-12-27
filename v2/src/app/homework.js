@@ -30,6 +30,7 @@ function card(task) {
   box.append(heading,node('p',names+' · '+grade+' · '+difficulties[level]),
     node('b',topics.map(t=>t.label).join(' · ')),
     node('p',count+' question'+(count>1?'s':'')+(date?' · Date proposée le '+dateText(date):'')))
+  if (notions.includes('audio') && status!=='done') box.append(node('p','Prévoir une voix française locale pour écouter les messages.'))
   if (status==='done') box.append(node('p','Terminé le '+completed.format(completedAt),'task-label'))
   return box
 }

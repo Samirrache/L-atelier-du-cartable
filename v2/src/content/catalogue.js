@@ -1,3 +1,4 @@
+import { pilotNote } from './pilot.js'
 import { grades } from '../domain/family.js'
 
 import { alignment } from './references.js'
@@ -12,7 +13,7 @@ export const difficulties = ['Facile', 'Intermédiaire', 'Difficile']
 export const chapters = {
   numbers: 'Nombres et calculs', problems: 'Problèmes', measures: 'Grandeurs et mesures',
   geometry: 'Géométrie', algebra: 'Calcul littéral', reading: 'Lecture et lexique',
-  grammar: 'Étude de la langue', world: 'Espace et temps', science: 'Sciences',
+  oral: 'Oral', grammar: 'Étude de la langue', world: 'Espace et temps', science: 'Sciences',
 }
 
 const primary = grades.slice(0, 5)
@@ -58,9 +59,10 @@ const definitions = [
   ['conjugaison', 'Conjuguer un verbe', grades.slice(1), 'grammar', 'francais'],
   ['reperes', 'Repères dans le temps et l’espace', grades, 'world', 'culture'],
   ['sciences', 'Observer et comprendre', grades, 'science', 'culture'],
-  ['analyse', 'Analyse grammaticale', grades.slice(1), 'grammar', 'francais', 'à vérifier'],
+  ['analyse', 'Analyse grammaticale', grades, 'grammar', 'francais', 'à vérifier'],
   ['homophones', 'Homophones', grades.slice(1), 'grammar', 'francais', 'à vérifier'],
-  ['audio', 'Compréhension orale', grades, 'reading', 'francais', 'à développer'],
+  ['trajet', 'Problème du bus', grades.slice(0,3), 'problems'],
+  ['audio', 'Compréhension orale', grades, 'oral', 'francais', 'à développer'],
 ]
 
 export function catalogue(grade) {
@@ -68,11 +70,14 @@ export function catalogue(grade) {
   if (index < 0) throw new RangeError('Classe inconnue')
   return definitions.filter(([, , levels]) => levels.includes(grade))
     .map(([id, label, , chapter, subject = 'maths', status = 'disponible']) => {
+      const pilot=pilotNote(id,grade)
+      if (pilot) status='disponible'
       return {
+        ...(id==='trajet' && {activity:true}),
         id, label:grade==='6e' && id==='priorites' ? 'Calculs avec parenthèses' : label,
-        chapter, subject, grade, status, version:['complement','developper'].includes(id)?4:version, year,
+        chapter, subject, grade, status, version:pilot ? (id==='trajet'?2:1) : ['complement','developper'].includes(id)?4:version, year,
         ...alignment(grade,subject,chapter,id,status),
-        origin: id === 'arrondi' ? 'V2' : 'V1 adaptée',
+        origin: (pilot || id === 'arrondi') ? 'V2' : 'V1 adaptée',
       }
     })
 }

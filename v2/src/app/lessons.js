@@ -40,6 +40,28 @@ function illustration(data) {
   return strip
 }
 
+// Manipulation facultative limitée au modèle de la leçon, sans note.
+function counters(total) {
+  const panel=node('div',null,'lesson-counters')
+  const beads=node('div')
+  const status=node('p')
+  status.setAttribute('role','status')
+  let count=total
+  const down=button('Faire descendre',()=>draw(count-1),'cancel')
+  const up=button('Faire monter',()=>draw(count+1),'cancel')
+  function draw(n) {
+    count=n
+    down.disabled=n===0
+    up.disabled=n===30
+    status.textContent=n+(n>1?' enfants dans le bus':' enfant dans le bus')
+    beads.replaceChildren(illustration({dots:[n]}))
+    beads.setAttribute('aria-hidden','true')
+  }
+  draw(total)
+  panel.append(status,beads,down,up,button('Recommencer',()=>draw(total),'cancel'))
+  return panel
+}
+
 function article(topic) {
   const {rule,example,diagram,steps,caution,summary,version}=lessonFor(topic)
   const card=node('article',null,'lesson-card panel')
@@ -47,6 +69,7 @@ function article(topic) {
   title.tabIndex=-1
   const model=node('div',null,'model')
   model.append(node('h4','Un exemple'),node('p',example),illustration(diagram))
+  if (topic.id==='trajet' && topic.grade==='CP') model.append(counters(Number(diagram[0])))
   const method=node('ol')
   for(const step of steps) method.append(node('li',step))
   const memo=node('div',null,'memo')

@@ -42,6 +42,8 @@ const hints = {
   horloge:['Distingue la petite et la grande aiguille.', 'La petite indique les heures, la grande les minutes.', 'Un tour de la grande aiguille dure une heure. Compte de cinq en cinq à partir du 12 pour repérer les minutes.'],
   pose:['Repère la colonne des unités.', 'On additionne les chiffres de même rang, de droite à gauche.', 'Écris les unités de chaque somme en bas. Reporte les dizaines de cette somme dans la colonne suivante.'],
   objets:['Observe le sac de départ.', 'Enlever des billes réduit la collection.', 'Touche une bille par objet retiré. Compte ensuite celles qui restent dans le sac.'],
+  analyse:['Relis la phrase à voix haute.','Pour trouver le verbe, raconte la scène demain. Pour le sujet, cherche de qui on parle.','Cherche le nom de l’animal et le petit mot qui va avec lui. Regarde aussi ce qui complète la phrase.'],
+  audio:['Écoute à nouveau le message.','Imagine la scène dans ta tête. Qui fait quoi ?','Redis à ta manière ce qui arrive au début, puis à la fin. Compare avec les choix.'],
   trajet:['Que se passe-t-il en premier ?', 'Quand on descend, le nombre diminue. Quand on monte, il augmente.', 'Trouve le nombre après la descente. Repars de ce nombre pour la montée.'],
 }
 
@@ -50,6 +52,13 @@ export function hintsFor(view) {
   const {notion,prompt} = view.question
   if (notion==='relatifs' && prompt.includes('×')) return ['Observe les signes des facteurs.',
     'Un produit de deux facteurs de même signe est positif.', 'Multiplie les distances à zéro puis vérifie le signe du produit.']
+  if (notion==='analyse' && view.grade==='CP') {
+    if (prompt.includes('deuxième phrase')) return ['De quel animal parle-t-on ?',
+      'Le pronom remplace le groupe qui nomme cet animal. L’adjectif le décrit.',
+      'Redis la deuxième phrase avec le nom de l’animal. Quel mot change ? Lequel dit comment il est ?']
+    return ['Relis toute la phrase.', 'Le nom désigne un animal. Le déterminant accompagne son nom.',
+      'Raconte la scène demain. Le mot qui change est le verbe. Compare avec les deux autres mots.']
+  }
   const result = [...hints[notion]]
   if (notion==='ordre' && !prompt.includes('-')) result[2]='Compare deux voisins à la fois. Si le premier est plus grand, échange-les.'
   if (notion==='horloge' && view.grade==='CP' && prompt.includes('«')) result[0]='Retrouve le mot entre guillemets. Lis l’heure de cette activité.'

@@ -81,7 +81,24 @@ export function listen(label,passages,compact=false) {
   return trigger
 }
 
-function open(trigger,queue) {
+// Le récit privé est distinct du texte de la consigne. Il ne devient
+// visible que dans le corrigé, après la fin autorisée par le mode.
+export function listenStory(passage,onFinish) {
+  const trigger=button('Écouter le message',()=>{
+    stopReading()
+    if (!visible(trigger) || !settings) return
+    const queue=fragments(passage).map(words=>({element:trigger,text:trigger.innerText,words}))
+    if (queue.length) open(trigger,queue,onFinish)
+  },'listen')
+  const icon=node('img')
+  icon.src='/icons/speaker.svg'
+  icon.alt=''
+  trigger.prepend(icon)
+  trigger.setAttribute('aria-expanded','false')
+  return trigger
+}
+
+function open(trigger,queue,onFinish) {
   const panel=node('div',null,'speech-panel')
   panel.setAttribute('role','group')
   panel.setAttribute('aria-label','Lecture vocale')
@@ -156,7 +173,8 @@ function open(trigger,queue) {
     if (!chosen || (current && (!current.voice || voiceId(current.voice)!==choice.value))) halt()
     if (!current) {
       play.textContent='Lire'
-      status.textContent=!chosen?unavailable:waiting?'Préparation…':'Choisis Lire pour écouter.'
+      const fallback=onFinish ? 'Aucune voix française locale disponible. Installe une voix française hors connexion ou fais une pause. Sur papier, un adulte peut lire le message du corrigé sans le montrer. Aucun résultat oral ne sera enregistré sur papier.' : unavailable
+      status.textContent=!chosen?fallback:waiting?'Préparation…':'Choisis Lire pour écouter.'
     }
   }
   function failed() {
@@ -189,14 +207,17 @@ function open(trigger,queue) {
       if (current===speech && e.name==='word' && e.charIndex>=0 && start+e.charIndex<words.length)
         offset=start+e.charIndex
     }
+    let started=false
     speech.onstart=()=>{
       if (current!==speech) return
       if (!available()) return close()
+      started=true
       element.classList.add('speaking')
     }
     speech.onerror=()=>{if (current===speech) failed()}
     speech.onend=()=>{
       if (current!==speech) return
+      if (onFinish && (!started || !available() || document.hidden)) return failed()
       clearTimeout(timer)
       current=null
       element.classList.remove('speaking')
@@ -208,6 +229,7 @@ function open(trigger,queue) {
         index=0
         play.textContent='Réécouter'
         status.textContent='Lecture terminée.'
+        onFinish?.()
       }
     }
     timer=setTimeout(()=>{if (current===speech) failed()},60000)

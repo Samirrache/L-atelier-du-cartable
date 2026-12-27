@@ -75,7 +75,7 @@ export function paginate(questions, options, measure) {
     start()
     const top=y
     questions.forEach((question,i) => {
-      const prompts = lines(question.prompt,limit,size,true)
+      const prompts = lines(question.notion==='audio'?'Un adulte lit le message du corrigé sans le montrer. '+question.prompt:question.prompt,limit,size,true)
       const details = answers ? lines(question.answer+' — '+question.explanation,544-left,size,false) : []
       const steps = ['problem','ordering'].includes(question.type) ||
         ['equation','pythagore','division','proportion','remise','monnaie','somme','developper'].includes(question.notion)

@@ -1,3 +1,4 @@
+import { journeys } from '../content/pilot.js'
 import { maths } from './maths.js'
 import { grades } from '../domain/family.js'
 
@@ -112,17 +113,7 @@ export function activities(topic,level) {
         '. Combien de billes restent dans le sac ?',n-remove,
         'On enlève les billes écartées : '+n+' − '+remove+' = '+(n-remove)+'.')
     })
-    case 'trajet': return list(48,i=>{
-      const start = [5,11,31][level]+i%5
-      const out = 1+Math.floor(i/5)%(start-1)
-      const enter = 2+Math.floor(i/10)+level
-      const left = start-out
-      return row('problem',{start,out,enter},'Un bus transporte '+start+' enfants. À l’arrêt, '+
-        (out===1?'un enfant descend':out+' enfants descendent')+', puis '+enter+
-        ' enfants montent. Combien d’enfants sont maintenant dans le bus ?', (left+enter)+' enfants',
-        'Après la descente : '+start+' − '+out+' = '+left+'. Après la montée : '+left+' + '+enter+
-        ' = '+(left+enter)+'. Le bus transporte maintenant '+(left+enter)+' enfants.')
-    })
+    case 'trajet': return journeys(grade,level)
     default: throw new RangeError('Activité inconnue')
   }
 }

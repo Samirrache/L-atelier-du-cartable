@@ -1,5 +1,5 @@
 import { initRewards,congratulate } from './rewards.js'
-import { listen } from './speech.js'
+import { listen,listenStory } from './speech.js'
 import { initLibrary,reading } from './lessons.js'
 import { initSuggestions } from './suggestions.js'
 import { bindDraft } from './drafts.js'
@@ -45,7 +45,7 @@ function option(type, value, label) {
 function refreshTopics() {
   const topics = interactiveCatalogue(grade.value).filter(t=>t.status==='disponible' &&
     (subject.value==='all' || t.subject===subject.value))
-  const items = topics.map(t=>option('checkbox',t.id,t.label))
+  const items = topics.map(t=>option('checkbox',t.id,t.label+(t.id==='audio'?' · voix française locale nécessaire':'')))
   items[0].querySelector('input').checked = true
   el('session-topics').replaceChildren(...items)
 }
@@ -61,7 +61,7 @@ function progress(view) {
   return block
 }
 
-function responseForm(view, submit) {
+function responseForm(view, story, submit) {
   const {question} = view
   const form = node('form')
   form.autocomplete = 'off'
@@ -72,11 +72,24 @@ function responseForm(view, submit) {
   form.append(listen('Écouter l’énoncé',()=>[prompt,
     ...form.querySelectorAll('.workshop > p:not([role]), .work-instruction, #answer-format, fieldset legend, fieldset label > span')
   ]),prompt)
+  const validate=node('button','Valider ma réponse','action')
   const custom = exercise(form,view)
   if (question.choices) {
     const answers = node('fieldset')
     answers.append(node('legend','Choisis ta réponse'))
     for (const choice of question.choices) answers.append(option('radio',choice,choice))
+    if (story) {
+      validate.disabled=answers.hidden=true
+      const confirm=button('J’ai entendu le message',()=>{
+        story.finish()
+        validate.disabled=answers.hidden=false
+        confirm.hidden=true
+        (answers.querySelector('input:checked') ?? answers.querySelector('input')).focus()
+      },'cancel')
+      confirm.hidden=true
+      form.append(node('p','Écoute tout le message. Si tu n’entends rien, vérifie le son et réessaie.'),
+        listenStory(story.passage,()=>{ if (answers.hidden) confirm.hidden=false }),confirm)
+    }
     form.append(answers)
   } else if (question.notion==='division') {
     const fields = node('div',null,'field-grid')
@@ -102,10 +115,11 @@ function responseForm(view, submit) {
       form.append(format)
     }
   }
-  form.append(node('button','Valider ma réponse','action'))
+  form.append(validate)
   assistance(form,view)
   form.onsubmit = event => {
     event.preventDefault()
+    if (validate.disabled) return
     submit(new FormData(form).getAll('answer').join(' ; '))
   }
   return form
@@ -320,7 +334,8 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
     } else {
       const question = view.question
       panel.append(node('p',subjects[question.subject]+' · '+question.difficulty+' · Question '+view.presented))
-      panel.append(responseForm(view,answer=>{
+      const story=question.notion==='audio'?client.listening(view):null
+      panel.append(responseForm(view,story,answer=>{
         if (!answer && question.notion==='ordre') return message('Échange deux étiquettes pour commencer ton classement.')
         if (!answer && question.notion==='droite') return message('Choisis une graduation de A à E.')
         try { responseText(answer) }

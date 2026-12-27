@@ -1,5 +1,5 @@
 import { interactiveCatalogue } from '../content/activities.js'
-import { replayable } from './replay.js'
+import { replayable,outsideRange } from './replay.js'
 import { illustrate } from './activities.js'
 import { guided } from './work.js'
 import { generate } from './sheet.js'
@@ -43,7 +43,7 @@ export function startRetry(previous,archive,index,kind,id,random) {
       !['same','similar'].includes(kind)) throw new TypeError('Reprise invalide')
   const {grade,level}=archive
   const q=archive.questions[index]
-  if (!replayable(q,level)) throw new TypeError('Support incompatible')
+  if (!replayable(q,level) || (kind==='same' && outsideRange(q))) throw new TypeError('Support incompatible')
   const options={grade,level,mode:'learning',notions:[q.notion],count:1}
   const retry={origin:archive.id,index,kind}
   if (kind==='similar') {
@@ -114,7 +114,7 @@ function mark(session, input, draft) {
   }
 }
 
-export function transition(previous, action, input, draft) {
+export function transition(previous, action, input, draft, heard=false) {
   if (!previous || !['question','feedback'].includes(previous.status)) {
     throw new DOMException('Séance inactive','InvalidStateError')
   }
@@ -124,7 +124,12 @@ export function transition(previous, action, input, draft) {
     return {id:previous.id, version:previous.version, status:'abandoned', history:previous.history}
   }
   const session = {...previous, history:{...previous.history}, responses:[...previous.responses]}
-  if (action==='answer' && session.status==='question') mark(session,input,draft)
+  if (action==='answer' && session.status==='question') {
+    const oral=session.questions[session.index].notion==='audio'
+    if (oral && heard!==true) throw new TypeError('Écoute nécessaire')
+    mark(session,input,draft)
+    if (oral) session.responses.at(-1).heard=true
+  }
   else if (action==='next' && session.status==='feedback') nextQuestion(session)
   else throw new DOMException('Étape inattendue','InvalidStateError')
   return session

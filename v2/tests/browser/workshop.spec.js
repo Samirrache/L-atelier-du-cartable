@@ -1,3 +1,4 @@
+import { start } from './start.js'
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { create } from './family.js'
@@ -9,20 +10,6 @@ const text = page=>prompt(page).innerText()
 const input = page=>page.locator(stage+'[name=answer]')
 const submit = page=>click(page,'Valider ma réponse')
 const resume = page=>click(page,'Reprendre la séance')
-
-async function start(page,mode,grade,topics,level=1) {
-  await page.goto(mode==='assessment'?'/#evaluation':'/#entrainement')
-  await expect(page.locator('#session-setup')).toBeVisible()
-  if (mode!=='assessment') await page.locator('#session-modes [value='+mode+']').check()
-  await page.selectOption('#session-grade',grade)
-  await page.selectOption('#session-subject','all')
-  await page.selectOption('#session-level',String(level))
-  await page.locator('#session-topics input:checked').first().uncheck()
-  for (const id of topics) await page.locator('#session-topics [value='+id+']').check()
-  await page.fill('#session-count',String(topics.length))
-  await page.click('#session-setup button')
-  await expect(prompt(page)).toBeFocused()
-}
 
 async function restore(page) {
   const values = ()=>page.locator(stage+'form').evaluate(form=>Array.from(new FormData(form)))

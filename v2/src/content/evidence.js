@@ -1,3 +1,4 @@
+import { pilotNote } from './pilot.js'
 // Notes éditoriales sur les exercices, distinctes des textes officiels.
 // Les pages sont comptées dans les PDF, couverture comprise. La première
 // entrée désigne l’ancrage, les suivantes les acquis ou limites utiles.
@@ -191,7 +192,7 @@ function culture(grade, id) {
 }
 
 export function evidence(grade, subject, id, source) {
-  const note = subject==='culture' ? culture(grade,id) : (subject==='maths'?maths:francais)[grade][id]
+  const note = pilotNote(id,grade) ?? (subject==='culture' ? culture(grade,id) : (subject==='maths'?maths:francais)[grade][id])
   if (!note) throw new RangeError('Fiche documentaire manquante pour '+grade+' / '+id)
   const document = source==='cycles' ? 'old' : subject[0]+source.slice(-1)
   return {document,...note}

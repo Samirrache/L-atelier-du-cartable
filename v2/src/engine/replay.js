@@ -1,3 +1,4 @@
+import { journeys } from '../content/pilot.js'
 import { illustrate } from './activities.js'
 import { isCorrect } from './answers.js'
 import { interactiveCatalogue } from '../content/activities.js'
@@ -5,11 +6,22 @@ import { bank } from './sheet.js'
 
 // L’archive reste consultable même si le support n’est plus jouable.
 // Vérifier les dimensions et les données AVANT de créer une séance active.
+export function outsideRange(q) {
+  return q.notion==='trajet' && q.grade==='CP' && q.data?.start>30
+}
+
 export function replayable(q,level,cache) {
   try {
     const topic=interactiveCatalogue(q.grade).find(t=>t.id===q.notion &&
       t.subject===q.subject && t.status==='disponible')
     if (!topic || !isCorrect(q,q.answer)) return false
+    if (q.notion==='trajet' && q.version===1 && q.grade==='CP') {
+      return !q.visual && journeys('CP',level,true).some(row=>row.prompt===q.prompt &&
+        row.answer===q.answer && row.explanation===q.explanation &&
+        JSON.stringify(row.data)===JSON.stringify(q.data) && q.signature===JSON.stringify(['trajet',row.key]))
+    }
+    if (['analyse','audio'].includes(q.notion) &&
+        (!Array.isArray(q.choices) || q.choices.length!==3 || !q.data.options.every(c=>q.choices.includes(c)))) return false
     // En 6C les douze réglages directs du CP ont été regroupés au palier 0.
     const oldClock=q.notion==='horloge' && q.grade==='CP' && q.version===1
     const tier=oldClock?0:level

@@ -72,7 +72,15 @@ function index(random, length) {
   return Math.floor(value*length)
 }
 
+export function hasChoices({subject,notion}) {
+  return subject==='culture' || ['graphie','comparaison','analyse','audio'].includes(notion)
+}
+
 export function choicesFor(question, random) {
+  if (['analyse','audio'].includes(question.notion)) {
+    const pool=[...question.data.options]
+    return Array.from({length:pool.length},()=>pool.splice(index(random,pool.length),1)[0])
+  }
   if (question.notion==='graphie') return [...question.data.options]
   if (question.notion==='comparaison') return ['<','>']
   if (question.subject!=='culture') return undefined

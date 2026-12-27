@@ -90,7 +90,7 @@ function entry(item,profile,child,request) {
       reading(body,item.grade,item.notion)
       const start=kind=>request({id:child.id,revision:child.revision,retry:ref,kind})
       body.append(node('p','Tu peux t’exercer sans changer tes notes.'),
-        button('Refaire cet exercice',()=>start('same')))
+        q.outsideRange?node('p','Le nouveau trajet utilise des nombres jusqu’à 30.'):button('Refaire cet exercice',()=>start('same')))
       if (hasVariant(item)) body.append(button('Essayer un exercice similaire',()=>start('similar'),'cancel'))
     } catch (error) {
       if (detail.isConnected) body.textContent=storageMessage(error)

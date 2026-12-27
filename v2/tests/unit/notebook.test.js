@@ -92,14 +92,14 @@ test('catégorie observable et prudence quand la cause est inconnue',()=>{
   }
 })
 
-test('519 banques · reprise exacte et variante de même classe, notion et difficulté sans divulgation',()=>{
+test('543 banques · reprise exacte et variante de même classe, notion et difficulté sans divulgation',()=>{
   let total=0
   for (const grade of grades) for (const topic of interactiveCatalogue(grade).filter(t=>t.status==='disponible')) {
     for (let level=0;level<3;level++) {
       const opts={...config,grade,level,mode:modes[total%3],notions:[topic.id]}
       const s=startSession(null,opts,'original',seeded(++total))
       const q=s.questions[0]
-      const archive=transition(s,'answer',q.choices?.find(c=>c!==q.answer) ?? '?')
+      const archive=transition(s,'answer',q.choices?.find(c=>c!==q.answer) ?? '?',undefined,q.notion==='audio')
       const copy=structuredClone(archive)
       const ref=book(projectArchive(archive,'session-original'))[0]
       expect(hasVariant(ref)).toBe(true)
@@ -112,14 +112,14 @@ test('519 banques · reprise exacte et variante de même classe, notion et diffi
       expect(other).toMatchObject({grade,notion:q.notion,difficulty:q.difficulty})
       for (const r of [exact,variant]) {
         expect(sessionView(r).question).not.toHaveProperty('answer')
-        const done=transition(r,'answer',r.questions[0].answer)
+        const done=transition(r,'answer',r.questions[0].answer,undefined,q.notion==='audio')
         expect(done.score.earned).toBe(1)
         expect(projectArchive(done,'session-'+r.id)).toBeNull()
       }
       expect(archive).toEqual(copy)
     }
   }
-  expect(total).toBe(519)
+  expect(total).toBe(543)
 },30000)
 
 test('trois modes · échec validé archivé, correction disponible et référence exacte',async()=>{

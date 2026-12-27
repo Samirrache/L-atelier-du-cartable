@@ -11,6 +11,9 @@ function verify(q,l) {
   const nums=answer.match(/-?\d+/g)?.map(Number)
   const near=(a,b)=>Math.abs(a-b)<1e-8
   switch(q.notion){
+    case 'trajet': return n+d.out===d.start+d.enter
+    case 'analyse': return d.options.includes(answer) && q.prompt.includes(answer)
+    case 'audio': return d.options.includes(answer) && q.explanation.includes(d.passage)
     case 'addition': case 'billes': return n-b===a
     case 'soustraction': return n>=0 && n+b===d.n
     case 'complement': return n+d.start===d.target
@@ -70,7 +73,7 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
     }
   }
   console.log(counts)
-  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(34136)
+  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(34730)
 })
 test('banque épuisée et historique déséquilibré, sans doublons évitables',()=>{
   const opts={grade:'CP',level:0,notions:['sciences'],count:100}

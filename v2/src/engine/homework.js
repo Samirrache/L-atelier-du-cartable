@@ -1,3 +1,4 @@
+import { hasChoices } from '../content/choices.js'
 import { grades } from '../domain/family.js'
 import { interactiveCatalogue } from '../content/activities.js'
 import { difficulties } from '../content/catalogue.js'
@@ -48,10 +49,10 @@ export function resumeHomework(session,history,first,input,cache) {
     (!first || (index===0 && status==='question')) &&
     (status==='question' || (status==='feedback' && plan.mode==='learning' && index<plan.count-1)) &&
     Array.isArray(responses) && responses.length===index+Number(status==='feedback') &&
-    [...responses].every(r=>r && typeof r.correct==='boolean' && typeof r.answer==='string' && r.earned===Number(r.correct)) &&
+    [...responses].every((r,i)=>r && (questions[i]?.notion!=='audio' || r.heard===true) && typeof r.correct==='boolean' && typeof r.answer==='string' && r.earned===Number(r.correct)) &&
     [...questions].every(q=>q && q.grade===plan.grade && plan.notions.includes(q.notion) &&
       q.points===1 && q.generator===q.subject+'.'+q.notion && q.difficulty===difficulties[plan.level] &&
-      (q.subject==='culture' || ['graphie','comparaison'].includes(q.notion)
+      (hasChoices(q)
         ? Array.isArray(q.choices) && q.choices.includes(q.answer) && new Set(q.choices).size>=2
         : q.choices===undefined) && replayable(q,plan.level,cache))
   if (!valid) throw new DOMException('Devoir incompatible','VersionError')

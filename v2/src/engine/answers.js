@@ -47,6 +47,7 @@ function french({notion, data}, text, expected) {
     }
     case 'accord': return text===expected || text===data.noun+' '+expected
     case 'alphabet': return text.split(/[, ;]+/).join(', ')===expected
+    case 'analyse': case 'audio': return text===expected
     case 'graphie': return text===expected || text===data.masked.replace('…',expected)
     default: throw new RangeError('Correction indisponible')
   }

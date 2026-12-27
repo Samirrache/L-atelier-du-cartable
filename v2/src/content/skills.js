@@ -1,6 +1,8 @@
 // Regroupements descriptifs internes à l’application. Les acquis restent
 // estimés par notion et palier, jamais extrapolés à la compétence entière.
 export const skills = {
+  syntax:['Repérer les mots et les groupes','analyse'],
+  listening:['Comprendre un message entendu','audio'],
   calculate:['Calculer avec les entiers','addition','soustraction','complement','produit','double','division','pose'],
   represent:['Lire, ordonner et représenter les nombres','comparaison','suite','decomposition','ordre','droite'],
   connect:['Relier calculs et résultats','associer'],

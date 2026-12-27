@@ -1,3 +1,4 @@
+import { hasChoices } from '../content/choices.js'
 import { grades,identity } from '../domain/family.js'
 import { assignment,resumeHomework } from '../engine/homework.js'
 import { projectArchive } from '../engine/progress.js'
@@ -92,7 +93,7 @@ function session(s,archiveKey,cache) {
     (s.status!=='feedback' || s.mode==='learning' && s.index<s.questions.length-1) &&
     s.responses.length===s.index+Number(s.status!=='question'))
   for (const [i,q] of s.questions.entries()) {
-    const multiple=q.subject==='culture' || ['comparaison','graphie'].includes(q.notion)
+    const multiple=hasChoices(q)
     requireData(q.generator===q.subject+'.'+q.notion && q.difficulty===difficulties[s.level] && q.points===1 && q.grade===s.grade && s.notions.includes(q.notion) &&
       text(q.answer) && text(q.prompt) && text(q.explanation) && text(q.signature) && positive(q.version) &&
       (multiple ? list(q.choices,3,2) && q.choices.every(text) && new Set(q.choices).size===q.choices.length &&
@@ -104,7 +105,7 @@ function session(s,archiveKey,cache) {
       const r=s.responses[i]
       const view={mode:s.mode,question:q}
       if (i<s.responses.length) requireData(typeof r.correct==='boolean' && isCorrect(q,r.answer)===r.correct &&
-        (!multiple || q.choices.includes(r.answer)) &&
+        (q.notion!=='audio' || r.heard===true) && (!multiple || q.choices.includes(r.answer)) &&
         (r.hints===undefined || integer(r.hints) && r.hints<=3) &&
         (r.steps===undefined || guided(view) && validWork(view,r.steps)) &&
         r.earned===Number(r.correct) && !(s.mode==='assessment' && (r.hints || r.steps)))

@@ -29,7 +29,7 @@ function calculate(expression) {
   return expression.includes('−')?a-b:a+b
 }
 
-test('recalcul indépendant des 5 176 entrées ajoutées, unités et bornes',()=>{
+test('recalcul indépendant des 5 464 entrées ajoutées, unités et bornes',()=>{
   const answers = new Map(), counts = {}
   for (const topic of additions) for (const level of levels) {
     assert(topic.pages.length && topic.reference && topic.review)
@@ -43,7 +43,7 @@ test('recalcul indépendant des 5 176 entrées ajoutées, unités et bornes',()=
       assert(!isCorrect(q,answer+' !'))
       switch(q.notion) {
         case 'trajet':
-          assert(x>=y && x-y+z<=100)
+          assert(x>y && [x,y,z,x-y,x-y+z].every(n=>n>0 && n<=(q.grade==='CP'?30:100)))
           assert.equal(answer,(x-y+z)+' enfants')
           assert(!isCorrect(q,(x-y+z)+' €'))
           break
@@ -87,11 +87,11 @@ test('recalcul indépendant des 5 176 entrées ajoutées, unités et bornes',()=
       }
     }
   }
-  expect(counts).toEqual({associer:1378,ordre:792,droite:792,horloge:1044,pose:747,objets:279,trajet:144})
-  expect(answers.size).toBe(2603)
+  expect(counts).toEqual({associer:1378,ordre:792,droite:792,horloge:1044,pose:747,objets:279,trajet:432})
+  expect(answers.size).toBe(2891)
 })
 
-test('519 banques, trois modes, projection, trois indices distincts ou aucune aide', {timeout:30000},()=>{
+test('543 banques, trois modes, projection, trois indices distincts ou aucune aide', {timeout:30000},()=>{
   let total = 0
   for (const {grade,id} of topics) for (const level of levels) {
     let baseline
@@ -108,13 +108,13 @@ test('519 banques, trois modes, projection, trois indices distincts ou aucune ai
       if (id==='associer') assert.deepEqual(view.question.visual.options.toSorted(),q.answer.split(' ; ').toSorted())
       if (id==='ordre') assert.notEqual(view.question.visual.items.join(' ; '),q.answer)
       if (id==='fraction') assert.equal(q.visual.filled*q.data.total,q.visual.parts*Number(q.answer))
-      const final = sessionView(transition(session,'answer',q.answer))
+      const final = sessionView(transition(session,'answer',q.answer,undefined,id==='audio'))
       assert.equal(final.score.earned,1)
       if (mode==='assessment') assert.equal(final.score.outOf20,20)
       total++
     }
   }
-  expect(total).toBe(1557)
+  expect(total).toBe(1629)
 })
 
 test('épuisement borné, reprise après sérialisation des nouveaux supports',()=>{
