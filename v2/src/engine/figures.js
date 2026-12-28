@@ -1,9 +1,12 @@
+import { spaceDrawing } from './space-drawing.js'
+
 // Géométrie commune aux séances et au papier. Les coordonnées sont en points
 // de dessin, jamais en centimètres physiques. Les cotes font foi.
 export function drawing(spec) {
   const unavailable={items:[],alt:'Schéma indisponible'}
   if (!Array.isArray(spec)) return unavailable
   const [kind,a,b,c,d]=spec
+  if (typeof kind==='string' && kind.startsWith('m3-')) return spaceDrawing(spec)
   if (kind==='bars' && (![a,b,c].every(Number.isSafeInteger) || c<=0 || Math.min(a,b)<0 || Math.max(a,b)>6*c)) return unavailable
   if (kind==='stacks' && (!Array.isArray(a) || a.length>4 || !a.every(h=>Number.isInteger(h) && h>0 && h<=4))) return unavailable
   if (kind==='shape' && (!Number.isInteger(a) || a<0 || a>5)) return unavailable

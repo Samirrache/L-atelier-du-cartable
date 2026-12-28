@@ -89,13 +89,14 @@ export function workshopArticle(grade,task) {
   criteria.append(...task.review.map(criterion=>node('li',criterion)))
   article.append(node('h4','Repères pour la relecture'),criteria,
     node('p','Observation et retour de l’adulte, sans note automatique.'))
-  cue.before(listen('Écouter la consigne',()=>[title,cue]))
-  if (!task.privateModel) model.append(listen('Écouter le support',()=>lines))
+  if (!task.physical) {
+    cue.before(listen('Écouter la consigne',()=>[title,cue]))
+    if (!task.privateModel) model.append(listen('Écouter le support',()=>lines))
+  }
   return article
 }
 
-export function workshopMenu(parent,grade,show) {
-  const tasks=literacyWorkshops(grade)
+export function workshopMenu(parent,grade,show,tasks=literacyWorkshops(grade)) {
   if (!tasks.length) return
   const group=node('section',null,'chapter literacy-workshops')
   group.append(node('h3','Ateliers avec un adulte'))

@@ -3,6 +3,7 @@ import { frenchStudy } from '../content/french-cycle.js'
 import { spaceTopic } from '../content/space.js'
 import { cycleTopic } from '../content/numbers2.js'
 import { numberTopic } from '../content/numbers3.js'
+import { spaceTopic3 } from '../content/space3.js'
 // Les valeurs attendues proviennent du générateur partagé avec les fiches.
 // Aucun calcul ni code saisi par l’élève n’est exécuté.
 const normalize = value => value.normalize('NFC').trim().replace(/\s+/gu, ' ')
@@ -40,6 +41,37 @@ const unitNames = {
   m:['m','mètre','mètres'], g:['g','gramme','grammes'], min:['min','minute','minutes'],
   h:['h','heure','heures'], '°':['°','degré','degrés'], billes:['bille','billes'], enfants:['enfant','enfants'],
   '%':['%','pour cent'],
+}
+const measureNames = {
+  km:'kilomètre',hm:'hectomètre',dam:'décamètre',m:'mètre',dm:'décimètre',cm:'centimètre',mm:'millimètre',
+  t:'tonne',kg:'kilogramme',hg:'hectogramme',dag:'décagramme',g:'gramme',dg:'décigramme',cg:'centigramme',mg:'milligramme',
+  hl:'hectolitre',dal:'décalitre',l:'litre',dl:'décilitre',cl:'centilitre',ml:'millilitre',
+  s:'seconde',min:'minute',h:'heure','°':'degré',
+}
+
+function measureHours(text) {
+  const hms=text.match(/^(\d{1,2})\s*(?:h\s*|:\s*)(\d{1,2})(?:(?:\s*min(?:utes?)?\s*|\s*:\s*)(\d{1,2})\s*s?)?\s*(?:min)?$/)
+  if (!hms) return null
+  const h=Number(hms[1]),m=Number(hms[2]),s=hms[3]===undefined?null:Number(hms[3])
+  return h<24 && m<60 && (s===null || s<60) ? [h,m,s].join(':') : null
+}
+function measureAnswer({format,unit},text,expected,notion) {
+  if(format==='time') {
+    const time=measureHours(text)
+    return time!==null && time===measureHours(expected)
+  }
+  if(!unit) return numberAnswer({format},text,expected,notion)
+  const symbol=unit.toLocaleLowerCase('fr')
+  const aliases=[symbol]
+  const name=measureNames[symbol]
+  if(name) aliases.push(name,name+'s')
+  if(/[²³]$/.test(symbol)){
+    const suffix=symbol.endsWith('²')?'carré':'cube', base=measureNames[symbol.slice(0,-1)]
+    const digit=suffix==='carré'?'2':'3'
+    aliases.push(symbol.slice(0,-1)+digit,symbol.slice(0,-1)+'^'+digit,base+' '+suffix,base+'s '+suffix+'s')
+  }
+  const suffix=aliases.find(label=>text.endsWith(label) && /\d$/.test(text.slice(0,-label.length).trim()))
+  return numberAnswer({format},suffix?text.slice(0,-suffix.length).trim():text,expected,notion)
 }
 
 function quantity(text, expected, notion) {
@@ -127,6 +159,7 @@ export function isCorrect(question, input) {
   const text = normalize(responseText(input))
   const expected = normalize(question.answer)
   if (numberTopic(question.notion)) return numberAnswer(question.data,text,expected,question.notion)
+  if (spaceTopic3(question.notion)) return measureAnswer(question.data,text,expected,question.notion)
   if (frenchStudy(question.notion) || literacyTopic(question.notion)) {
     const {data}=question
     const variants=[question.answer,...(data?.variants??[])]

@@ -2,9 +2,10 @@ import { frenchTopics } from './french-cycle.js'
 import { spaceTopics } from './space.js'
 import { topics2 } from './numbers2.js'
 import { topics3 } from './numbers3.js'
+import { spaceTopics3 } from './space3.js'
 // Regroupements descriptifs internes à l’application. Les acquis restent
 // estimés par notion et palier, jamais extrapolés à la compétence entière.
-const extra=skill=>[...topics2,...spaceTopics,...topics3].filter(t=>t.skill===skill).map(t=>t.id)
+const extra=skill=>[...topics2,...spaceTopics,...topics3,...spaceTopics3].filter(t=>t.skill===skill).map(t=>t.id)
 export const skills = {
   syntax:['Repérer les mots et les groupes','analyse','classemot','groupesphrase','phraseordre','formestypes'],
   listening:['Comprendre un message entendu','audio','consignesentendues','textesentendus'],

@@ -4,13 +4,14 @@ import { spaceTopic } from './space.js'
 import { cycleTopic } from './numbers2.js'
 import { lesson2 } from './lessons2.js'
 import { numberTopic, lesson3 } from './numbers3.js'
+import { spaceTopic3, spaceLesson3 } from './space3.js'
 import { interactiveCatalogue } from './activities.js'
 import { grades } from '../domain/family.js'
 
 // Les rattachements, le document et les pages restent ceux du catalogue.
 // Les exemples rédigés ici sont fixes et ne consomment aucune question.
 export function library(grade) {
-  return interactiveCatalogue(grade).filter(t=>t.status==='disponible' && (literacyTopic(t.id) || frenchTopic(t.id) || spaceTopic(t.id) || cycleTopic(t.id) || numberTopic(t.id) || Object.hasOwn(cards,t.id)))
+  return interactiveCatalogue(grade).filter(t=>t.status==='disponible' && (literacyTopic(t.id) || frenchTopic(t.id) || spaceTopic(t.id) || cycleTopic(t.id) || numberTopic(t.id) || spaceTopic3(t.id) || Object.hasOwn(cards,t.id)))
 }
 
 function lesson(rule,example,diagram,steps,caution,summary) {
@@ -27,6 +28,7 @@ export function lessonFor(topic) {
     ...lesson(t.rule,t.example,[t.diagram],[t.first,t.next],t.caution,t.adult)}
   if (cycleTopic(topic.id)?.classes.includes(topic.grade)) return {version:1,topic,...lesson2(topic.id,index)}
   if (numberTopic(topic.id)?.classes.includes(topic.grade)) return {version:1,topic,...lesson3(topic.id,topic.grade)}
+  if (spaceTopic3(topic.id)?.classes.includes(topic.grade)) return {version:1,topic,...spaceLesson3(topic.id)}
   if (index<0 || !Object.hasOwn(cards,topic.id)) return null
   return {version:1,topic,...cards[topic.id](index)}
 }

@@ -152,7 +152,7 @@ for (const grade of classes) {
   const lessons = new Set(library(grade).map(topic => topic.id))
   const homework = new Set(available(grade).map(topic => topic.id))
   // Inventaire du jalon 13C.0, avant la création des banques 13C.1.
-  const topics = interactiveCatalogue(grade).filter(topic => !topic.numberIds)
+  const topics = interactiveCatalogue(grade).filter(topic => !topic.numberIds && !topic.measureIds)
   const active = new Map(topics.filter(topic => topic.status === 'disponible').map(topic => [topic.id, topic]))
   const gradeStats = { grade, school: 0, culture: 0, banks: 0, entries: 0, cultureEntries: 0, schoolPaper: 0, schoolLessons: 0, schoolHomework: 0 }
   activeByGrade.set(grade, active)

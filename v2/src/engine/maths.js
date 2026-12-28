@@ -3,6 +3,8 @@ import { spaceBank } from './space.js'
 import { cycleTopic } from '../content/numbers2.js'
 import { numberTopic } from '../content/numbers3.js'
 import { numbers3 } from './numbers3.js'
+import { spaceTopic3 } from '../content/space3.js'
+import { geometry3 } from './space3.js'
 import { numbers2 } from './numbers2.js'
 // Les banques sont finies et énumérables. Les montants, fractions et
 // décimaux sont construits en unités entières avant mise en forme.
@@ -17,6 +19,7 @@ export function maths(id, grade, level) {
   if (spaceTopic(id)) return spaceBank(id,grade,level)
   if (cycleTopic(id)) return numbers2(id,grade,level)
   if (numberTopic(id)) return numbers3(id,grade,level)
+  if (spaceTopic3(id)) return geometry3(id,grade,level)
   const cp = grade === 'CP'
   const small = grade === 'CE1'
   const cm = grade.startsWith('CM')
