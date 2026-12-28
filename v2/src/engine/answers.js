@@ -4,6 +4,8 @@ import { spaceTopic } from '../content/space.js'
 import { cycleTopic } from '../content/numbers2.js'
 import { numberTopic } from '../content/numbers3.js'
 import { spaceTopic3 } from '../content/space3.js'
+import { dataTopic } from '../content/data-cycle.js'
+import { follow,readMoves } from './data-cycle.js'
 // Les valeurs attendues proviennent du générateur partagé avec les fiches.
 // Aucun calcul ni code saisi par l’élève n’est exécuté.
 const normalize = value => value.normalize('NFC').trim().replace(/\s+/gu, ' ')
@@ -155,9 +157,39 @@ function numberAnswer({format, unit}, text, expected, notion) {
   }
 }
 
+function dataAnswer({format,input}, text, expected, notion) {
+  if(format==='set'){
+    if(expected==='aucun') return ['aucun','aucun résultat'].includes(text)
+    const parts=value=>value.split(/ *[;,] */).toSorted()
+    const answer=parts(text), solution=parts(expected)
+    return answer.length===solution.length && answer.every((value,i)=>value===solution[i])
+  }
+  if(format==='chance'){
+    const pair=value=>value.match(/^(\d+|une) *(?:chances? *)?(?:sur|\/) *(\d+)$/)
+    const left=pair(text),right=pair(expected)
+    return !!left && !!right && BigInt(left[1]==='une'?1:left[1])===BigInt(right[1]) &&
+      BigInt(left[2])===BigInt(right[2])
+  }
+  if(format==='probability'){
+    const percent=text.endsWith('%')
+    const parsed=ratioParts(percent?text.slice(0,-1).trim():text)
+    if(!parsed) return false
+    return sameFraction([parsed[0],parsed[1]*(percent?100n:1n)],ratioParts(expected))
+  }
+  if(format==='moves'||format==='path'){
+    const tokens=readMoves(text)
+    if(!tokens) return false
+    if(format==='moves') return tokens.join(' ; ').toLowerCase()===expected
+    const [start,target,size,blocked]=input
+    return tokens.length===size && follow(start,tokens,blocked)===target
+  }
+  return numberAnswer({format},text,expected,notion)
+}
+
 export function isCorrect(question, input) {
   const text = normalize(responseText(input))
   const expected = normalize(question.answer)
+  if (dataTopic(question.notion)) return dataAnswer(question.data,text,expected,question.notion)
   if (numberTopic(question.notion)) return numberAnswer(question.data,text,expected,question.notion)
   if (spaceTopic3(question.notion)) return measureAnswer(question.data,text,expected,question.notion)
   if (frenchStudy(question.notion) || literacyTopic(question.notion)) {

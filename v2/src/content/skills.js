@@ -3,9 +3,10 @@ import { spaceTopics } from './space.js'
 import { topics2 } from './numbers2.js'
 import { topics3 } from './numbers3.js'
 import { spaceTopics3 } from './space3.js'
+import { dataTopics } from './data-cycle.js'
 // Regroupements descriptifs internes à l’application. Les acquis restent
 // estimés par notion et palier, jamais extrapolés à la compétence entière.
-const extra=skill=>[...topics2,...spaceTopics,...topics3,...spaceTopics3].filter(t=>t.skill===skill).map(t=>t.id)
+const extra=skill=>[...topics2,...spaceTopics,...topics3,...spaceTopics3,...dataTopics].filter(t=>t.skill===skill).map(t=>t.id)
 export const skills = {
   syntax:['Repérer les mots et les groupes','analyse','classemot','groupesphrase','phraseordre','formestypes'],
   listening:['Comprendre un message entendu','audio','consignesentendues','textesentendus'],
@@ -18,6 +19,8 @@ export const skills = {
   ratios:['Utiliser la proportionnalité','proportion','remise',...extra('ratios')],
   measure:['Mesurer et convertir','conversion','duree','horloge',...extra('measure')],
   data:['Organiser et interpréter des données',...extra('data')],
+  probability:['Raisonner sur le hasard',...extra('probability')],
+  instructions:['Lire et produire des instructions',...extra('instructions')],
   geometry:['Raisonner sur les figures','rectangle','angle','pythagore',...extra('geometry')],
   algebra:['Manipuler des expressions littérales','equation','developper',...extra('algebra')],
   read:['Lire et classer les mots','graphie','alphabet','lettressons','decodelecture'],

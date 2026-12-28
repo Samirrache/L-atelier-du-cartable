@@ -28,7 +28,7 @@ assert.equal(rowById.size,149)
 
 const h=createHash('sha256')
 let referenceEntries=0,referenceBanks=0
-for(const grade of grades) for(const topic of interactiveCatalogue(grade).filter(t=>t.status==='disponible' && !t.measureIds)){
+for(const grade of grades) for(const topic of interactiveCatalogue(grade).filter(t=>t.status==='disponible' && !t.measureIds && !t.dataIds)){
   h.update(JSON.stringify([topic,lessonFor(topic)]))
   for(const level of [0,1,2]){
     const questions=bank(topic,level)

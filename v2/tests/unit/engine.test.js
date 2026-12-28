@@ -76,7 +76,7 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
       counts[topic.id]=(counts[topic.id]??0)+rows.length
       for(const q of rows){
         assert(q.version && q.points===1 && questionTypes.includes(q.type) && q.difficulty===difficulties[i])
-        assert(q.prompt && q.answer && q.explanation && ((topic.numberIds || topic.measureIds) ? isCorrect(q,q.answer) : verify(q,i)),JSON.stringify(q))
+        assert(q.prompt && q.answer && q.explanation && ((topic.numberIds || topic.measureIds || topic.dataIds) ? isCorrect(q,q.answer) : verify(q,i)),JSON.stringify(q))
         const stimulus=(frenchStudy(q.notion) && q.type==='choice' || literacyTopic(q.notion) && (q.type==='choice' || q.data.passage))?q.signature:
           q.data.figure?JSON.stringify([q.prompt,q.data.figure]):q.prompt
         if(seen.has(stimulus)) assert.equal(seen.get(stimulus),q.signature)
@@ -86,7 +86,7 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
     }
   }
   console.log(counts)
-  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(57667)
+  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(58615)
 })
 test('banque épuisée et historique déséquilibré, sans doublons évitables',()=>{
   const opts={grade:'CP',level:0,notions:['sciences'],count:100}

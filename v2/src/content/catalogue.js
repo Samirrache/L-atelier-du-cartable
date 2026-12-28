@@ -4,6 +4,7 @@ import { spaceTopics,spaceTopic } from './space.js'
 import { topics2,cycleTopic } from './numbers2.js'
 import { topics3,numberTopic } from './numbers3.js'
 import { spaceTopics3,spaceTopic3 } from './space3.js'
+import { dataTopics,dataTopic } from './data-cycle.js'
 import { pilotNote } from './pilot.js'
 import { grades } from '../domain/family.js'
 
@@ -17,7 +18,7 @@ export const subjects = {
 export const difficulties = ['Facile', 'Intermédiaire', 'Difficile']
 
 export const chapters = {
-  writing:'Écriture', data:'Organisation et gestion de données', numbers: 'Nombres et calculs', problems: 'Problèmes', measures: 'Grandeurs et mesures',
+  writing:'Écriture', data:'Organisation et gestion de données', chance:'Probabilités', logic:'Pensée informatique', numbers: 'Nombres et calculs', problems: 'Problèmes', measures: 'Grandeurs et mesures',
   geometry: 'Géométrie', algebra: 'Calcul littéral', reading: 'Lecture et lexique',
   oral: 'Oral', grammar: 'Étude de la langue', world: 'Espace et temps', science: 'Sciences',
 }
@@ -74,6 +75,7 @@ const definitions = [
   ...topics2.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...topics3.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...spaceTopics3.map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ...dataTopics.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ['audio', 'Compréhension orale', grades, 'oral', 'francais', 'à développer'],
 ]
 
@@ -82,7 +84,7 @@ export function catalogue(grade) {
   if (index < 0) throw new RangeError('Classe inconnue')
   return definitions.filter(([, , levels]) => levels.includes(grade))
     .map(([id, label, , chapter, subject = 'maths', status = 'disponible']) => {
-      const pilot=pilotNote(id,grade) || cycleTopic(id) || spaceTopic(id) || frenchTopic(id) || literacyTopic(id) || numberTopic(id) || spaceTopic3(id)
+      const pilot=pilotNote(id,grade) || cycleTopic(id) || spaceTopic(id) || frenchTopic(id) || literacyTopic(id) || numberTopic(id) || spaceTopic3(id) || dataTopic(id)
       if (pilot) status='disponible'
       return {
         ...(id==='trajet' && {activity:true}),
