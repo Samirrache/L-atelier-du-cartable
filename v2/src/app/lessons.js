@@ -1,3 +1,4 @@
+import { numberWorkshops3 } from '../content/number-workshops.js'
 import { readingWorkshops } from '../content/reading-workshops.js'
 import { languageWorkshops } from '../content/language-workshops.js'
 import { literacyWorkshops } from '../content/literacy-workshops.js'
@@ -175,7 +176,7 @@ function browse(root,initial,practice,selected) {
     list.replaceChildren()
     const available=library(grade.value).filter(t=>t.subject===subject.value)
     if (subject.value==='francais') workshopMenu(list,grade.value,showWorkshop,[...literacyWorkshops(grade.value),...languageWorkshops(grade.value),...readingWorkshops(grade.value)])
-    if (subject.value==='maths') workshopMenu(list,grade.value,showWorkshop,[...spaceWorkshops3(grade.value),...dataWorkshops(grade.value)])
+    if (subject.value==='maths') workshopMenu(list,grade.value,showWorkshop,[...spaceWorkshops3(grade.value),...dataWorkshops(grade.value),...numberWorkshops3(grade.value)])
     for (const [key,label] of Object.entries(chapters)) {
       const topics=available.filter(t=>t.chapter===key)
       if (!topics.length) continue

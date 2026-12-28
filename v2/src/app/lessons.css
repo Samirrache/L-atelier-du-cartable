@@ -77,7 +77,7 @@
 
 .literacy-adult-print { display:none; }
 @media print {
-  #library article:has(.literacy-adult-print) { break-inside:auto; }
+  #library article:has(.literacy-adult-print) { break-inside:auto; padding-inline:12mm; }
   #library .literacy-adult-screen { display:none; }
-  #library .literacy-adult-print { display:block; break-before:page; }
+  #library .literacy-adult-print { display:block; break-before:page; padding-top:12mm; }
 }
