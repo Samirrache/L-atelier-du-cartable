@@ -1,3 +1,4 @@
+import { readingNote } from './reading-cycle.js'
 import { languageNote } from './language-cycle.js'
 import { literacyNote } from './literacy.js'
 import { frenchNote } from './french-cycle.js'
@@ -200,7 +201,7 @@ function culture(grade, id) {
 }
 
 export function evidence(grade, subject, id, source) {
-  const note = literacyNote(id,grade) ?? frenchNote(id,grade) ?? spaceNote(id,grade) ?? note2(id,grade) ?? note3(id,grade) ?? spaceNote3(id,grade) ?? dataNote(id,grade) ?? languageNote(id,grade) ?? pilotNote(id,grade) ?? (subject==='culture' ? culture(grade,id) : (subject==='maths'?maths:francais)[grade][id])
+  const note = literacyNote(id,grade) ?? frenchNote(id,grade) ?? spaceNote(id,grade) ?? note2(id,grade) ?? note3(id,grade) ?? spaceNote3(id,grade) ?? dataNote(id,grade) ?? languageNote(id,grade) ?? readingNote(id,grade) ?? pilotNote(id,grade) ?? (subject==='culture' ? culture(grade,id) : (subject==='maths'?maths:francais)[grade][id])
   if (!note) throw new RangeError('Fiche documentaire manquante pour '+grade+' / '+id)
   const document = source==='cycles' ? 'old' : subject[0]+source.slice(-1)
   return {document,...note}

@@ -1,3 +1,4 @@
+import { readingTopic,readingLesson } from './reading-cycle.js'
 import { languageTopic,languageLesson } from './language-cycle.js'
 import { literacyTopic } from './literacy.js'
 import { frenchTopic } from './french-cycle.js'
@@ -13,7 +14,7 @@ import { grades } from '../domain/family.js'
 // Les rattachements, le document et les pages restent ceux du catalogue.
 // Les exemples rédigés ici sont fixes et ne consomment aucune question.
 export function library(grade) {
-  return interactiveCatalogue(grade).filter(t=>t.status==='disponible' && (literacyTopic(t.id) || frenchTopic(t.id) || spaceTopic(t.id) || cycleTopic(t.id) || numberTopic(t.id) || spaceTopic3(t.id) || dataTopic(t.id) || languageTopic(t.id) || Object.hasOwn(cards,t.id)))
+  return interactiveCatalogue(grade).filter(t=>t.status==='disponible' && (literacyTopic(t.id) || frenchTopic(t.id) || spaceTopic(t.id) || cycleTopic(t.id) || numberTopic(t.id) || spaceTopic3(t.id) || dataTopic(t.id) || languageTopic(t.id) || readingTopic(t.id) || Object.hasOwn(cards,t.id)))
 }
 
 function lesson(rule,example,diagram,steps,caution,summary) {
@@ -32,6 +33,7 @@ export function lessonFor(topic) {
   if (numberTopic(topic.id)?.classes.includes(topic.grade)) return {version:1,topic,...lesson3(topic.id,topic.grade)}
   if (spaceTopic3(topic.id)?.classes.includes(topic.grade)) return {version:1,topic,...spaceLesson3(topic.id)}
   if (dataTopic(topic.id)?.classes.includes(topic.grade)) return {version:1,topic,...dataLesson(topic.id)}
+  if (topic.readingIds) return {version:1,topic,...readingLesson(topic.id)}
   if (topic.languageIds) return {version:1,topic,...languageLesson(topic.id,topic.grade)}
   if (index<0 || !Object.hasOwn(cards,topic.id)) return null
   return {version:1,topic,...cards[topic.id](index)}

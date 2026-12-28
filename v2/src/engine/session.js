@@ -140,6 +140,7 @@ export function transition(previous, action, input, draft, heard=false) {
 function promptFor(q) {
   const {type, notion, subject, difficulty, points, choices} = q
   return {prompt:displayedPrompt(q), type:choices && type!=='gap' ? 'choice' : type, notion, subject, difficulty, points,
+    ...(q.data?.reading && {reading:structuredClone(q.data.reading)}),
     ...(q.visual && {visual:structuredClone(q.visual)}),
     ...(choices && {choices:[...choices]})}
 }

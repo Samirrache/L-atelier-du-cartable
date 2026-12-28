@@ -67,27 +67,48 @@ function illustration(kind) {
   return canvas
 }
 
+function writingLines(count) {
+  const room=node('div',null,'literacy-writing-lines')
+  room.setAttribute('aria-hidden','true')
+  for(let i=0;i<count;i++) room.append(node('div'))
+  return room
+}
+
+function reviewList(review) {
+  const list=node('ul',null,'literacy-checklist')
+  list.append(...review.map(criterion=>node('li',criterion)))
+  return list
+}
+
+function separateReaderSheet(article,task) {
+  article.append(...task.studentGuide.map(line=>node('p',line)),writingLines(task.lines))
+  const adult=node('div',null,'literacy-model')
+  adult.append(node('h4','Texte à lire et repères pour l’adulte'),
+    ...task.model.map(line=>node('p',line)),reviewList(task.review),
+    node('p','Observation et retour de l’adulte, sans note automatique.'))
+  const details=node('details',null,'literacy-adult-screen')
+  details.append(node('summary','Ouvrir la feuille réservée à l’adulte'),adult)
+  const print=adult.cloneNode(true)
+  print.classList.add('literacy-adult-print')
+  article.append(details,print)
+  return article
+}
+
 export function workshopArticle(grade,task) {
   const article=node('article',null,'lesson-card panel literacy-card')
   const title=node('h3',task.title)
   title.tabIndex=-1
   const cue=node('p',task.cue)
   article.append(node('p',grade+' · '+task.domain+' · Avec un adulte','context'),title,cue)
+  if (task.splitSupport) return separateReaderSheet(article,task)
   if (task.art) article.append(illustration(task.art))
   const model=node(task.privateModel?'details':'div',null,'literacy-model')
   model.append(node(task.privateModel?'summary':'h4',task.privateModel?'Message à lire par l’adulte':'Support de l’activité'))
   const lines=task.model.map(line=>node('p',line))
   model.append(...lines)
   article.append(model)
-  if (task.lines) {
-    const room=node('div',null,'literacy-writing-lines')
-    room.setAttribute('aria-hidden','true')
-    for(let i=0;i<task.lines;i++) room.append(node('div'))
-    article.append(room)
-  }
-  const criteria=node('ul',null,'literacy-checklist')
-  criteria.append(...task.review.map(criterion=>node('li',criterion)))
-  article.append(node('h4','Repères pour la relecture'),criteria,
+  if (task.lines) article.append(writingLines(task.lines))
+  article.append(node('h4','Repères pour la relecture'),reviewList(task.review),
     node('p','Observation et retour de l’adulte, sans note automatique.'))
   if (!task.physical) {
     cue.before(listen('Écouter la consigne',()=>[title,cue]))

@@ -80,3 +80,6 @@
 #session-stage .workshop > .column-board + label { margin-top:12px; border-top:2px solid currentColor; }
 #session-stage .written-board { max-width:100%; }
 #session-stage .written-board span { width:clamp(28px,9vw,46px); }
+
+.session-reading { margin:1rem auto; max-width:66ch; }
+.session-reading :is(p,h4) { margin:.28em 0; }

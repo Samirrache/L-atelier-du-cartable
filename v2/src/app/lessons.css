@@ -74,3 +74,10 @@
   #library .literacy-card .literacy-drawing { max-width:135mm; }
   #library .literacy-card .literacy-model p { margin:0; }
 }
+
+.literacy-adult-print { display:none; }
+@media print {
+  #library article:has(.literacy-adult-print) { break-inside:auto; }
+  #library .literacy-adult-screen { display:none; }
+  #library .literacy-adult-print { display:block; break-before:page; }
+}

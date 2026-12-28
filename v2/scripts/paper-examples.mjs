@@ -13,9 +13,9 @@ export async function paperExamples({title,file,groups}){
   const fonts=await Promise.all([400,800].map(w=>pdf.embedFont(readFileSync(new URL(
     '../node_modules/@fontsource/nunito/files/nunito-latin-'+w+'-normal.woff',import.meta.url)),{subset:true})))
   const chars=fonts.map(font=>new Set(font.getCharacterSet()))
-  for(const [heading,questions] of groups){
+  for(const [heading,questions,options={}] of groups){
     assert(questions.every(Boolean),heading)
-    const pages=paginate(questions,{mode:'both',title:heading},
+    const pages=paginate(questions,{mode:'both',title:heading,...options},
       (value,size,bold)=>fonts[Number(Boolean(bold))].widthOfTextAtSize(value,size))
     for(const {items} of pages){
       const sheet=pdf.addPage([width,height])

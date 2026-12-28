@@ -1,3 +1,4 @@
+import { readingTopic } from '../content/reading-cycle.js'
 import { languageTopic } from '../content/language-cycle.js'
 import { literacyTopic } from '../content/literacy.js'
 import { frenchStudy } from '../content/french-cycle.js'
@@ -81,15 +82,20 @@ export function paginate(questions, options, measure) {
     start()
     const top=y
     questions.forEach((question,i) => {
-      const french=frenchStudy(question.notion) || Boolean(literacyTopic(question.notion) || languageTopic(question.notion))
+      const french=frenchStudy(question.notion) || Boolean(literacyTopic(question.notion) || languageTopic(question.notion) || readingTopic(question.notion))
       const prompts = lines(question.notion==='audio'?'Un adulte lit le message du corrigé sans le montrer. '+question.prompt:paperPrompt(question),limit,size,true,french)
+      const reading = question.data?.reading
+      const support = reading ? [
+        ...lines(reading.title,limit,size,true,french).map(value=>[value,true]),
+        ...reading.lines.flatMap(part=>part?lines(part,limit,size,false,french).map(value=>[value,false]):[['',false]]),
+      ] : []
       const details = answers ? lines(question.answer+' — '+question.explanation,544-left,size,false,french) : []
       const steps = ['problem','ordering','column','fraction','visual','matching','correction'].includes(question.type) ||
         ['equation','pythagore','division','proportion','remise','monnaie','somme','developper'].includes(question.notion)
       const space = answers ? 0 : (young ? 32 : 24)*(steps ? 2 : 1)*(roomy ? 1.6 : 1)
       const figure=question.data?.figure
       const picture=figure?144:0
-      const block = picture+leading*(prompts.length+details.length)+space+20
+      const block = picture+leading*(prompts.length+support.length+details.length)+space+20
       if (y+block > 775 && y>top) start()
       // Pour une consigne exceptionnellement longue, couper uniquement entre
       // deux lignes, en gardant la zone de réponse avec la dernière ligne.
@@ -99,7 +105,11 @@ export function paginate(questions, options, measure) {
       }
       text(String(i+1)+'.',40,y+leading,size,true,accent)
       if (scoring) text('1 pt',514,y+leading,10)
-      prompts.forEach((part,j)=>row(part,true,ink,j===prompts.length-1))
+      prompts.forEach((part,j)=>row(part,true,ink,!support.length && j===prompts.length-1))
+      support.forEach(([part,bold],j)=>{
+        if(part) row(part,bold,ink,j===support.length-1)
+        else y+=leading/2
+      })
       if (figure) {
         const ox=left+Math.max(0,(limit-300)/2),oy=y+7
         for (const part of drawing(figure).items) {

@@ -64,6 +64,13 @@ function progress(view) {
   return block
 }
 
+function readingSupport({title,lines}) {
+  const block=node('section',null,'session-reading')
+  block.setAttribute('aria-label','Texte à lire')
+  block.append(node('h4',title),...lines.map(line=>line?node('p',line):node('br')))
+  return block
+}
+
 function responseForm(view, story, submit, fallback) {
   const {question} = view
   const form = node('form')
@@ -75,6 +82,7 @@ function responseForm(view, story, submit, fallback) {
   form.append(listen('Écouter l’énoncé',()=>[prompt,
     ...form.querySelectorAll('.workshop > p:not([role]), .work-instruction, #answer-format, fieldset legend, fieldset label > span')
   ]),prompt)
+  if (question.reading) form.append(readingSupport(question.reading))
   const validate=node('button','Valider ma réponse','action')
   const custom = exercise(form,view)
   let answers
@@ -158,6 +166,7 @@ function responseForm(view, story, submit, fallback) {
 
 export function correction(item) {
   const box = node('div',null,'session-correction')
+  if (item.reading) box.append(readingSupport(item.reading))
   if (item.visual?.figure) box.append(spaceFigure(item.visual.figure))
   box.append(node('strong',item.correct?'Bonne réponse !':'À revoir',item.correct?'right':'wrong'),
     node('p','Ta réponse · '+item.submitted),node('b','Réponse attendue · '+item.expected),

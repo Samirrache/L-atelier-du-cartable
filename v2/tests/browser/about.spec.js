@@ -23,7 +23,7 @@ test('sources hors ligne depuis Parents, consultation volontaire au clavier et p
   await expect(about).toHaveJSProperty('open',true)
   await expect(about.locator('footer')).toBeVisible()
   for (const text of ['Créé par Samir RACHEDI','2026-2027','14 décembre 2026','Version 2',
-    '95 notions de mathématiques, 34 de français et 2 thèmes de culture générale',
+    '95 notions de mathématiques, 36 de français et 2 thèmes de culture générale',
     'non affiliée au ministère de l’Éducation nationale','restent à vérifier',
     'Il ne remplace en aucun cas l’enseignement scolaire','la pratique de l’écriture manuscrite sur papier.',
     'Parce que chaque enfant mérite d’apprendre à son rythme.', 'Une application gratuite, sans publicité et sans abonnement.']) {
@@ -55,14 +55,14 @@ test('sources hors ligne depuis Parents, consultation volontaire au clavier et p
   expect(await page.pageErrors()).toEqual([])
 })
 
-test('les 389 fiches documentaires se consultent hors ligne sans archiver les originaux', async ({page,context})=>{
+test('les 395 fiches documentaires se consultent hors ligne sans archiver les originaux', async ({page,context})=>{
   await page.setViewportSize({width:360,height:800})
   await page.goto('/#parents')
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
   await context.setOffline(true)
   await page.reload()
   await page.locator('#about summary').click()
-  await expect(page.locator('#review-counts')).toContainText('306 objectifs')
+  await expect(page.locator('#review-counts')).toContainText('312 objectifs')
   await expect(page.locator('#review-counts')).toContainText('33 révisions')
   const result = await page.evaluate(async ()=>{
     const grade = document.querySelector('#source-grade')
@@ -90,7 +90,7 @@ test('les 389 fiches documentaires se consultent hors ligne sans archiver les or
     }
     return {notes,urls}
   })
-  expect(Object.keys(result.notes)).toHaveLength(389)
+  expect(Object.keys(result.notes)).toHaveLength(395)
   expect(result.notes['CM1-fraction']).toContain('Mathématiques, cycle 3 (2025), p. 6')
   expect(result.notes['5e-relatifs']).toContain('cycle 4 (2026), p. 8')
   expect(result.notes['4e-pythagore']).toContain('cycle 4 (2020), p. 135')

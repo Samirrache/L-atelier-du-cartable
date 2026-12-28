@@ -1,3 +1,4 @@
+import { readingTopics,readingTopic,readingClasses } from './reading-cycle.js'
 import { languageTopics,languageTopic,languageClasses } from './language-cycle.js'
 import { literacyTopics,literacyTopic } from './literacy.js'
 import { frenchTopics,frenchTopic } from './french-cycle.js'
@@ -70,6 +71,7 @@ const definitions = [
   ['analyse', 'Analyse grammaticale', grades, 'grammar', 'francais', 'à vérifier'],
   ['homophones', 'Homophones', grades.slice(1), 'grammar', 'francais', 'à vérifier'],
   ['trajet', 'Problème du bus', grades.slice(0,3), 'problems'],
+  ...readingTopics.map(t=>[t.id,t.label,readingClasses,t.chapter,'francais']),
   ...literacyTopics.map(t=>[t.id,t.label,t.classes,t.chapter,'francais']),
   ...frenchTopics.map(t=>[t.id,t.label,t.classes,t.chapter,"francais"]),
   ...spaceTopics.map(t=>[t.id,t.label,t.classes,t.chapter]),
@@ -86,7 +88,7 @@ export function catalogue(grade) {
   if (index < 0) throw new RangeError('Classe inconnue')
   return definitions.filter(([, , levels]) => levels.includes(grade))
     .map(([id, label, , chapter, subject = 'maths', status = 'disponible']) => {
-      const pilot=pilotNote(id,grade) || cycleTopic(id) || spaceTopic(id) || frenchTopic(id) || literacyTopic(id) || numberTopic(id) || spaceTopic3(id) || dataTopic(id) || languageTopic(id)
+      const pilot=pilotNote(id,grade) || cycleTopic(id) || spaceTopic(id) || frenchTopic(id) || literacyTopic(id) || numberTopic(id) || spaceTopic3(id) || dataTopic(id) || languageTopic(id) || readingTopic(id)
       if (pilot) status='disponible'
       return {
         ...(id==='trajet' && {activity:true}),

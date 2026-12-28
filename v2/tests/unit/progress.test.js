@@ -41,12 +41,12 @@ async function setup() {
   return {db,id,profile:db.forProfile(id),client:profileSessions(db,id,()=>0),child:state.children[0]}
 }
 
-test('les 430 rattachements ont une compétence explicite et unique',()=>{
+test('les 436 rattachements ont une compétence explicite et unique',()=>{
   const topics=grades.flatMap(interactiveCatalogue).filter(t=>t.status==='disponible')
   const keys=Object.values(skills).flatMap(([, ...ids])=>ids)
-  expect(topics).toHaveLength(430)
+  expect(topics).toHaveLength(436)
   expect(new Set(keys)).toEqual(new Set(topics.map(t=>t.id)))
-  expect(keys).toHaveLength(137)
+  expect(keys).toHaveLength(139)
   for (const topic of topics) expect(skillOf(topic.id)).not.toBe('other')
 })
 
@@ -234,7 +234,7 @@ test('une archive altérée ne bloque ni la lecture ni la réouverture des autre
   expect((await readCorrections(profile,good.id)).corrections).toHaveLength(1)
 })
 
-test('quatre séries de cinq sur les 1290 banques, aucun acquis sur banque trop courte',()=>{
+test('quatre séries de cinq sur les 1308 banques, aucun acquis sur banque trop courte',()=>{
   const small=[]
   for (const grade of grades) for (const t of interactiveCatalogue(grade).filter(t=>t.status==='disponible')) {
     for (let level=0;level<3;level++) {

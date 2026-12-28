@@ -76,8 +76,8 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
       counts[topic.id]=(counts[topic.id]??0)+rows.length
       for(const q of rows){
         assert(q.version && q.points===1 && questionTypes.includes(q.type) && q.difficulty===difficulties[i])
-        assert(q.prompt && q.answer && q.explanation && ((topic.numberIds || topic.measureIds || topic.dataIds || topic.languageIds) ? isCorrect(q,q.answer) : verify(q,i)),JSON.stringify(q))
-        const stimulus=(frenchStudy(q.notion) && q.type==='choice' || literacyTopic(q.notion) && (q.type==='choice' || q.data.passage))?q.signature:
+        assert(q.prompt && q.answer && q.explanation && ((topic.numberIds || topic.measureIds || topic.dataIds || topic.languageIds || topic.readingIds) ? isCorrect(q,q.answer) : verify(q,i)),JSON.stringify(q))
+        const stimulus=topic.readingIds?q.signature:(frenchStudy(q.notion) && q.type==='choice' || literacyTopic(q.notion) && (q.type==='choice' || q.data.passage))?q.signature:
           q.data.figure?JSON.stringify([q.prompt,q.data.figure]):q.prompt
         if(seen.has(stimulus)) assert.equal(seen.get(stimulus),q.signature)
         seen.set(stimulus,q.signature)
@@ -86,7 +86,7 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
     }
   }
   console.log(counts)
-  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(59654)
+  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(59876)
 })
 test('banque épuisée et historique déséquilibré, sans doublons évitables',()=>{
   const opts={grade:'CP',level:0,notions:['sciences'],count:100}
