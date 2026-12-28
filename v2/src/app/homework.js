@@ -31,7 +31,7 @@ function card(task) {
   box.append(heading,node('p',names+' · '+grade+' · '+difficulties[level]),
     node('b',topics.map(t=>t.label).join(' · ')),
     node('p',count+' question'+(count>1?'s':'')+(date?' · Date proposée le '+dateText(date):'')))
-  if (notions.some(requiresListening) && status!=='done') box.append(node('p','Prévoir une voix française locale pour écouter les messages.'))
+  if (notions.some(requiresListening) && status!=='done') box.append(node('p','Prévoir une voix française locale ou demander à un adulte la fiche et son corrigé séparé.'))
   if (status==='done') box.append(node('p','Terminé le '+completed.format(completedAt),'task-label'))
   return box
 }
@@ -80,7 +80,7 @@ function editor(child,task,save,cancel) {
       for (const t of topics) {
         const label=node('label'),input=node('input')
         Object.assign(input,{type:'checkbox',name:'notion',value:t.id,checked:selected.includes(t.id)})
-        label.append(input,node('span',t.label))
+        label.append(input,node('span',t.label+(requiresListening(t.id)?' · écoute locale ou papier':'')))
         list.append(label)
       }
       group.open=Boolean(list.querySelector(':checked')) || (!selected.length && id==='maths')

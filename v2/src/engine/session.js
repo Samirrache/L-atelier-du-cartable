@@ -1,3 +1,4 @@
+import { displayedPrompt } from '../content/editorial.js'
 import { requiresListening } from '../content/literacy.js'
 import { interactiveCatalogue } from '../content/activities.js'
 import { replayable,outsideRange } from './replay.js'
@@ -137,8 +138,8 @@ export function transition(previous, action, input, draft, heard=false) {
 }
 
 function promptFor(q) {
-  const {prompt, type, notion, subject, difficulty, points, choices} = q
-  return {prompt, type:choices && type!=='gap' ? 'choice' : type, notion, subject, difficulty, points,
+  const {type, notion, subject, difficulty, points, choices} = q
+  return {prompt:displayedPrompt(q), type:choices && type!=='gap' ? 'choice' : type, notion, subject, difficulty, points,
     ...(q.visual && {visual:structuredClone(q.visual)}),
     ...(choices && {choices:[...choices]})}
 }

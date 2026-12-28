@@ -64,7 +64,7 @@ function progress(view) {
   return block
 }
 
-function responseForm(view, story, submit) {
+function responseForm(view, story, submit, fallback) {
   const {question} = view
   const form = node('form')
   form.autocomplete = 'off'
@@ -97,7 +97,7 @@ function responseForm(view, story, submit) {
     },'cancel')
     confirm.hidden=true
     answers.before(node('p','Écoute tout le message. Si tu n’entends rien, vérifie le son et réessaie.'),
-      listenStory(story.passage,()=>{ if (answers.hidden) confirm.hidden=false }),confirm)
+      listenStory(story.passage,()=>{ if (answers.hidden) confirm.hidden=false },fallback),confirm)
   }
   function buildAnswerFields() {
     if (question.notion==='division') {
@@ -245,10 +245,7 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
 
   const reviewing=()=>route==='#revisions'
   let preparedRoute, request
-  const syncLibrary=initLibrary(topic=>{
-    request={lesson:topic,id:profile?.id,revision:profile?.revision}
-    location.hash='entrainement'
-  })
+  const syncLibrary=initLibrary(topic=>chooseTopic(topic,'learning'))
   function defaults(child) {
     setup.reset()
     grade.value=child?.grade ?? 'CP'
@@ -287,7 +284,7 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
       reviewing()?'Commencer ma révision':'Commencer la séance'
   }
 
-  function abandon(view) {
+  function abandon(view,switchActivity=false) {
     const child=profile
     stop.querySelector('p').textContent='Les réponses de cette séance seront effacées. Tu ne recevras aucune note.'+
       (view.homework?' Ton devoir restera disponible avec un nouveau tirage.':'')
@@ -298,9 +295,26 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
         const result=view.homework?await c.releaseHomework(child,view):await c.abandon(view)
         if (registered) onComplete?.()
         return result
-      },display)
+      },result=>{
+        if (switchActivity && view.homework) {
+          location.hash='devoirs'
+          return
+        }
+        display(result)
+        if (switchActivity) chooseWithoutListening()
+      })
     }
     stop.showModal()
+  }
+
+  function chooseWithoutListening() {
+    const items=[...el('session-topics').querySelectorAll('input')]
+    for(const input of items) if(requiresListening(input.value)) input.checked=false
+    const first=items.find(input=>input.checked) ?? items.find(input=>!requiresListening(input.value))
+    if (first) {
+      first.checked=true
+      first.focus()
+    }
   }
 
   function pauseHomework(view) {
@@ -367,6 +381,13 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
       const question = view.question
       panel.append(node('p',subjects[question.subject]+' · '+question.difficulty+' · Question '+view.presented))
       const story=requiresListening(question.notion)?client.listening(view):null
+      const fallback=story && {
+        label:view.homework?'Revenir à mes devoirs sans note':'Choisir une activité sans audio',
+        run:()=>{
+          if (view.homework && view.mode!=='assessment') pauseHomework(view)
+          else abandon(view,true)
+        },
+      }
       panel.append(responseForm(view,story,answer=>{
         if (!answer && (question.notion==='ordre' || literacyOrdering(question.notion))) return message('Échange deux étiquettes pour commencer ton classement.')
         if (!answer && question.notion==='droite') return message('Choisis une graduation de A à E.')
@@ -378,7 +399,7 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
           if (registered && result.status==='completed') onComplete?.()
           return result
         },result=>display(result,true))
-      }))
+      },fallback))
     }
     panel.append(button('Faire une pause',()=>view.homework && view.mode!=='assessment'?pauseHomework(view):afterSaving(()=>view,current=>welcome(current,true)),'cancel'))
     show(panel)
@@ -501,19 +522,19 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
     }
     if (route) run(c=>c.resume(),view=>{
       welcome(view)
-      if (!selection || selection.retry || exam() || setup.hidden || profile?.id!==selection.id ||
+      if (!selection || selection.retry || setup.hidden || profile?.id!==selection.id ||
           profile?.revision!==selection.revision) return
-      if (selection.lesson) {
+      if (selection.topic) {
         defaults(profile)
-        const topic=selection.lesson
+        const topic=selection.topic
         grade.value=topic.grade
         subject.value=topic.subject
         refreshTopics()
         for (const input of el('session-topics').querySelectorAll('input')) input.checked=input.value===topic.id
-        setup.elements.mode.value='learning'
+        if (!exam()) setup.elements.mode.value=selection.mode
         return
       }
-      if (!profile || profile.suggestions===false) return
+      if (exam() || !profile || profile.suggestions===false) return
       grade.value=selection.grade
       subject.value=selection.subject
       refreshTopics()
@@ -529,6 +550,12 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
     request=selection
     location.hash='entrainement'
   }
+  function chooseTopic(topic,mode) {
+    request={topic,mode,id:profile?.id,revision:profile?.revision}
+    location.hash=mode==='assessment'?'evaluation':'entrainement'
+  }
+  sync.requestTopic=chooseTopic
+  sync.requestLesson=topic=>syncLibrary.open(topic)
   sync.resume=()=>client.resume()
   sync.rewards=syncRewards.refresh
   sync.reports=ideas.reports

@@ -1,3 +1,4 @@
+import { requiresListening } from '../content/literacy.js'
 import { interactiveCatalogue } from '../content/activities.js'
 import { difficulties } from '../content/catalogue.js'
 import { skillOf } from '../content/skills.js'
@@ -51,10 +52,10 @@ function candidate(topic,latest,errors,positions,now,rule) {
 
 // Sortie sans réponse, signature, date ou identifiant d'enfant. Un seul choix
 // par notion. Aucun tirage, aucune écriture, aucune mutation du parcours.
-export function recommend(source,{grade,subject,mode,now,period},rule=rotation) {
+export function recommend(source,{grade,subject,mode,now,period,audioAvailable=true},rule=rotation) {
   if (!['learning','practice'].includes(mode)) return {picks:[],skipped:0}
   const pool=interactiveCatalogue(grade).filter(t=>t.status==='disponible' &&
-    (subject==='all' || subject===t.subject))
+    (subject==='all' || subject===t.subject) && (audioAvailable || !requiresListening(t.id)))
   if (!pool.length) return {picks:[],skipped:0}
   if (![rule.days,rule.otherSessions].every(n=>Number.isSafeInteger(n) && n>0)) throw new RangeError('Fréquence invalide')
   const report=progress(source,

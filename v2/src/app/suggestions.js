@@ -1,3 +1,4 @@
+import { hasLocalFrenchVoice } from './speech.js'
 import { subjects,difficulties } from '../content/catalogue.js'
 import { schoolPeriod } from '../domain/periods.js'
 import { activeDelays,intervals } from '../engine/reviews.js'
@@ -158,7 +159,7 @@ export function initSuggestions(db,form,refreshTopics,onDelay) {
       const period=grade.value===profile.grade ? schoolPeriod(profile,now) : null
       transition.hidden=!profile.previousGrade || grade.value!==profile.grade
       const prior=!transition.hidden && bridge.checked ? profile.previousGrade : null
-      const {picks,skipped}=plan(data,{grade:grade.value,subject:subject.value,mode,now:now.getTime(),period},prior)
+      const {picks,skipped}=plan(data,{grade:grade.value,subject:subject.value,mode,now:now.getTime(),period,audioAvailable:hasLocalFrenchVoice()},prior)
       const held=activeDelays(data,now.getTime())
       const paused=held.some(e=>e.grade===grade.value || e.grade===prior)
       const message=prior?'De '+prior+' vers '+grade.value+' · Choisis une activité à la fois. Ta classe ne change pas. ':

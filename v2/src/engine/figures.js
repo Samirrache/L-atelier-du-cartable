@@ -157,3 +157,11 @@ export function drawing(spec) {
   }
   return {items,alt}
 }
+
+
+export function drawingDescription(spec,fallback) {
+  if (spec?.[0]!=='table') return fallback??drawing(spec).alt
+  const [,mondayNovels,mondayComics,tuesdayNovels,tuesdayComics]=spec
+  return 'Lundi : '+mondayNovels+' romans et '+mondayComics+' BD. Mardi : '+tuesdayNovels+' romans et '+
+    (tuesdayComics==='?'?'nombre de BD à trouver':tuesdayComics+' BD')
+}

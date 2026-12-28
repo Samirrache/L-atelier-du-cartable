@@ -1,4 +1,4 @@
-import { drawing } from '../engine/figures.js'
+import { drawing,drawingDescription } from '../engine/figures.js'
 import { node } from './elements.js'
 
 function vector(tag,attrs,parent,text) {
@@ -14,7 +14,8 @@ function diagram(width,height,label) {
 }
 
 export function spaceFigure(spec) {
-  const {items,alt}=drawing(spec)
+  const {items,alt:original}=drawing(spec)
+  const alt=drawingDescription(spec,original)
   const svg=diagram(300,134,alt)
   svg.style.backgroundColor='white'
   svg.style.color='#193a63'

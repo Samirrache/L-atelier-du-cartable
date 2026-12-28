@@ -1,3 +1,4 @@
+import { displayedPrompt } from './editorial.js'
 import { literacyTopic,requiresListening } from './literacy.js'
 import { frenchStudy } from './french-cycle.js'
 // Alternatives de même nature pour les quiz de culture générale. Le générateur
@@ -85,7 +86,7 @@ export function frenchOptionList(options) {
 
 export function paperPrompt(q) {
   const prompt=literacyTopic(q.notion) && requiresListening(q.notion)?
-    'Un adulte lit le texte du corrigé sans le montrer. '+q.prompt:q.prompt
+    'Un adulte lit le texte du corrigé sans le montrer. '+q.prompt:displayedPrompt(q)
   if (!isFrenchChoice(q) || q.choices) return prompt
   const options=q.data.options
   const position=Array.from(q.prompt).reduce((sum,char)=>sum+char.codePointAt(0),0)%options.length

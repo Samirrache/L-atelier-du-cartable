@@ -1,5 +1,5 @@
 import { paperPrompt } from '../content/choices.js'
-import { drawing } from '../engine/figures.js'
+import { drawingDescription } from '../engine/figures.js'
 import { listen } from './speech.js'
 import { grades } from '../domain/family.js'
 import { catalogue, subjects, chapters, difficulties } from '../content/catalogue.js'
@@ -83,7 +83,7 @@ export function initSheets(db,resume) {
     el('reading').replaceChildren(...result.questions.map(q=>{
       const li = document.createElement('li')
       const text=document.createElement('span')
-      text.textContent = paperPrompt(q) + (q.data?.figure ? " "+drawing(q.data.figure).alt : "") + (el('mode').value==='sheet' ? '' : ' — '+q.answer+'. '+q.explanation)
+      text.textContent = paperPrompt(q) + (q.data?.figure ? " "+drawingDescription(q.data.figure) : "") + (el('mode').value==='sheet' ? '' : ' — '+q.answer+'. '+q.explanation)
       li.append(text,listen('Écouter',()=>[text]))
       return li
     }))
@@ -166,12 +166,14 @@ export function initSheets(db,resume) {
   }
   // Le rapport de signalement et le PDF contiennent aussi la solution.
   // Ne rouvrir aucun de ces supports avant la lecture de la séance active.
-  let check=0,visible=false
+  let check=0,visible=false,selection
   async function verify() {
     const token=++check
     visible=!el('paper').hidden
     builder.hidden=el('print-options').hidden=el('preview').hidden=true
     if (!visible) return
+    const requested=selection
+    selection=null
     const context=el('paper-context')
     context.textContent='Vérification de la séance…'
     try {
@@ -184,6 +186,13 @@ export function initSheets(db,resume) {
       }
       context.textContent=current ? 'Explore toutes les classes sans modifier ton profil.' :
         'Mode invité · Les questions déjà vues restent en mémoire dans cet onglet uniquement.'
+      if (requested) {
+        clear()
+        grade.value=requested.grade
+        subject.value=requested.subject
+        refreshTopics()
+        for(const box of el('topics').querySelectorAll('input')) box.checked=box.value===requested.id
+      }
       builder.hidden=el('print-options').hidden=false
       el('preview').hidden=!result
     } catch {
@@ -205,5 +214,9 @@ export function initSheets(db,resume) {
     verify()
   }
   sync.refresh=()=>{if (visible) verify()}
+  sync.selectTopic=topic=>{
+    selection=topic
+    location.hash='fiches'
+  }
   return sync
 }

@@ -12,6 +12,7 @@ import { makeLock, attempt } from '../domain/pin.js'
 import { storageMessage } from '../storage/database.js'
 import { initInteractive } from './interactive.js'
 import { initSheets } from './sheets.js'
+import { parcours } from './parcours.js'
 import { navigate } from './navigation.js'
 
 const el = selector => document.querySelector(selector)
@@ -86,6 +87,7 @@ export async function startFamily(db) {
   const syncProgress = initProgress(db,syncInteractive.requestIdeas)
   const syncBook = initNotebook(db,syncInteractive.requestIdeas)
   const syncGames = initGames(db)
+  const syncParcours=parcours(syncInteractive.requestLesson,syncInteractive.requestTopic,syncSheets.selectTopic)
   setupFields()
 
   function render() {
@@ -94,6 +96,7 @@ export async function startFamily(db) {
     speechProfile(db,current || null)
     syncInteractive(current || null)
     syncSheets(current || null)
+    syncParcours(current || null)
     syncGames(current || null)
     syncProgress(current || null)
     syncBook(current || null)

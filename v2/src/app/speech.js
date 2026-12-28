@@ -19,6 +19,8 @@ function voices() {
   } catch { return [] }
 }
 
+export const hasLocalFrenchVoice=()=>voices().length>0
+
 export function stopReading() {
   listener?.close()
 }
@@ -83,12 +85,12 @@ export function listen(label,passages,compact=false) {
 
 // Le récit privé est distinct du texte de la consigne. Il ne devient
 // visible que dans le corrigé, après la fin autorisée par le mode.
-export function listenStory(passage,onFinish) {
+export function listenStory(passage,onFinish,fallback) {
   const trigger=button('Écouter le message',()=>{
     stopReading()
     if (!visible(trigger) || !settings) return
     const queue=fragments(passage).map(words=>({element:trigger,text:trigger.innerText,words}))
-    if (queue.length) open(trigger,queue,onFinish)
+    if (queue.length) open(trigger,queue,onFinish,fallback)
   },'listen')
   const icon=node('img')
   icon.src='/icons/speaker.svg'
@@ -98,7 +100,7 @@ export function listenStory(passage,onFinish) {
   return trigger
 }
 
-function open(trigger,queue,onFinish) {
+function open(trigger,queue,onFinish,fallback) {
   const panel=node('div',null,'speech-panel')
   panel.setAttribute('role','group')
   panel.setAttribute('aria-label','Lecture vocale')
@@ -124,6 +126,11 @@ function open(trigger,queue,onFinish) {
   const warning=node('div')
   warning.setAttribute('role','status')
   panel.append(actions,fields,status,warning)
+  const alternative=fallback?button(fallback.label,fallback.run,'cancel'):null
+  if (alternative) {
+    alternative.hidden=true
+    panel.append(alternative)
+  }
   panel.oninput=event=>event.stopPropagation()
   panel.onchange=event=>{
     event.stopPropagation()
@@ -175,12 +182,14 @@ function open(trigger,queue,onFinish) {
       play.textContent='Lire'
       const fallback=onFinish ? 'Aucune voix française locale disponible. Installe une voix française hors connexion ou fais une pause. Sur papier, un adulte peut lire le message du corrigé sans le montrer. Aucun résultat oral ne sera enregistré sur papier.' : unavailable
       status.textContent=!chosen?fallback:waiting?'Préparation…':'Choisis Lire pour écouter.'
+      if (alternative) alternative.hidden=Boolean(chosen)
     }
   }
   function failed() {
     halt()
     play.textContent='Réessayer'
     status.textContent='Lecture indisponible. Vérifie la voix française installée hors connexion.'
+    if (alternative) alternative.hidden=false
   }
   function read() {
     if (!available()) return close()
@@ -198,6 +207,7 @@ function open(trigger,queue,onFinish) {
       if (!speech.voice?.localService || voiceId(speech.voice)!==voiceId(voice)) return failed()
     } catch { return failed() }
     channel?.postMessage(1)
+    if (alternative) alternative.hidden=true
     current=speech
     play.textContent='Pause'
     status.textContent='Lecture en cours.'

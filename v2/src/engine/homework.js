@@ -1,3 +1,4 @@
+import { displayedPrompt } from '../content/editorial.js'
 import { requiresListening } from '../content/literacy.js'
 import { hasChoices,isFrenchChoice,frenchOptionList } from '../content/choices.js'
 import { grades } from '../domain/family.js'
@@ -63,7 +64,7 @@ export function resumeHomework(session,history,first,input,cache) {
 // Les manipulations doivent rester réalisables au crayon. Les variantes et
 // propositions de réponse sont celles du tirage figé, dans le même ordre.
 export function printable(q) {
-  let prompt=q.prompt
+  let prompt=displayedPrompt(q)
   if (q.choices) prompt+=isFrenchChoice(q)?frenchOptionList(q.choices):' Choix : '+q.choices.join(' ; ')+'.'
   if (q.notion==='associer') prompt+=' Résultats à relier : '+q.visual.options.join(' ; ')+'.'
   if (q.notion==='droite') prompt+=' Trace quatre intervalles égaux. Nomme les cinq graduations A, B, C, D et E de gauche à droite. Indique la lettre.'

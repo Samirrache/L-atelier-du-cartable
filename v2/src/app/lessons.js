@@ -123,7 +123,7 @@ export function reading(box,grade,notion,assist) {
   box.append(open,slot)
 }
 
-function browse(root,initial,practice) {
+function browse(root,initial,practice,selected) {
   const filters=node('div',null,'field-grid')
   const grade=select(filters,'Classe','grade')
   for (const key of grades) grade.add(new Option(key,key))
@@ -132,6 +132,13 @@ function browse(root,initial,practice) {
   for (const key of ['maths','francais']) subject.add(new Option(subjects[key],key))
   const menu=node('div',null,'lesson-menu')
   const list=node('div')
+  const paths=node('p',null,'path-links')
+  for(const [hash,name] of [['annee','Mon année scolaire'],['explorer','J’explore librement']]) {
+    const link=node('a',name,'cancel')
+    link.href='#'+hash
+    paths.append(link)
+  }
+  menu.append(paths)
   menu.append(node('p','Choisis une notion. Tu peux aussi explorer une autre classe.'),filters,list)
   const detail=node('div')
   function show(topic,link) {
@@ -171,19 +178,24 @@ function browse(root,initial,practice) {
       for (const topic of topics) {
         const link=button(topic.label,()=>show(topic,link),'lesson-link')
         group.append(link)
+        if (selected?.id===topic.id) {
+          selected=null
+          show(topic,link)
+        }
       }
       list.append(group)
     }
   }
   grade.onchange=subject.onchange=render
-  render()
+  if (selected) subject.value=selected.subject
   root.replaceChildren(menu,detail)
+  render()
 }
 
 export function initLibrary(practice) {
   const root=document.querySelector('#library')
-  let token=0,active
-  return async function sync(profile,client,refresh=false) {
+  let token=0,active,request
+  async function sync(profile,client,refresh=false) {
     if (root.parentElement.hidden) {
       token++
       active=null
@@ -193,6 +205,8 @@ export function initLibrary(practice) {
     const same=active?.client===client && active.grade===profile?.grade
     if (same && !refresh) return
     active={client,grade:profile?.grade}
+    const selection=request
+    request=null
     const current=++token
     if (!same) root.replaceChildren()
     try {
@@ -204,10 +218,15 @@ export function initLibrary(practice) {
         root.replaceChildren(node('p',view.mode==='assessment'?
           'Les leçons seront disponibles après ton évaluation.':
           'Une séance est en cours. Reprends-la pour continuer.'),link)
-      } else if (!root.querySelector('.lesson-menu')) browse(root,profile?.grade ?? 'CP',practice)
+      } else if (selection || !root.querySelector('.lesson-menu')) browse(root,selection?.grade ?? profile?.grade ?? 'CP',practice,selection)
     } catch {
       if (token===current) root.replaceChildren(node('p','Impossible de vérifier ta séance.'),
         button('Réessayer',()=>sync(profile,client,true)))
     }
   }
+  sync.open=topic=>{
+    request=topic
+    location.hash='lecons'
+  }
+  return sync
 }

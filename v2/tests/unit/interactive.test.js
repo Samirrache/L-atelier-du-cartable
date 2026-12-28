@@ -1,3 +1,4 @@
+import { displayedPrompt } from '../../src/content/editorial.js'
 import { requiresListening } from '../../src/content/literacy.js'
 import { expect, test } from 'vitest'
 import assert from 'node:assert/strict'
@@ -41,7 +42,7 @@ test('les trois modes conservent les mêmes tirages, choix, décomptes et barèm
           seen.add(q.signature)
           const view = sessionView(state)
           assert.equal(view.fresh,seen.size)
-          assert.equal(view.question.prompt,q.prompt)
+          assert.equal(view.question.prompt,displayedPrompt(q))
           if (q.subject==='culture' || ['graphie','comparaison','analyse','audio'].includes(q.notion)) {
             const {choices} = view.question
             assert(choices.length>=2 && new Set(choices).size===choices.length)

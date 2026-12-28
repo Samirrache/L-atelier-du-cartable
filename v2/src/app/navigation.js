@@ -11,6 +11,7 @@ const interactive = document.querySelector('#interactive')
 const tasks = document.querySelector('#devoirs')
 const lessons = document.querySelector('#lessons')
 const games = document.querySelector('#games')
+const parcours = document.querySelector('#parcours')
 const paper = document.querySelector('#paper')
 const parents = document.querySelector('#parents')
 const profiles = document.querySelector('#profiles')
@@ -26,23 +27,25 @@ export function interactiveTitle(hash) {
 export function navigate(onRoute) {
   function render(moveFocus) {
     const link = location.hash==='#devoirs'?document.querySelector('#tasks-link'):location.hash==='#jeux'?document.querySelector('#games-link'):links.find(item => item.hash === location.hash) ?? tabs[0]
-    const section = link.hash==='#devoirs'?tasks:link.hash==='#jeux'?games:link.hash === '#parents' ? parents : link.hash === '#profils' ? profiles :
+    const path = ['#annee','#explorer'].includes(location.hash)
+    if (path) parcours.querySelector('h2').textContent=location.hash==='#annee'?'Mon année scolaire':'J’explore librement'
+    const section = path?parcours:link.hash==='#devoirs'?tasks:link.hash==='#jeux'?games:link.hash === '#parents' ? parents : link.hash === '#profils' ? profiles :
       ['#entrainement','#evaluation','#revisions'].includes(link.hash) ? interactive :
       link.hash==='#lecons' ? lessons : link.hash==='#erreurs' ? notebook : link.hash === '#fiches' ? paper : link === tabs[0] ? home : pending
     if (section === interactive) interactiveTitle(link.hash)
-    progress.hidden = link.hash!=='#progression'
+    progress.hidden = path || link.hash!=='#progression'
     rewards.hidden = link.hash!=='#reussites'
     description.textContent = progress.hidden ? 'Mes récompenses' : 'Mon cahier de progrès'
     pending.classList.toggle('progress-heading', section===pending)
     pending.querySelector('.back').hidden = true
     if (section === pending) heading.textContent = (link.querySelector('strong') ?? link).textContent.trim()
-    for (const view of [home, tasks, pending, parents, notebook, profiles, paper, interactive, games, lessons]) view.hidden = view !== section
+    for (const view of [home, parcours, tasks, pending, parents, notebook, profiles, paper, interactive, games, lessons]) view.hidden = view !== section
     document.querySelector('#display-options').hidden = section === home
     const target = section.querySelector('h2')
     const title = section === home ? 'Accueil' : target.textContent
     document.title = title + ' — Lumélan V2'
     for (const tab of tabs) {
-      if (tab === link) tab.setAttribute('aria-current', 'page')
+      if (!path && tab === link) tab.setAttribute('aria-current', 'page')
       else tab.removeAttribute('aria-current')
     }
     onRoute()
