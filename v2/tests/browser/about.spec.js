@@ -55,14 +55,14 @@ test('sources hors ligne depuis Parents, consultation volontaire au clavier et p
   expect(await page.pageErrors()).toEqual([])
 })
 
-test('les 377 fiches documentaires se consultent hors ligne sans archiver les originaux', async ({page,context})=>{
+test('les 389 fiches documentaires se consultent hors ligne sans archiver les originaux', async ({page,context})=>{
   await page.setViewportSize({width:360,height:800})
   await page.goto('/#parents')
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
   await context.setOffline(true)
   await page.reload()
   await page.locator('#about summary').click()
-  await expect(page.locator('#review-counts')).toContainText('294 objectifs')
+  await expect(page.locator('#review-counts')).toContainText('306 objectifs')
   await expect(page.locator('#review-counts')).toContainText('33 révisions')
   const result = await page.evaluate(async ()=>{
     const grade = document.querySelector('#source-grade')
@@ -90,7 +90,7 @@ test('les 377 fiches documentaires se consultent hors ligne sans archiver les or
     }
     return {notes,urls}
   })
-  expect(Object.keys(result.notes)).toHaveLength(377)
+  expect(Object.keys(result.notes)).toHaveLength(389)
   expect(result.notes['CM1-fraction']).toContain('Mathématiques, cycle 3 (2025), p. 6')
   expect(result.notes['5e-relatifs']).toContain('cycle 4 (2026), p. 8')
   expect(result.notes['4e-pythagore']).toContain('cycle 4 (2020), p. 135')

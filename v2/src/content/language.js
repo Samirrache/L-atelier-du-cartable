@@ -1,3 +1,5 @@
+import { languageTopic } from './language-cycle.js'
+import { languageBank } from '../engine/language-cycle.js'
 import { literacyTopic } from './literacy.js'
 import { literacyBank } from './literacy-bank.js'
 import { frenchStudy } from './french-cycle.js'
@@ -69,6 +71,7 @@ function conjugation(grade, level) {
 export function language(id, grade, level) {
   if (literacyTopic(id)) return literacyBank(id,grade,level)
   if (frenchStudy(id)) return grammarBank(id,grade,level) ?? wordsBank(id,grade,level)
+  if (languageTopic(id)) return languageBank(id,grade,level)
   if (id==='analyse') return analysis(grade,level)
   if (id==='audio') return listening(grade,level)
   switch (id) {

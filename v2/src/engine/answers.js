@@ -1,3 +1,4 @@
+import { languageTopic } from '../content/language-cycle.js'
 import { literacyTopic } from '../content/literacy.js'
 import { frenchStudy } from '../content/french-cycle.js'
 import { spaceTopic } from '../content/space.js'
@@ -192,6 +193,11 @@ export function isCorrect(question, input) {
   if (dataTopic(question.notion)) return dataAnswer(question.data,text,expected,question.notion)
   if (numberTopic(question.notion)) return numberAnswer(question.data,text,expected,question.notion)
   if (spaceTopic3(question.notion)) return measureAnswer(question.data,text,expected,question.notion)
+  if (languageTopic(question.notion)) {
+    const compare=question.data.strictCase?typography:normalize
+    const spelling=value=>compare(value).replace(/[‐‑]/gu,'-')
+    return [question.answer,...(question.data.variants??[])].some(value=>spelling(input)===spelling(value))
+  }
   if (frenchStudy(question.notion) || literacyTopic(question.notion)) {
     const {data}=question
     const variants=[question.answer,...(data?.variants??[])]

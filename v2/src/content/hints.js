@@ -1,3 +1,4 @@
+import { languageTopic } from './language-cycle.js'
 import { literacyTopic } from './literacy.js'
 import { frenchTopic } from './french-cycle.js'
 import { spaceTopic } from './space.js'
@@ -59,7 +60,7 @@ export function hintsFor(view) {
   const {notion,prompt} = view.question
   const topic=literacyTopic(notion) ?? frenchTopic(notion) ?? spaceTopic(notion)
   if (topic) return [topic.first,topic.next,topic.last ?? topic.caution]
-  const numbers = numberTopic(notion) ?? spaceTopic3(notion) ?? dataTopic(notion)
+  const numbers = numberTopic(notion) ?? spaceTopic3(notion) ?? dataTopic(notion) ?? languageTopic(notion)
   if (numbers) return numbers.guide.slice(3)
   if (cycleTopic(notion)) {
     const [,approach,trap,memo]=guides[notion]

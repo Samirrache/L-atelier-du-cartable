@@ -1,3 +1,4 @@
+import { languageTopic } from '../content/language-cycle.js'
 import { literacyTopic } from '../content/literacy.js'
 import { frenchStudy } from '../content/french-cycle.js'
 import { paperPrompt } from '../content/choices.js'
@@ -80,7 +81,7 @@ export function paginate(questions, options, measure) {
     start()
     const top=y
     questions.forEach((question,i) => {
-      const french=frenchStudy(question.notion) || Boolean(literacyTopic(question.notion))
+      const french=frenchStudy(question.notion) || Boolean(literacyTopic(question.notion) || languageTopic(question.notion))
       const prompts = lines(question.notion==='audio'?'Un adulte lit le message du corrigé sans le montrer. '+question.prompt:paperPrompt(question),limit,size,true,french)
       const details = answers ? lines(question.answer+' — '+question.explanation,544-left,size,false,french) : []
       const steps = ['problem','ordering','column','fraction','visual','matching','correction'].includes(question.type) ||

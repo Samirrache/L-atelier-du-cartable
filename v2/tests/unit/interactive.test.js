@@ -1,3 +1,4 @@
+import { isFrenchChoice } from '../../src/content/choices.js'
 import { displayedPrompt } from '../../src/content/editorial.js'
 import { requiresListening } from '../../src/content/literacy.js'
 import { expect, test } from 'vitest'
@@ -12,7 +13,7 @@ import { guestSessions } from '../../src/storage/sessions.js'
 const options = {mode:'learning',grade:'CP',level:0,count:3,notions:['addition']}
 const conflict = {name:'ConflictError'}
 
-test('les 1131 banques acceptent leur corrigé et rejettent les valeurs parasites',()=>{
+test('les 1167 banques acceptent leur corrigé et rejettent les valeurs parasites',()=>{
   let total = 0
   for (const topic of grades.flatMap(catalogue).filter(t=>t.status==='disponible')) {
     for (const level of [0,1,2]) {
@@ -24,7 +25,7 @@ test('les 1131 banques acceptent leur corrigé et rejettent les valeurs parasite
       }
     }
   }
-  expect(total).toBe(58615)
+  expect(total).toBe(59654)
 })
 
 test('les trois modes conservent les mêmes tirages, choix, décomptes et barèmes', {timeout:60000}, ()=>{
@@ -43,7 +44,7 @@ test('les trois modes conservent les mêmes tirages, choix, décomptes et barèm
           const view = sessionView(state)
           assert.equal(view.fresh,seen.size)
           assert.equal(view.question.prompt,displayedPrompt(q))
-          if (q.subject==='culture' || ['graphie','comparaison','analyse','audio'].includes(q.notion)) {
+          if (isFrenchChoice(q) || q.subject==='culture' || ['graphie','comparaison','analyse','audio'].includes(q.notion)) {
             const {choices} = view.question
             assert(choices.length>=2 && new Set(choices).size===choices.length)
             assert.deepEqual(choices.filter(value=>isCorrect(q,value)),[q.answer])
@@ -62,7 +63,7 @@ test('les trois modes conservent les mêmes tirages, choix, décomptes et barèm
       }
     }
   }
-  expect(sessions).toBe(3393)
+  expect(sessions).toBe(3501)
 })
 
 test('nombres, unités et écritures imposées, sans arrondi caché ni évaluation de code',()=>{

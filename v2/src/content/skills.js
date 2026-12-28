@@ -1,3 +1,4 @@
+import { languageTopics } from './language-cycle.js'
 import { frenchTopics } from './french-cycle.js'
 import { spaceTopics } from './space.js'
 import { topics2 } from './numbers2.js'
@@ -6,9 +7,9 @@ import { spaceTopics3 } from './space3.js'
 import { dataTopics } from './data-cycle.js'
 // Regroupements descriptifs internes à l’application. Les acquis restent
 // estimés par notion et palier, jamais extrapolés à la compétence entière.
-const extra=skill=>[...topics2,...spaceTopics,...topics3,...spaceTopics3,...dataTopics].filter(t=>t.skill===skill).map(t=>t.id)
+const extra=skill=>[...topics2,...spaceTopics,...topics3,...spaceTopics3,...dataTopics,...languageTopics].filter(t=>t.skill===skill).map(t=>t.id)
 export const skills = {
-  syntax:['Repérer les mots et les groupes','analyse','classemot','groupesphrase','phraseordre','formestypes'],
+  syntax:['Repérer les mots et les groupes','analyse','classemot','groupesphrase','phraseordre','formestypes',...extra('syntax')],
   listening:['Comprendre un message entendu','audio','consignesentendues','textesentendus'],
   calculate:['Calculer avec les entiers','addition','soustraction','complement','produit','double','division','pose',...extra('calculate')],
   represent:['Lire, ordonner et représenter les nombres','comparaison','suite','decomposition','ordre','droite',...extra('represent')],
@@ -26,8 +27,8 @@ export const skills = {
   read:['Lire et classer les mots','graphie','alphabet','lettressons','decodelecture'],
   comprehension:['Comprendre un texte','texteslus','indiceslecture','ordrerecit'],
   writing:['Copier, transcrire et organiser','copierelecture','dicteescycle','phrasesmodele'],
-  grammar:['Accorder et conjuguer','accord','conjugaison',...frenchTopics.filter(t=>t.chapter==='grammar' && !['classemot','groupesphrase','phraseordre','formestypes'].includes(t.id)).map(t=>t.id)],
-  lexicon:['Comprendre et employer les mots',...frenchTopics.filter(t=>t.chapter==='reading').map(t=>t.id)],
+  grammar:['Accorder et conjuguer','accord','conjugaison',...extra('grammar'),...frenchTopics.filter(t=>t.chapter==='grammar' && !['classemot','groupesphrase','phraseordre','formestypes'].includes(t.id)).map(t=>t.id)],
+  lexicon:['Comprendre et employer les mots',...extra('lexicon'),...frenchTopics.filter(t=>t.chapter==='reading').map(t=>t.id)],
   world:['Se repérer dans le temps et l’espace','reperes'],
   science:['Décrire le monde vivant et physique','sciences'],
 }

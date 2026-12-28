@@ -1,3 +1,4 @@
+import { languageTopic } from './language-cycle.js'
 import { displayedPrompt } from './editorial.js'
 import { literacyTopic,requiresListening } from './literacy.js'
 import { frenchStudy } from './french-cycle.js'
@@ -76,7 +77,7 @@ function index(random, length) {
 }
 
 export function isFrenchChoice(q) {
-  return (frenchStudy(q.notion) || literacyTopic(q.notion)) && q.type==='choice' && Array.isArray(q.data?.options)
+  return (frenchStudy(q.notion) || literacyTopic(q.notion) || languageTopic(q.notion)) && q.type==='choice' && Array.isArray(q.data?.options)
 }
 
 export function frenchOptionList(options) {
