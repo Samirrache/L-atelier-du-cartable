@@ -1,3 +1,4 @@
+import { literacyTopic,requiresListening } from './literacy.js'
 import { frenchStudy } from './french-cycle.js'
 // Alternatives de même nature pour les quiz de culture générale. Le générateur
 // du lot 4 demeure la seule source de l’énoncé, du corrigé et du barème.
@@ -74,7 +75,7 @@ function index(random, length) {
 }
 
 export function isFrenchChoice(q) {
-  return frenchStudy(q.notion) && q.type==='choice' && Array.isArray(q.data?.options)
+  return (frenchStudy(q.notion) || literacyTopic(q.notion)) && q.type==='choice' && Array.isArray(q.data?.options)
 }
 
 export function frenchOptionList(options) {
@@ -83,11 +84,13 @@ export function frenchOptionList(options) {
 }
 
 export function paperPrompt(q) {
-  if (!isFrenchChoice(q) || q.choices) return q.prompt
+  const prompt=literacyTopic(q.notion) && requiresListening(q.notion)?
+    'Un adulte lit le texte du corrigé sans le montrer. '+q.prompt:q.prompt
+  if (!isFrenchChoice(q) || q.choices) return prompt
   const options=q.data.options
   const position=Array.from(q.prompt).reduce((sum,char)=>sum+char.codePointAt(0),0)%options.length
   const rotated=options.slice(position).concat(options.slice(0,position))
-  return q.prompt+frenchOptionList(rotated)
+  return prompt+frenchOptionList(rotated)
 }
 
 export function hasChoices({subject,notion,type,data}) {

@@ -62,3 +62,15 @@
 .lesson-counters .beads { flex-wrap:wrap; max-width:100%; }
 .lesson-counters button { margin:0.25rem; }
 @media print { .lesson-counters { display:none; } }
+
+.literacy-card .literacy-drawing { display:block; width:min(100%,36rem); height:auto; margin:1rem auto; }
+.literacy-card .literacy-model p { margin:.25em 0; }
+.literacy-card .literacy-writing-lines { margin:1rem 0; }
+.literacy-card .literacy-writing-lines div { min-height:1.75rem; border-bottom:1px solid currentColor; }
+.literacy-card .literacy-checklist { padding-inline-start:1.5rem; list-style:square; }
+@media print {
+  #library .literacy-card { padding:13mm 4mm 4mm; font-size:11pt; }
+  #library .literacy-card .literacy-writing-lines div { min-height:7mm; }
+  #library .literacy-card .literacy-drawing { max-width:135mm; }
+  #library .literacy-card .literacy-model p { margin:0; }
+}

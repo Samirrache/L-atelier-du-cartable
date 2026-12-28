@@ -1,3 +1,4 @@
+import { workshopArticle,workshopMenu } from './literacy-workshops.js'
 import { listen } from './speech.js'
 import { node,button,select } from './elements.js'
 import { fraction,geometry,clockPicture } from './diagrams.js'
@@ -146,9 +147,22 @@ function browse(root,initial,practice) {
     root.closest('main').scrollTop=0
     window.scrollTo(0,0)
   }
+  function showWorkshop(task,link) {
+    menu.hidden=true
+    const card=workshopArticle(grade.value,task)
+    const back=button('Toutes mes leçons',()=>{
+      detail.replaceChildren()
+      menu.hidden=false
+      link.focus()
+    },'cancel')
+    detail.replaceChildren(back,card,button('Imprimer en A4',()=>window.print(),'cancel'))
+    card.querySelector('h3').focus({preventScroll:true})
+    window.scrollTo(0,0)
+  }
   function render() {
     list.replaceChildren()
     const available=library(grade.value).filter(t=>t.subject===subject.value)
+    if (subject.value==='francais') workshopMenu(list,grade.value,showWorkshop)
     for (const [key,label] of Object.entries(chapters)) {
       const topics=available.filter(t=>t.chapter===key)
       if (!topics.length) continue

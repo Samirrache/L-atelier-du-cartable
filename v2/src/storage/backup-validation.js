@@ -1,3 +1,4 @@
+import { requiresListening } from '../content/literacy.js'
 import { hasChoices } from '../content/choices.js'
 import { grades,identity } from '../domain/family.js'
 import { assignment,resumeHomework } from '../engine/homework.js'
@@ -105,7 +106,7 @@ function session(s,archiveKey,cache) {
       const r=s.responses[i]
       const view={mode:s.mode,question:q}
       if (i<s.responses.length) requireData(typeof r.correct==='boolean' && isCorrect(q,r.answer)===r.correct &&
-        (q.notion!=='audio' || r.heard===true) && (!multiple || q.choices.includes(r.answer)) &&
+        (!requiresListening(q.notion) || r.heard===true) && (!multiple || q.choices.includes(r.answer)) &&
         (r.hints===undefined || integer(r.hints) && r.hints<=3) &&
         (r.steps===undefined || guided(view) && validWork(view,r.steps)) &&
         r.earned===Number(r.correct) && !(s.mode==='assessment' && (r.hints || r.steps)))

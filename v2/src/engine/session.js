@@ -1,3 +1,4 @@
+import { requiresListening } from '../content/literacy.js'
 import { interactiveCatalogue } from '../content/activities.js'
 import { replayable,outsideRange } from './replay.js'
 import { illustrate } from './activities.js'
@@ -125,7 +126,7 @@ export function transition(previous, action, input, draft, heard=false) {
   }
   const session = {...previous, history:{...previous.history}, responses:[...previous.responses]}
   if (action==='answer' && session.status==='question') {
-    const oral=session.questions[session.index].notion==='audio'
+    const oral=requiresListening(session.questions[session.index].notion)
     if (oral && heard!==true) throw new TypeError('Écoute nécessaire')
     mark(session,input,draft)
     if (oral) session.responses.at(-1).heard=true

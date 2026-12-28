@@ -1,3 +1,4 @@
+import { requiresListening } from '../content/literacy.js'
 import { hasChoices,isFrenchChoice,frenchOptionList } from '../content/choices.js'
 import { grades } from '../domain/family.js'
 import { interactiveCatalogue } from '../content/activities.js'
@@ -49,7 +50,7 @@ export function resumeHomework(session,history,first,input,cache) {
     (!first || (index===0 && status==='question')) &&
     (status==='question' || (status==='feedback' && plan.mode==='learning' && index<plan.count-1)) &&
     Array.isArray(responses) && responses.length===index+Number(status==='feedback') &&
-    [...responses].every((r,i)=>r && (questions[i]?.notion!=='audio' || r.heard===true) && typeof r.correct==='boolean' && typeof r.answer==='string' && r.earned===Number(r.correct)) &&
+    [...responses].every((r,i)=>r && (!requiresListening(questions[i]?.notion) || r.heard===true) && typeof r.correct==='boolean' && typeof r.answer==='string' && r.earned===Number(r.correct)) &&
     [...questions].every(q=>q && q.grade===plan.grade && plan.notions.includes(q.notion) &&
       q.points===1 && q.generator===q.subject+'.'+q.notion && q.difficulty===difficulties[plan.level] &&
       (hasChoices(q)

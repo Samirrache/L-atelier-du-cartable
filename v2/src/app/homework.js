@@ -1,3 +1,4 @@
+import { requiresListening } from '../content/literacy.js'
 import { node,button,select } from './elements.js'
 import { grades } from '../domain/family.js'
 import { subjects,difficulties } from '../content/catalogue.js'
@@ -30,7 +31,7 @@ function card(task) {
   box.append(heading,node('p',names+' · '+grade+' · '+difficulties[level]),
     node('b',topics.map(t=>t.label).join(' · ')),
     node('p',count+' question'+(count>1?'s':'')+(date?' · Date proposée le '+dateText(date):'')))
-  if (notions.includes('audio') && status!=='done') box.append(node('p','Prévoir une voix française locale pour écouter les messages.'))
+  if (notions.some(requiresListening) && status!=='done') box.append(node('p','Prévoir une voix française locale pour écouter les messages.'))
   if (status==='done') box.append(node('p','Terminé le '+completed.format(completedAt),'task-label'))
   return box
 }

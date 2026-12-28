@@ -1,3 +1,4 @@
+import { requiresListening } from '../content/literacy.js'
 import { attemptOf, topicFor } from '../engine/notebook.js'
 import { original } from './notebook.js'
 import { prepareHomework,resumeHomework } from '../engine/homework.js'
@@ -13,7 +14,7 @@ function client(read, write, saveDraft, random, profile) {
     if (!record) return null
     if (record.value?.version!==1) throw new DOMException('Version de séance inconnue','VersionError')
     const current = {...sessionView(record.value), revision:record.revision}
-    if (current.question?.notion==='audio') messages.set(current,record.value.questions[record.value.index].data.passage)
+    if (requiresListening(current.question?.notion)) messages.set(current,record.value.questions[record.value.index].data.passage)
     if (record.draft && validDraft(current,record.draft)) {
       current.draft = {fields:[...record.draft.fields],updated:record.draft.updated,...contextOf(record.draft)}
     }

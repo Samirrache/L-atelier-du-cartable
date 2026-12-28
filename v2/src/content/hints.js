@@ -1,3 +1,4 @@
+import { literacyTopic } from './literacy.js'
 import { frenchTopic } from './french-cycle.js'
 import { spaceTopic } from './space.js'
 import { cycleTopic,guides } from './numbers2.js'
@@ -53,7 +54,7 @@ const hints = {
 export function hintsFor(view) {
   if (!view.question || !['learning','practice'].includes(view.mode)) return []
   const {notion,prompt} = view.question
-  const topic=frenchTopic(notion) ?? spaceTopic(notion)
+  const topic=literacyTopic(notion) ?? frenchTopic(notion) ?? spaceTopic(notion)
   if (topic) return [topic.first,topic.next,topic.last ?? topic.caution]
   if (cycleTopic(notion)) {
     const [,approach,trap,memo]=guides[notion]

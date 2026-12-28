@@ -1,3 +1,4 @@
+import { requiresListening,literacyOrdering } from '../content/literacy.js'
 import { spaceFigure } from './diagrams.js'
 import { initRewards,congratulate } from './rewards.js'
 import { listen,listenStory } from './speech.js'
@@ -47,7 +48,7 @@ function option(type, value, label) {
 function refreshTopics() {
   const topics = interactiveCatalogue(grade.value).filter(t=>t.status==='disponible' &&
     (subject.value==='all' || t.subject===subject.value))
-  const items = topics.map(t=>option('checkbox',t.id,t.label+(t.id==='audio'?' · voix française locale nécessaire':'')))
+  const items = topics.map(t=>option('checkbox',t.id,t.label+(requiresListening(t.id)?' · voix française locale nécessaire':'')))
   items[0].querySelector('input').checked = true
   el('session-topics').replaceChildren(...items)
 }
@@ -76,61 +77,73 @@ function responseForm(view, story, submit) {
   ]),prompt)
   const validate=node('button','Valider ma réponse','action')
   const custom = exercise(form,view)
+  let answers
   if (question.choices) {
-    const answers = node('fieldset')
+    answers = node('fieldset')
     answers.append(node('legend','Choisis ta réponse'))
     for (const choice of question.choices) answers.append(option('radio',choice,choice))
-    if (story) {
-      validate.disabled=answers.hidden=true
-      const confirm=button('J’ai entendu le message',()=>{
-        story.finish()
-        validate.disabled=answers.hidden=false
-        confirm.hidden=true
-        const selected=answers.querySelector('input:checked') ?? answers.querySelector('input')
-        selected.focus()
-      },'cancel')
-      confirm.hidden=true
-      form.append(node('p','Écoute tout le message. Si tu n’entends rien, vérifie le son et réessaie.'),
-        listenStory(story.passage,()=>{ if (answers.hidden) confirm.hidden=false }),confirm)
-    }
     form.append(answers)
-  } else if (question.notion==='division') {
-    const fields = node('div',null,'field-grid')
-    for (const title of ['Quotient','Reste']) {
-      const label = node('label',title)
-      const input = node('input')
-      Object.assign(input,{name:'answer',required:true,maxLength:12,inputMode:'numeric',pattern:'[0-9]+'})
-      label.append(input)
-      fields.append(label)
-    }
-    form.append(fields)
-  } else if (!custom) {
-    const input = node('input')
-    Object.assign(input,{name:'answer',required:true,maxLength:256,spellcheck:false,autocapitalize:'off'})
-    input.setAttribute('autocorrect','off')
-    const label = node('label','Ta réponse')
-    label.append(input)
-    form.append(label)
-    const signs=question.prompt.includes('avec <, > ou =')?['<','=','>']:
-      question.prompt.startsWith('Choisis + ou −')?['+','−']:null
-    if (signs) {
-      const panel=node('div',null,'tiles')
-      for (const sign of signs) {
-        const choice=button(sign,()=>{
-          input.value=sign
-          input.dispatchEvent(new Event('input',{bubbles:true}))
-          input.focus()
-        },'tile')
-        choice.setAttribute('aria-label',({'<':'Inférieur à','>':'Supérieur à','=':'Égal à','+':'Plus','−':'Moins'})[sign])
-        panel.append(choice)
+  } else {
+    buildAnswerFields()
+  }
+  if (story) {
+    validate.disabled=answers.hidden=true
+    const confirm=button('J’ai entendu le message',()=>{
+      story.finish()
+      validate.disabled=answers.hidden=false
+      confirm.hidden=true
+      const selected=answers.querySelector('input:checked') ?? answers.querySelector('input')
+      selected.focus()
+    },'cancel')
+    confirm.hidden=true
+    answers.before(node('p','Écoute tout le message. Si tu n’entends rien, vérifie le son et réessaie.'),
+      listenStory(story.passage,()=>{ if (answers.hidden) confirm.hidden=false }),confirm)
+  }
+  function buildAnswerFields() {
+    if (question.notion==='division') {
+      const fields = node('div',null,'field-grid')
+      for (const title of ['Quotient','Reste']) {
+        const label = node('label',title)
+        const input = node('input')
+        Object.assign(input,{name:'answer',required:true,maxLength:12,inputMode:'numeric',pattern:'[0-9]+'})
+        label.append(input)
+        fields.append(label)
       }
-      form.append(panel)
-    }
-    if (formats[question.notion]) {
-      const format = node('p',formats[question.notion])
-      format.id = 'answer-format'
-      input.setAttribute('aria-describedby',format.id)
-      form.append(format)
+      form.append(fields)
+    } else if (!custom) {
+      const target=story?node('fieldset'):form
+      if (story) {
+        answers=target
+        answers.append(node('legend','Écris ce que tu as entendu'))
+        form.append(answers)
+      }
+      const input = node('input')
+      Object.assign(input,{name:'answer',required:true,maxLength:256,spellcheck:false,autocapitalize:'off'})
+      input.setAttribute('autocorrect','off')
+      const label = node('label','Ta réponse')
+      label.append(input)
+      target.append(label)
+      const signs=question.prompt.includes('avec <, > ou =')?['<','=','>']:
+        question.prompt.startsWith('Choisis + ou −')?['+','−']:null
+      if (signs) {
+        const panel=node('div',null,'tiles')
+        for (const sign of signs) {
+          const choice=button(sign,()=>{
+            input.value=sign
+            input.dispatchEvent(new Event('input',{bubbles:true}))
+            input.focus()
+          },'tile')
+          choice.setAttribute('aria-label',({'<':'Inférieur à','>':'Supérieur à','=':'Égal à','+':'Plus','−':'Moins'})[sign])
+          panel.append(choice)
+        }
+        target.append(panel)
+      }
+      if (formats[question.notion]) {
+        const format = node('p',formats[question.notion])
+        format.id = 'answer-format'
+        input.setAttribute('aria-describedby',format.id)
+        target.append(format)
+      }
     }
   }
   form.append(validate)
@@ -353,9 +366,9 @@ export function initInteractive(db, onComplete, onStart, onDelay, onSettings) {
     } else {
       const question = view.question
       panel.append(node('p',subjects[question.subject]+' · '+question.difficulty+' · Question '+view.presented))
-      const story=question.notion==='audio'?client.listening(view):null
+      const story=requiresListening(question.notion)?client.listening(view):null
       panel.append(responseForm(view,story,answer=>{
-        if (!answer && question.notion==='ordre') return message('Échange deux étiquettes pour commencer ton classement.')
+        if (!answer && (question.notion==='ordre' || literacyOrdering(question.notion))) return message('Échange deux étiquettes pour commencer ton classement.')
         if (!answer && question.notion==='droite') return message('Choisis une graduation de A à E.')
         try { responseText(answer) }
         catch { return message('Saisis une réponse sans caractère de contrôle.') }

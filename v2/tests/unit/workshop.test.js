@@ -1,3 +1,4 @@
+import { requiresListening } from '../../src/content/literacy.js'
 import assert from 'node:assert/strict'
 import { expect, test, vi } from 'vitest'
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
@@ -91,7 +92,7 @@ test('recalcul indépendant des 5 464 entrées ajoutées, unités et bornes',()=
   expect(answers.size).toBe(2891)
 })
 
-test('981 banques, trois modes, projection, trois indices distincts ou aucune aide', {timeout:30000},()=>{
+test('1071 banques, trois modes, projection, trois indices distincts ou aucune aide', {timeout:30000},()=>{
   let total = 0
   for (const {grade,id} of topics) for (const level of levels) {
     let baseline
@@ -108,13 +109,13 @@ test('981 banques, trois modes, projection, trois indices distincts ou aucune ai
       if (id==='associer') assert.deepEqual(view.question.visual.options.toSorted(),q.answer.split(' ; ').toSorted())
       if (id==='ordre') assert.notEqual(view.question.visual.items.join(' ; '),q.answer)
       if (id==='fraction') assert.equal(q.visual.filled*q.data.total,q.visual.parts*Number(q.answer))
-      const final = sessionView(transition(session,'answer',q.answer,undefined,id==='audio'))
+      const final = sessionView(transition(session,'answer',q.answer,undefined,requiresListening(id)))
       assert.equal(final.score.earned,1)
       if (mode==='assessment') assert.equal(final.score.outOf20,20)
       total++
     }
   }
-  expect(total).toBe(2943)
+  expect(total).toBe(3213)
 })
 
 test('épuisement borné, reprise après sérialisation des nouveaux supports',()=>{

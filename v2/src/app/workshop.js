@@ -321,7 +321,7 @@ export function exercise(form,view) {
     case 'comparerpart': case 'calculpart':
       for (const [filled,parts] of visual.bands) box.append(fraction({filled,parts}))
       return false
-    case 'phraseordre': case 'inverse': case 'ordre': case 'alphabet': reorder(box,answer,visual,notion==='alphabet'); break
+    case 'ordrerecit': case 'phrasesmodele': case 'phraseordre': case 'inverse': case 'ordre': case 'alphabet': reorder(box,answer,visual,notion==='alphabet'); break
     case 'horloge': clock(box,visual,select); break
     case 'pose': column(box,visual,work); break
     case 'droite': line(box,answer,visual); break

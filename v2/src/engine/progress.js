@@ -1,3 +1,4 @@
+import { requiresListening } from '../content/literacy.js'
 import { hasChoices,isFrenchChoice } from '../content/choices.js'
 import { grades } from '../domain/family.js'
 import { subjects, difficulties } from '../content/catalogue.js'
@@ -35,7 +36,7 @@ export function projectArchive(s,key) {
     const r=s.responses[index]
     if (!q || !r || q.grade!==grade || typeof q.subject!=='string' || !Object.hasOwn(subjects,q.subject) ||
         q.difficulty!==difficulties[level] || typeof q.notion!=='string' || q.generator!==q.subject+'.'+q.notion ||
-        !validChoices(q,r.answer) || (q.notion==='audio' && r.heard!==true) ||
+        !validChoices(q,r.answer) || (requiresListening(q.notion) && r.heard!==true) ||
         !q.notion || typeof q.signature!=='string' || !q.signature ||
         !Number.isFinite(q.points) || q.points<=0 || typeof r.correct!=='boolean' ||
         r.earned!==(r.correct?q.points:0) || typeof r.answer!=='string' ||

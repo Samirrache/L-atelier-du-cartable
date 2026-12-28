@@ -1,3 +1,4 @@
+import { literacyTopic } from '../content/literacy.js'
 import { frenchStudy } from '../content/french-cycle.js'
 import { spaceTopic } from '../content/space.js'
 import { cycleTopic } from '../content/numbers2.js'
@@ -68,7 +69,7 @@ function french({notion, data}, text, expected) {
 export function isCorrect(question, input) {
   const text = normalize(responseText(input))
   const expected = normalize(question.answer)
-  if (frenchStudy(question.notion)) {
+  if (frenchStudy(question.notion) || literacyTopic(question.notion)) {
     const {data}=question
     const variants=[question.answer,...(data?.variants??[])]
     if (data?.strictCase) return variants.some(v=>typography(input)===typography(v))

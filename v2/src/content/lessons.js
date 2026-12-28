@@ -1,3 +1,4 @@
+import { literacyTopic } from './literacy.js'
 import { frenchTopic } from './french-cycle.js'
 import { spaceTopic } from './space.js'
 import { cycleTopic } from './numbers2.js'
@@ -8,7 +9,7 @@ import { grades } from '../domain/family.js'
 // Les rattachements, le document et les pages restent ceux du catalogue.
 // Les exemples rédigés ici sont fixes et ne consomment aucune question.
 export function library(grade) {
-  return interactiveCatalogue(grade).filter(t=>t.status==='disponible' && (frenchTopic(t.id) || spaceTopic(t.id) || cycleTopic(t.id) || Object.hasOwn(cards,t.id)))
+  return interactiveCatalogue(grade).filter(t=>t.status==='disponible' && (literacyTopic(t.id) || frenchTopic(t.id) || spaceTopic(t.id) || cycleTopic(t.id) || Object.hasOwn(cards,t.id)))
 }
 
 function lesson(rule,example,diagram,steps,caution,summary) {
@@ -17,7 +18,7 @@ function lesson(rule,example,diagram,steps,caution,summary) {
 
 export function lessonFor(topic) {
   const index=grades.indexOf(topic.grade)
-  const french=frenchTopic(topic.id)
+  const french=literacyTopic(topic.id) ?? frenchTopic(topic.id)
   if (french?.classes.includes(topic.grade)) return {version:1,topic,
     ...lesson(french.first,french.example,[french.example],[french.next,french.last],french.adult,french.last)}
   const t=spaceTopic(topic.id)

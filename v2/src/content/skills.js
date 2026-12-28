@@ -6,7 +6,7 @@ import { topics2 } from './numbers2.js'
 const extra=skill=>[...topics2,...spaceTopics].filter(t=>t.skill===skill).map(t=>t.id)
 export const skills = {
   syntax:['Repérer les mots et les groupes','analyse','classemot','groupesphrase','phraseordre','formestypes'],
-  listening:['Comprendre un message entendu','audio'],
+  listening:['Comprendre un message entendu','audio','consignesentendues','textesentendus'],
   calculate:['Calculer avec les entiers','addition','soustraction','complement','produit','double','division','pose',...extra('calculate')],
   represent:['Lire, ordonner et représenter les nombres','comparaison','suite','decomposition','ordre','droite',...extra('represent')],
   connect:['Relier calculs et résultats','associer'],
@@ -18,7 +18,9 @@ export const skills = {
   data:['Organiser et interpréter des données',...extra('data')],
   geometry:['Raisonner sur les figures','rectangle','angle','pythagore',...extra('geometry')],
   algebra:['Manipuler des expressions littérales','equation','developper'],
-  read:['Lire et classer les mots','graphie','alphabet'],
+  read:['Lire et classer les mots','graphie','alphabet','lettressons','decodelecture'],
+  comprehension:['Comprendre un texte','texteslus','indiceslecture','ordrerecit'],
+  writing:['Copier, transcrire et organiser','copierelecture','dicteescycle','phrasesmodele'],
   grammar:['Accorder et conjuguer','accord','conjugaison',...frenchTopics.filter(t=>t.chapter==='grammar' && !['classemot','groupesphrase','phraseordre','formestypes'].includes(t.id)).map(t=>t.id)],
   lexicon:['Comprendre et employer les mots',...frenchTopics.filter(t=>t.chapter==='reading').map(t=>t.id)],
   world:['Se repérer dans le temps et l’espace','reperes'],
