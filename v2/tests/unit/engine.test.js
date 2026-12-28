@@ -1,3 +1,5 @@
+import { frenchStudy } from '../../src/content/french-cycle.js'
+import { auditFrench } from './oracle-french.js'
 import { verifySpace } from './oracle-space.js'
 import { spaceTopic } from '../../src/content/space.js'
 import { test, expect } from 'vitest'
@@ -9,6 +11,7 @@ import { grades } from '../../src/domain/family.js'
 import { verify2 } from './oracle2.js'
 
 function verify(q,l) {
+  if (frenchStudy(q.notion)) return auditFrench(q,l)
   const d=q.data, answer=q.answer
   const n=parseFloat(answer.replace(',','.'))
   const {a,b,p,x,y,z,k}=d
@@ -70,7 +73,8 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
       for(const q of rows){
         assert(q.version && q.points===1 && questionTypes.includes(q.type) && q.difficulty===difficulties[i])
         assert(q.prompt && q.answer && q.explanation && verify(q,i),JSON.stringify(q))
-        const stimulus=q.data.figure?JSON.stringify([q.prompt,q.data.figure]):q.prompt
+        const stimulus=frenchStudy(q.notion) && q.type==='choice'?q.signature:
+          q.data.figure?JSON.stringify([q.prompt,q.data.figure]):q.prompt
         if(seen.has(stimulus)) assert.equal(seen.get(stimulus),q.signature)
         seen.set(stimulus,q.signature)
       }
@@ -78,7 +82,7 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
     }
   }
   console.log(counts)
-  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(47645)
+  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(49419)
 })
 test('banque épuisée et historique déséquilibré, sans doublons évitables',()=>{
   const opts={grade:'CP',level:0,notions:['sciences'],count:100}

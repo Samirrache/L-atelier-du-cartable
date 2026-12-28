@@ -25,7 +25,7 @@ export function validWork(view,work) {
       return work.length===(notion==='multipose'?2:1) && work.every(v=>typeof v==='string' && /^\d{0,5}$/.test(v))
     case 'pose': return work.length===2*String(visual.terms[0]).length-1 &&
       work.every(v=>typeof v==='string' && /^\d?$/.test(v))
-    case 'associer': return work.length===3 && work.every(v=>v==='' || visual.options.includes(v))
+    case 'reseauxmots': case 'associer': return work.length===3 && work.every(v=>v==='' || visual.options.includes(v))
     case 'horloge': return work.length===2 && typeof work[0]==='string' && /^(?:[1-9]|1[012])?$/.test(work[0]) &&
       typeof work[1]==='string' && /^(?:[1-5]?\d)?$/.test(work[1]) && Number(work[1])%visual.tick===0
     case 'objets': return work.length===1 && typeof work[0]==='string' &&
@@ -38,7 +38,7 @@ export function validWork(view,work) {
 export function composed(notion,work) {
   switch (notion) {
     case 'horloge': return work.includes('') ? '' : work[0]+' h '+work[1].padStart(2,'0')
-    case 'associer': return work.includes('') ? '' : work.join(' ; ')
+    case 'reseauxmots': case 'associer': return work.includes('') ? '' : work.join(' ; ')
     case 'pose': {
       const digits = work.slice(Math.floor(work.length/2))
       return digits.includes('') ? '' : digits.join('')

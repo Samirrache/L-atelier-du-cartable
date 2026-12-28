@@ -294,7 +294,7 @@ export function exercise(form,view) {
     return input
   }
   switch (notion) {
-    case 'associer':
+    case 'reseauxmots': case 'associer':
       box.classList.add('matches')
       for (const term of visual.terms) select(box,term,visual.options.map(v=>[v,v]))
       break
@@ -321,7 +321,7 @@ export function exercise(form,view) {
     case 'comparerpart': case 'calculpart':
       for (const [filled,parts] of visual.bands) box.append(fraction({filled,parts}))
       return false
-    case 'inverse': case 'ordre': case 'alphabet': reorder(box,answer,visual,notion==='alphabet'); break
+    case 'phraseordre': case 'inverse': case 'ordre': case 'alphabet': reorder(box,answer,visual,notion==='alphabet'); break
     case 'horloge': clock(box,visual,select); break
     case 'pose': column(box,visual,work); break
     case 'droite': line(box,answer,visual); break

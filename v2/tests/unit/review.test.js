@@ -30,7 +30,7 @@ test('calendrier proposé pour les neuf classes, sans certification de programme
       }
     }
   })
-  expect(ids.size).toBe(82)
+  expect(ids.size).toBe(96)
   expect(maxQuestions).toBe(100)
 })
 

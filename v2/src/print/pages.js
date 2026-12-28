@@ -1,13 +1,16 @@
+import { frenchStudy } from '../content/french-cycle.js'
+import { paperPrompt } from '../content/choices.js'
 import { drawing } from '../engine/figures.js'
 import { subjects } from '../content/catalogue.js'
 
 export const width = 595.28
 export const height = 841.89
 
-function wrap(value, limit, measure) {
+function wrap(value, limit, measure, french=false) {
   const lines = []
   let line = ''
-  for (const word of value.trim().split(/\s+/)) {
+  const text=french?value.replace(/ +([:;!?»])/g,'\u00a0$1').replace(/« +/g,'«\u00a0'):value
+  for (const word of text.trim().split(french?/ +/:/\s+/)) {
     const next = line ? line+' '+word : word
     if (measure(next) <= limit) {
       line = next
@@ -47,8 +50,8 @@ export function paginate(questions, options, measure) {
     const left = Math.max(74,48+Math.ceil(measure(questions.length+'.',size,true)))
     const limit = (scoring?503:544)-left
     let page, y
-    const lines = (value, limit, fontSize, bold) =>
-      wrap(value,limit,str=>measure(str,fontSize,bold))
+    const lines = (value, limit, fontSize, bold, french) =>
+      wrap(value,limit,str=>measure(str,fontSize,bold),french)
     function text(value,x,y,size,bold=false,color=ink) {
       page.items.push({value,x,y,size,bold,color})
     }
@@ -76,9 +79,10 @@ export function paginate(questions, options, measure) {
     start()
     const top=y
     questions.forEach((question,i) => {
-      const prompts = lines(question.notion==='audio'?'Un adulte lit le message du corrigé sans le montrer. '+question.prompt:question.prompt,limit,size,true)
-      const details = answers ? lines(question.answer+' — '+question.explanation,544-left,size,false) : []
-      const steps = ['problem','ordering','column','fraction','visual'].includes(question.type) ||
+      const french=frenchStudy(question.notion)
+      const prompts = lines(question.notion==='audio'?'Un adulte lit le message du corrigé sans le montrer. '+question.prompt:paperPrompt(question),limit,size,true,french)
+      const details = answers ? lines(question.answer+' — '+question.explanation,544-left,size,false,french) : []
+      const steps = ['problem','ordering','column','fraction','visual','matching','correction'].includes(question.type) ||
         ['equation','pythagore','division','proportion','remise','monnaie','somme','developper'].includes(question.notion)
       const space = answers ? 0 : (young ? 32 : 24)*(steps ? 2 : 1)*(roomy ? 1.6 : 1)
       const figure=question.data?.figure

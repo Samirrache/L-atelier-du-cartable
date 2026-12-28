@@ -1,3 +1,4 @@
+import { frenchArrangement,frenchMatching } from '../content/french-cycle.js'
 import { spaceTopic } from '../content/space.js'
 import { journeys } from '../content/pilot.js'
 import { maths } from './maths.js'
@@ -134,6 +135,8 @@ function shuffled(values,random) {
 
 export function illustrate(q,random) {
   const d = q.data
+  if (frenchArrangement(q.notion)) return {items:d.items}
+  if (frenchMatching(q.notion) && d.terms) return {terms:d.terms,options:d.options}
   if (spaceTopic(q.notion) && d.figure) return {figure:d.figure}
   switch (q.notion) {
     case 'associer': return {terms:d.terms, options:shuffled(q.answer.split(' ; '),random)}

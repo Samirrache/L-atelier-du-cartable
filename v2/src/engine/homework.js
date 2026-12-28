@@ -1,4 +1,4 @@
-import { hasChoices } from '../content/choices.js'
+import { hasChoices,isFrenchChoice,frenchOptionList } from '../content/choices.js'
 import { grades } from '../domain/family.js'
 import { interactiveCatalogue } from '../content/activities.js'
 import { difficulties } from '../content/catalogue.js'
@@ -63,7 +63,7 @@ export function resumeHomework(session,history,first,input,cache) {
 // propositions de réponse sont celles du tirage figé, dans le même ordre.
 export function printable(q) {
   let prompt=q.prompt
-  if (q.choices) prompt+=' Choix : '+q.choices.join(' ; ')+'.'
+  if (q.choices) prompt+=isFrenchChoice(q)?frenchOptionList(q.choices):' Choix : '+q.choices.join(' ; ')+'.'
   if (q.notion==='associer') prompt+=' Résultats à relier : '+q.visual.options.join(' ; ')+'.'
   if (q.notion==='droite') prompt+=' Trace quatre intervalles égaux. Nomme les cinq graduations A, B, C, D et E de gauche à droite. Indique la lettre.'
   if (q.notion==='horloge') prompt+=' Dessine un cadran et ses deux aiguilles.'

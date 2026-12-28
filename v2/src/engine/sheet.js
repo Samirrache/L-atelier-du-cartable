@@ -5,7 +5,7 @@ import { world } from '../content/world.js'
 import { maths } from './maths.js'
 
 const factories = { maths, francais:language, culture:world }
-export const questionTypes = ['free','choice','gap','matching','visual','audio','ordering','column','clock','fraction','problem','line','objects']
+export const questionTypes = ['free','choice','gap','matching','visual','audio','ordering','column','clock','fraction','problem','line','objects','correction']
 export const maxQuestions = 100
 
 export function bank(topic, level) {

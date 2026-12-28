@@ -1,10 +1,11 @@
+import { frenchTopics } from './french-cycle.js'
 import { spaceTopics } from './space.js'
 import { topics2 } from './numbers2.js'
 // Regroupements descriptifs internes à l’application. Les acquis restent
 // estimés par notion et palier, jamais extrapolés à la compétence entière.
 const extra=skill=>[...topics2,...spaceTopics].filter(t=>t.skill===skill).map(t=>t.id)
 export const skills = {
-  syntax:['Repérer les mots et les groupes','analyse'],
+  syntax:['Repérer les mots et les groupes','analyse','classemot','groupesphrase','phraseordre','formestypes'],
   listening:['Comprendre un message entendu','audio'],
   calculate:['Calculer avec les entiers','addition','soustraction','complement','produit','double','division','pose',...extra('calculate')],
   represent:['Lire, ordonner et représenter les nombres','comparaison','suite','decomposition','ordre','droite',...extra('represent')],
@@ -18,7 +19,8 @@ export const skills = {
   geometry:['Raisonner sur les figures','rectangle','angle','pythagore',...extra('geometry')],
   algebra:['Manipuler des expressions littérales','equation','developper'],
   read:['Lire et classer les mots','graphie','alphabet'],
-  grammar:['Accorder et conjuguer','accord','conjugaison'],
+  grammar:['Accorder et conjuguer','accord','conjugaison',...frenchTopics.filter(t=>t.chapter==='grammar' && !['classemot','groupesphrase','phraseordre','formestypes'].includes(t.id)).map(t=>t.id)],
+  lexicon:['Comprendre et employer les mots',...frenchTopics.filter(t=>t.chapter==='reading').map(t=>t.id)],
   world:['Se repérer dans le temps et l’espace','reperes'],
   science:['Décrire le monde vivant et physique','sciences'],
 }

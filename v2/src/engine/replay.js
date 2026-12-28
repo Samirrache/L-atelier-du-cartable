@@ -1,3 +1,5 @@
+import { frenchStudy } from '../content/french-cycle.js'
+import { isFrenchChoice } from '../content/choices.js'
 import { spaceTopic } from '../content/space.js'
 import { cycleTopic } from '../content/numbers2.js'
 import { journeys } from '../content/pilot.js'
@@ -39,11 +41,14 @@ export function replayable(q,level,cache) {
     } else source=bank(topic,tier).find(item=>item.signature===q.signature)
     if (!source || source.answer!==q.answer || source.explanation!==q.explanation ||
         JSON.stringify(source.data)!==JSON.stringify(q.data)) return false
+    if (isFrenchChoice(source) && (!Array.isArray(q.choices) ||
+        q.choices.length!==source.data.options.length || new Set(q.choices).size!==q.choices.length ||
+        !q.choices.every(choice=>source.data.options.includes(choice)))) return false
     const visual=illustrate(source,()=>0)
     if (q.notion==='ordre') {
       if (source.prompt+' '+q.visual.items.join(' ; ')+'.'!==q.prompt) return false
     } else if (source.prompt!==q.prompt) return false
-    if (!q.visual) return (!(cycleTopic(q.notion) || spaceTopic(q.notion)) || !visual) && (!topic.activity || q.notion==='trajet')
+    if (!q.visual) return (!(cycleTopic(q.notion) || spaceTopic(q.notion) || frenchStudy(q.notion)) || !visual) && (!topic.activity || q.notion==='trajet')
     if (!visual) return false
     // La permutation des étiquettes et des choix a été figée à la création.
     const actual={...q.visual}

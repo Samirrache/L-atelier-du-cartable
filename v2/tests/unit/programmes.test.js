@@ -12,11 +12,11 @@ const levels = [0,1,2]
 const pool = (grade,id,level) => bank(active.find(t=>t.grade===grade && t.id===id),level)
 const all = (grade,id) => levels.flatMap(l=>pool(grade,id,l))
 
-test('245 contrôles documentaires, 20 pistes distinctes et catalogue publié reproductible',()=>{
-  expect(new Set(active.map(t=>t.grade+'-'+t.id)).size).toBe(245)
-  expect(grades.map(g=>active.filter(t=>t.grade===g).length)).toEqual([42,53,53,16,16,16,13,18,18])
+test('286 contrôles documentaires, 20 pistes distinctes et catalogue publié reproductible',()=>{
+  expect(new Set(active.map(t=>t.grade+'-'+t.id)).size).toBe(286)
+  expect(grades.map(g=>active.filter(t=>t.grade===g).length)).toEqual([55,67,67,16,16,16,13,18,18])
   expect(rows.filter(t=>!t.document && !t.pages && t.status!=='disponible')).toHaveLength(20)
-  expect(active.filter(t=>t.position==='Acquisition')).toHaveLength(162)
+  expect(active.filter(t=>t.position==='Acquisition')).toHaveLength(203)
   expect(active.filter(t=>t.scope==='Révision')).toHaveLength(33)
   expect(active.filter(t=>t.verification.includes('année à confirmer'))).toHaveLength(32)
   expect(active.filter(t=>t.document==='calendar')).toHaveLength(12)

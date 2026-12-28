@@ -1,4 +1,4 @@
-import { hasChoices } from '../content/choices.js'
+import { hasChoices,isFrenchChoice } from '../content/choices.js'
 import { grades } from '../domain/family.js'
 import { subjects, difficulties } from '../content/catalogue.js'
 import { skillOf } from '../content/skills.js'
@@ -7,8 +7,11 @@ import { isCorrect } from './answers.js'
 import { modes } from './session.js'
 
 // Les familles à choix sont enregistrées avec leurs propositions depuis 5A.
-function validChoices({choices,subject,notion,answer},submitted) {
-  if (!hasChoices({subject,notion})) return choices===undefined
+function validChoices(question,submitted) {
+  const {choices,answer}=question
+  if (!hasChoices(question)) return choices===undefined
+  if (isFrenchChoice(question) && (!Array.isArray(choices) || choices.length!==question.data.options.length ||
+      !choices.every(choice=>question.data.options.includes(choice)))) return false
   return Array.isArray(choices) && choices.length>=2 && choices.length<=3 &&
     [...choices].every(c=>typeof c==='string' && c.trim()) && new Set(choices).size===choices.length &&
     choices.includes(answer) && choices.includes(submitted)

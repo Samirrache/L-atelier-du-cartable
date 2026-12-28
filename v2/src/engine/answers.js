@@ -1,9 +1,15 @@
+import { frenchStudy } from '../content/french-cycle.js'
 import { spaceTopic } from '../content/space.js'
 import { cycleTopic } from '../content/numbers2.js'
 // Les valeurs attendues proviennent du générateur partagé avec les fiches.
 // Aucun calcul ni code saisi par l’élève n’est exécuté.
 const normalize = value => value.normalize('NFC').trim().replace(/\s+/gu, ' ')
   .replaceAll('−','-').replaceAll("'",'’').toLocaleLowerCase('fr')
+
+// Les accents et les majuscules didactiques sont conservés. Les versions
+// typographiques de l’apostrophe et les espaces avant les signes sont équivalentes.
+const typography=value=>value.normalize('NFC').trim().replaceAll("'",'’')
+  .replace(/ +/g,' ').replace(/\p{Zs}+/gu,' ').replace(/ +([.!?;:])/g,'$1')
 
 export function responseText(input) {
   if (typeof input !== 'string' || input.length > 256 || !input.trim() ||
@@ -62,6 +68,17 @@ function french({notion, data}, text, expected) {
 export function isCorrect(question, input) {
   const text = normalize(responseText(input))
   const expected = normalize(question.answer)
+  if (frenchStudy(question.notion)) {
+    const {data}=question
+    const variants=[question.answer,...(data?.variants??[])]
+    if (data?.strictCase) return variants.some(v=>typography(input)===typography(v))
+    if (data?.items) return typography(input).replaceAll(/ *; */g,' ')===typography(question.answer.replaceAll(' ; ',' '))
+    if (data?.terms || data?.sequence) {
+      const parts=s=>normalize(s).split(/ *[;,] */).join(' ; ')
+      return parts(input)===parts(question.answer)
+    }
+    return variants.some(v=>text===normalize(v))
+  }
   if (spaceTopic(question.notion)) {
     if (question.data.time) {
       const match=text.match(/^(\d{1,2}) *(?:h|:) *(\d{1,2})$/)

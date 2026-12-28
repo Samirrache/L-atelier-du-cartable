@@ -1,3 +1,4 @@
+import { frenchStudy } from './french-cycle.js'
 // Alternatives de même nature pour les quiz de culture générale. Le générateur
 // du lot 4 demeure la seule source de l’énoncé, du corrigé et du barème.
 const groups = [
@@ -72,12 +73,29 @@ function index(random, length) {
   return Math.floor(value*length)
 }
 
-export function hasChoices({subject,notion}) {
-  return subject==='culture' || ['graphie','comparaison','analyse','audio'].includes(notion)
+export function isFrenchChoice(q) {
+  return frenchStudy(q.notion) && q.type==='choice' && Array.isArray(q.data?.options)
+}
+
+export function frenchOptionList(options) {
+  const list=options.join(' / ')
+  return ' Choix : '+list+(/[.!?]$/.test(list)?'':'.')
+}
+
+export function paperPrompt(q) {
+  if (!isFrenchChoice(q) || q.choices) return q.prompt
+  const options=q.data.options
+  const position=Array.from(q.prompt).reduce((sum,char)=>sum+char.codePointAt(0),0)%options.length
+  const rotated=options.slice(position).concat(options.slice(0,position))
+  return q.prompt+frenchOptionList(rotated)
+}
+
+export function hasChoices({subject,notion,type,data}) {
+  return isFrenchChoice({notion,type,data}) || subject==='culture' || ['graphie','comparaison','analyse','audio'].includes(notion)
 }
 
 export function choicesFor(question, random) {
-  if (['analyse','audio'].includes(question.notion)) {
+  if (isFrenchChoice(question) || ['analyse','audio'].includes(question.notion)) {
     const pool=[...question.data.options]
     return Array.from({length:pool.length},()=>pool.splice(index(random,pool.length),1)[0])
   }
