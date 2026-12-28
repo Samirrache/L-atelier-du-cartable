@@ -7,9 +7,9 @@ export function displayedPrompt(question) {
   }
   // 13C.6 · Le corrigé compare deux offres exclusives. Mélanger les lots
   // donnerait un autre minimum. Conserver la question source pour la reprise.
-  if (question.notion==='problemescycle3' && question.data?.model==='optimize') {
-    return question.prompt.replace('Pour chaque offre, on peut acheter autant de lots identiques que nécessaire.',
-      'Choisis une seule offre. Tous les lots achetés doivent être de même taille.')
+  if (question.notion==='problemescycle3' && question.data?.model==='optimize' &&
+      question.prompt.startsWith('L’atelier doit acheter au moins ')) {
+    return 'Choisis une seule offre pour tous les lots. '+question.prompt
   }
   return question.prompt
 }

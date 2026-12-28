@@ -17,6 +17,7 @@ test('13C.6 · pinceaux, prix minimal avec une seule offre, reprise et papier',(
       // Contre-calcul par énumération à partir de la seule consigne publique.
       const prompt=paperPrompt(q)
       expect(prompt).toContain('une seule offre')
+      expect(prompt.endsWith(q.prompt)).toBe(true)
       const [need,a,p,b,r]=prompt.match(/\d+/g).map(Number)
       let best=Infinity,mixed=Infinity
       for(let x=0;x<=need;x++) for(let y=0;y<=need;y++){
