@@ -2,6 +2,7 @@ import { literacyTopics,literacyTopic } from './literacy.js'
 import { frenchTopics,frenchTopic } from './french-cycle.js'
 import { spaceTopics,spaceTopic } from './space.js'
 import { topics2,cycleTopic } from './numbers2.js'
+import { topics3,numberTopic } from './numbers3.js'
 import { pilotNote } from './pilot.js'
 import { grades } from '../domain/family.js'
 
@@ -70,6 +71,7 @@ const definitions = [
   ...frenchTopics.map(t=>[t.id,t.label,t.classes,t.chapter,"francais"]),
   ...spaceTopics.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...topics2.map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ...topics3.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ['audio', 'Compréhension orale', grades, 'oral', 'francais', 'à développer'],
 ]
 
@@ -78,7 +80,7 @@ export function catalogue(grade) {
   if (index < 0) throw new RangeError('Classe inconnue')
   return definitions.filter(([, , levels]) => levels.includes(grade))
     .map(([id, label, , chapter, subject = 'maths', status = 'disponible']) => {
-      const pilot=pilotNote(id,grade) || cycleTopic(id) || spaceTopic(id) || frenchTopic(id) || literacyTopic(id)
+      const pilot=pilotNote(id,grade) || cycleTopic(id) || spaceTopic(id) || frenchTopic(id) || literacyTopic(id) || numberTopic(id)
       if (pilot) status='disponible'
       return {
         ...(id==='trajet' && {activity:true}),

@@ -1,9 +1,10 @@
 import { frenchTopics } from './french-cycle.js'
 import { spaceTopics } from './space.js'
 import { topics2 } from './numbers2.js'
+import { topics3 } from './numbers3.js'
 // Regroupements descriptifs internes à l’application. Les acquis restent
 // estimés par notion et palier, jamais extrapolés à la compétence entière.
-const extra=skill=>[...topics2,...spaceTopics].filter(t=>t.skill===skill).map(t=>t.id)
+const extra=skill=>[...topics2,...spaceTopics,...topics3].filter(t=>t.skill===skill).map(t=>t.id)
 export const skills = {
   syntax:['Repérer les mots et les groupes','analyse','classemot','groupesphrase','phraseordre','formestypes'],
   listening:['Comprendre un message entendu','audio','consignesentendues','textesentendus'],
@@ -13,11 +14,11 @@ export const skills = {
   fractions:['Calculer avec les fractions et décimaux','decimaux','fraction','somme','echelle','arrondi',...extra('fractions')],
   expressions:['Calculer avec les priorités et les signes','priorites','relatifs','puissances','scientifique'],
   problems:['Résoudre des problèmes de quantités','billes','objets','trajet','monnaie',...extra('problems')],
-  ratios:['Utiliser la proportionnalité','proportion','remise'],
+  ratios:['Utiliser la proportionnalité','proportion','remise',...extra('ratios')],
   measure:['Mesurer et convertir','conversion','duree','horloge',...extra('measure')],
   data:['Organiser et interpréter des données',...extra('data')],
   geometry:['Raisonner sur les figures','rectangle','angle','pythagore',...extra('geometry')],
-  algebra:['Manipuler des expressions littérales','equation','developper'],
+  algebra:['Manipuler des expressions littérales','equation','developper',...extra('algebra')],
   read:['Lire et classer les mots','graphie','alphabet','lettressons','decodelecture'],
   comprehension:['Comprendre un texte','texteslus','indiceslecture','ordrerecit'],
   writing:['Copier, transcrire et organiser','copierelecture','dicteescycle','phrasesmodele'],

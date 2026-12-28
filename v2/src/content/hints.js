@@ -2,6 +2,7 @@ import { literacyTopic } from './literacy.js'
 import { frenchTopic } from './french-cycle.js'
 import { spaceTopic } from './space.js'
 import { cycleTopic,guides } from './numbers2.js'
+import { numberTopic } from './numbers3.js'
 // Conseils à la demande. Les trois niveaux portent sur la méthode et ne
 // dépendent jamais du corrigé ni d’une comparaison avec la saisie.
 const hints = {
@@ -56,6 +57,8 @@ export function hintsFor(view) {
   const {notion,prompt} = view.question
   const topic=literacyTopic(notion) ?? frenchTopic(notion) ?? spaceTopic(notion)
   if (topic) return [topic.first,topic.next,topic.last ?? topic.caution]
+  const numbers = numberTopic(notion)
+  if (numbers) return numbers.guide.slice(3)
   if (cycleTopic(notion)) {
     const [,approach,trap,memo]=guides[notion]
     if (notion==='tout' && prompt.includes('euros')) return [

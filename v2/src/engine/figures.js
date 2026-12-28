@@ -142,6 +142,30 @@ export function drawing(spec) {
     }
     ;['Jour','Romans','BD','Lundi',a,b,'Mardi',c,d].forEach((v,i)=>label(24+i%3*90,39+Math.floor(i/3)*32,v,12))
     alt='Romans et BD. Lundi : '+a+', '+b+'. Mardi : '+c+', '+d
+  } else if (kind==='numberstrip' && Number.isInteger(a) && Number.isInteger(b) && a>=0 && a<=b && b>=2 && b<=20) {
+    const width = 240 / b
+    for (let i=0; i<b; i++) {
+      const x=30+i*width
+      rect(x,46,width,38)
+      if (i<a) line(x+2,80,x+width-2,50,2)
+    }
+    alt='Une bande partagée en '+b+' parts égales, dont '+(a===1?'une marquée':a+' marquées')+'.'
+  } else if (kind==='graduations' && typeof a==='string' && typeof b==='string') {
+    line(27,56,279,56)
+    path([[273,50],[279,56],[273,62]])
+    for (let i=0; i<5; i++) {
+      const x=42+54*i
+      line(x,49,x,63,i===c?4:1.5)
+      label(x-4,41,'ABCDE'[i])
+    }
+    label(32,86,a,11)
+    label(243,86,b,11)
+    alt='Demi-droite avec quatre intervalles égaux entre les points A, B, C, D et E, dans cet ordre. A vaut '+a+' et E vaut '+b+'.'
+  } else if (kind==='priceTable' && [a,b,c].every(Number.isSafeInteger)) {
+    for (const x of [21,149,212,279]) line(x,25,x,96)
+    for (const y of [25,60,96]) line(21,y,279,y)
+    for (const [x,y,value] of [[29,47,'Masse (kg)'],[159,47,a],[222,47,c],[29,82,'Prix (€)'],[159,82,b],[222,82,'?']]) label(x,y,value,12)
+    alt='Tableau : '+a+' kg coûtent '+b+' euros. Pour '+c+' kg, le prix est à trouver.'
   } else if (kind==='bars') {
     for(let i=0;i<=6;i++) {
       line(65,106-15*i,245,106-15*i,i?0.6:2)

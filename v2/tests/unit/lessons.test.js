@@ -9,10 +9,10 @@ import { startSession } from '../../src/engine/session.js'
 const all=grades.flatMap(library)
 const at=(grade,id)=>lessonFor(library(grade).find(t=>t.id===id))
 
-test('225 rattachements versionnés avec ancrage local, sans attribution aux pistes non vérifiées',()=>{
-  expect(grades.map(g=>library(g).length)).toEqual([69,81,81,19,19,18,14,19,19])
+test('Rattachements versionnés avec ancrage local, sans attribution aux pistes non vérifiées',()=>{
+  expect(grades.map(g=>library(g).length)).toEqual([69,81,81,29,29,28,14,19,19])
   expect(all).toEqual(grades.flatMap(interactiveCatalogue).filter(t=>t.status==='disponible' && t.subject!=='culture'))
-  expect(new Set(all.map(t=>t.id)).size).toBe(110)
+  expect(new Set(all.map(t=>t.id)).size).toBe(120)
   for(const topic of all) {
     const {grade,subject,document,pages,review}=topic
     expect(documents[document]).toBeTruthy()

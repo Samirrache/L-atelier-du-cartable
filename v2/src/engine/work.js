@@ -7,6 +7,9 @@ export const steps = {
   monnaie:['Combien coûtent tous les cahiers ?', 'Quelle monnaie doit-on rendre ?'],
   proportion:['Quel lot peut servir de repère ?', 'Comment obtenir la quantité demandée ?'],
   remise:['Quel est le montant de la réduction ?', 'Quel prix reste à payer ?'],
+  operationscycle3:['Quels chiffres ou calculs faut-il aligner ou traiter en premier ?', 'Comment vérifier le résultat ?'],
+  problemescycle3:['Quelle quantité cherches-tu et dans quelle unité ?', 'Quelle opération ou quel schéma te permet de la trouver ?'],
+  proportionnalitecycle3:['Quelles sont les deux grandeurs ?', 'Quel raisonnement relie les valeurs connues à la valeur cherchée ?'],
 }
 
 export function guided(view) {

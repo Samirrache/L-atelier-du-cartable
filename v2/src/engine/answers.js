@@ -2,6 +2,7 @@ import { literacyTopic } from '../content/literacy.js'
 import { frenchStudy } from '../content/french-cycle.js'
 import { spaceTopic } from '../content/space.js'
 import { cycleTopic } from '../content/numbers2.js'
+import { numberTopic } from '../content/numbers3.js'
 // Les valeurs attendues proviennent du générateur partagé avec les fiches.
 // Aucun calcul ni code saisi par l’élève n’est exécuté.
 const normalize = value => value.normalize('NFC').trim().replace(/\s+/gu, ' ')
@@ -38,6 +39,7 @@ const unitNames = {
   cm:['cm','centimètre','centimètres'], 'cm²':['cm²','cm2','cm^2','centimètre carré','centimètres carrés'],
   m:['m','mètre','mètres'], g:['g','gramme','grammes'], min:['min','minute','minutes'],
   h:['h','heure','heures'], '°':['°','degré','degrés'], billes:['bille','billes'], enfants:['enfant','enfants'],
+  '%':['%','pour cent'],
 }
 
 function quantity(text, expected, notion) {
@@ -66,9 +68,65 @@ function french({notion, data}, text, expected) {
   }
 }
 
+function fractionParts(text) {
+  const match = text.match(/^(\d+) *\/ *(\d+)$/)
+  if (!match || BigInt(match[2]) === 0n) return null
+  return [BigInt(match[1]), BigInt(match[2])]
+}
+function ratioParts(text) {
+  const fraction = fractionParts(text)
+  if (fraction) return fraction
+  const mixed = text.match(/^(\d+) *\+ *(\d+ *\/ *\d+)$/)
+  if (mixed) {
+    const part = fractionParts(mixed[2])
+    if (!part) return null
+    return [BigInt(mixed[1]) * part[1] + part[0], part[1]]
+  }
+  const normalized = decimal(text)
+  if (normalized === null) return null
+  const [integer, tail] = normalized.split('.')
+  return [BigInt(integer + tail), 10n ** BigInt(tail.length)]
+}
+function sameFraction(left, right) {
+  return !!left && !!right && left[0] * right[1] === right[0] * left[1]
+}
+function numberAnswer({format, unit}, text, expected, notion) {
+  switch (format) {
+    case 'number': return unit ? quantity(text, expected + ' ' + unit, notion)
+      : decimal(text) !== null && decimal(text) === decimal(expected)
+    case 'text': return text === expected
+    case 'words': return text.replace(/[\s\-‐‑]+/gu,' ') === expected.replace(/[\s\-‐‑]+/gu,' ')
+    case 'fraction': return sameFraction(fractionParts(text),fractionParts(expected))
+    case 'ratio': return sameFraction(ratioParts(text),ratioParts(expected))
+    case 'denominator': {
+      const left = fractionParts(text), right = fractionParts(expected)
+      return !!left && !!right && left[0] === right[0] && left[1] === right[1]
+    }
+    case 'mixed': {
+      const [first,second,...rest] = text.split(/ *\+ */)
+      const [integer,fraction] = expected.split(' + ')
+      if (!second || rest.length) return false
+      return (decimal(first) === decimal(integer) && sameFraction(fractionParts(second),fractionParts(fraction))) ||
+        (decimal(second) === decimal(integer) && sameFraction(fractionParts(first),fractionParts(fraction)))
+    }
+    case 'ranksum': {
+      const compact = value => value.split(/ *\+ */).map(term => term.replaceAll(' ','')).toSorted().join('+')
+      return compact(text) === compact(expected)
+    }
+    case 'list': case 'fraction-list': {
+      const parts = text.split(/ *; */), values = expected.split(' ; ')
+      return parts.length === values.length && values.every((value,i) => format === 'list'
+        ? decimal(parts[i]) !== null && decimal(parts[i]) === decimal(value)
+        : sameFraction(ratioParts(parts[i]),ratioParts(value)))
+    }
+    default: return false
+  }
+}
+
 export function isCorrect(question, input) {
   const text = normalize(responseText(input))
   const expected = normalize(question.answer)
+  if (numberTopic(question.notion)) return numberAnswer(question.data,text,expected,question.notion)
   if (frenchStudy(question.notion) || literacyTopic(question.notion)) {
     const {data}=question
     const variants=[question.answer,...(data?.variants??[])]

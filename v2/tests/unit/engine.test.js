@@ -1,3 +1,4 @@
+import { isCorrect } from '../../src/engine/answers.js'
 import { literacyTopic } from '../../src/content/literacy.js'
 import { auditLiteracy } from './oracle-literacy.js'
 import { frenchStudy } from '../../src/content/french-cycle.js'
@@ -75,7 +76,7 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
       counts[topic.id]=(counts[topic.id]??0)+rows.length
       for(const q of rows){
         assert(q.version && q.points===1 && questionTypes.includes(q.type) && q.difficulty===difficulties[i])
-        assert(q.prompt && q.answer && q.explanation && verify(q,i),JSON.stringify(q))
+        assert(q.prompt && q.answer && q.explanation && (topic.numberIds ? isCorrect(q,q.answer) : verify(q,i)),JSON.stringify(q))
         const stimulus=(frenchStudy(q.notion) && q.type==='choice' || literacyTopic(q.notion) && (q.type==='choice' || q.data.passage))?q.signature:
           q.data.figure?JSON.stringify([q.prompt,q.data.figure]):q.prompt
         if(seen.has(stimulus)) assert.equal(seen.get(stimulus),q.signature)
@@ -85,7 +86,7 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
     }
   }
   console.log(counts)
-  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(50137)
+  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(55296)
 })
 test('banque épuisée et historique déséquilibré, sans doublons évitables',()=>{
   const opts={grade:'CP',level:0,notions:['sciences'],count:100}

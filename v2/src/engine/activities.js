@@ -1,6 +1,7 @@
 import { literacyOrdering } from '../content/literacy.js'
 import { frenchArrangement,frenchMatching } from '../content/french-cycle.js'
 import { spaceTopic } from '../content/space.js'
+import { numberTopic } from '../content/numbers3.js'
 import { journeys } from '../content/pilot.js'
 import { maths } from './maths.js'
 import { grades } from '../domain/family.js'
@@ -138,7 +139,7 @@ export function illustrate(q,random) {
   const d = q.data
   if (frenchArrangement(q.notion) || (literacyOrdering(q.notion) && d.items)) return {items:d.items}
   if (frenchMatching(q.notion) && d.terms) return {terms:d.terms,options:d.options}
-  if (spaceTopic(q.notion) && d.figure) return {figure:d.figure}
+  if ((spaceTopic(q.notion) || numberTopic(q.notion)) && d.figure) return {figure:d.figure}
   switch (q.notion) {
     case 'associer': return {terms:d.terms, options:shuffled(q.answer.split(' ; '),random)}
     case 'ordre': {

@@ -3,6 +3,7 @@ import { frenchStudy } from '../content/french-cycle.js'
 import { isFrenchChoice } from '../content/choices.js'
 import { spaceTopic } from '../content/space.js'
 import { cycleTopic } from '../content/numbers2.js'
+import { numberTopic } from '../content/numbers3.js'
 import { journeys } from '../content/pilot.js'
 import { illustrate } from './activities.js'
 import { isCorrect } from './answers.js'
@@ -49,7 +50,7 @@ export function replayable(q,level,cache) {
     if (q.notion==='ordre') {
       if (source.prompt+' '+q.visual.items.join(' ; ')+'.'!==q.prompt) return false
     } else if (source.prompt!==q.prompt) return false
-    if (!q.visual) return (!(cycleTopic(q.notion) || spaceTopic(q.notion) || frenchStudy(q.notion) || literacyTopic(q.notion)) || !visual) && (!topic.activity || q.notion==='trajet')
+    if (!q.visual) return (!(cycleTopic(q.notion) || spaceTopic(q.notion) || numberTopic(q.notion) || frenchStudy(q.notion) || literacyTopic(q.notion)) || !visual) && (!topic.activity || q.notion==='trajet')
     if (!visual) return false
     // La permutation des étiquettes et des choix a été figée à la création.
     const actual={...q.visual}
