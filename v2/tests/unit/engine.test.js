@@ -1,3 +1,5 @@
+import { verifySpace } from './oracle-space.js'
+import { spaceTopic } from '../../src/content/space.js'
 import { test, expect } from 'vitest'
 import assert from 'node:assert/strict'
 import { bank, generate, seeded, questionTypes } from '../../src/engine/sheet.js'
@@ -51,7 +53,7 @@ function verify(q,l) {
     case 'alphabet': return d.items.slice().sort(new Intl.Collator('fr').compare).join(', ')===answer
     case 'accord': case 'conjugaison': return q.explanation.includes(answer)
     case 'reperes': case 'sciences': return q.prompt.endsWith('?')
-    default: return verify2(q)
+    default: return spaceTopic(q.notion)?verifySpace(q,l):verify2(q)
   }
 }
 
@@ -68,14 +70,15 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
       for(const q of rows){
         assert(q.version && q.points===1 && questionTypes.includes(q.type) && q.difficulty===difficulties[i])
         assert(q.prompt && q.answer && q.explanation && verify(q,i),JSON.stringify(q))
-        if(seen.has(q.prompt)) assert.equal(seen.get(q.prompt),q.signature)
-        seen.set(q.prompt,q.signature)
+        const stimulus=q.data.figure?JSON.stringify([q.prompt,q.data.figure]):q.prompt
+        if(seen.has(stimulus)) assert.equal(seen.get(stimulus),q.signature)
+        seen.set(stimulus,q.signature)
       }
       if(grade==='CM2' && ['addition','soustraction'].includes(topic.id)) assert(new Set(rows.map(q=>q.data.b)).size>40)
     }
   }
   console.log(counts)
-  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(46091)
+  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(47645)
 })
 test('banque épuisée et historique déséquilibré, sans doublons évitables',()=>{
   const opts={grade:'CP',level:0,notions:['sciences'],count:100}

@@ -1,3 +1,4 @@
+import { spaceTopic } from './space.js'
 import { cycleTopic,guides } from './numbers2.js'
 // Conseils à la demande. Les trois niveaux portent sur la méthode et ne
 // dépendent jamais du corrigé ni d’une comparaison avec la saisie.
@@ -51,6 +52,8 @@ const hints = {
 export function hintsFor(view) {
   if (!view.question || !['learning','practice'].includes(view.mode)) return []
   const {notion,prompt} = view.question
+  const topic=spaceTopic(notion)
+  if (topic) return [topic.first,topic.next,topic.caution]
   if (cycleTopic(notion)) {
     const [,approach,trap,memo]=guides[notion]
     if (notion==='tout' && prompt.includes('euros')) return [

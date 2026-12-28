@@ -2,7 +2,7 @@
 
 ## Conservation permanente des référentiels pédagogiques
 
-- Conserver durablement dans GitHub, sur la branche de travail, les matrices, référentiels et tables de rattachement indispensables à la reprise des missions. Ne pas laisser leur seule copie dans une conversation, une pièce jointe temporaire ou un espace de travail local.
+- Conserver durablement dans GitHub, sur la branche de travail, les matrices, référentiels, banques, tables de rattachement, rapports et fichiers sources indispensables à la reprise des missions. Ne pas laisser leur seule copie dans une conversation, une pièce jointe temporaire ou un espace de travail local.
 - Préserver les originaux et leurs identifiants. Relier les enrichissements aux lignes sources sans écraser les données historiques. Documenter la version de référence, les contrôles et les réserves dans le dossier concerné.
 - Réutiliser les pièces déjà versionnées. Pour les exports reproductibles, indiquer la source et la méthode de régénération afin d’éviter les doublons inutiles.
 

@@ -1,3 +1,4 @@
+import { spaceNote } from './space.js'
 import { note2 } from './numbers2.js'
 import { pilotNote } from './pilot.js'
 // Notes éditoriales sur les exercices, distinctes des textes officiels.
@@ -193,7 +194,7 @@ function culture(grade, id) {
 }
 
 export function evidence(grade, subject, id, source) {
-  const note = note2(id,grade) ?? pilotNote(id,grade) ?? (subject==='culture' ? culture(grade,id) : (subject==='maths'?maths:francais)[grade][id])
+  const note = spaceNote(id,grade) ?? note2(id,grade) ?? pilotNote(id,grade) ?? (subject==='culture' ? culture(grade,id) : (subject==='maths'?maths:francais)[grade][id])
   if (!note) throw new RangeError('Fiche documentaire manquante pour '+grade+' / '+id)
   const document = source==='cycles' ? 'old' : subject[0]+source.slice(-1)
   return {document,...note}

@@ -1,3 +1,4 @@
+import { drawing } from '../engine/figures.js'
 import { listen } from './speech.js'
 import { grades } from '../domain/family.js'
 import { catalogue, subjects, chapters, difficulties } from '../content/catalogue.js'
@@ -81,7 +82,7 @@ export function initSheets(db,resume) {
     el('reading').replaceChildren(...result.questions.map(q=>{
       const li = document.createElement('li')
       const text=document.createElement('span')
-      text.textContent = q.prompt + (el('mode').value==='sheet' ? '' : ' — '+q.answer+'. '+q.explanation)
+      text.textContent = q.prompt + (q.data?.figure ? " "+drawing(q.data.figure).alt : "") + (el('mode').value==='sheet' ? '' : ' — '+q.answer+'. '+q.explanation)
       li.append(text,listen('Écouter',()=>[text]))
       return li
     }))

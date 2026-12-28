@@ -1,3 +1,4 @@
+import { spaceTopic } from '../content/space.js'
 import { journeys } from '../content/pilot.js'
 import { maths } from './maths.js'
 import { grades } from '../domain/family.js'
@@ -133,6 +134,7 @@ function shuffled(values,random) {
 
 export function illustrate(q,random) {
   const d = q.data
+  if (spaceTopic(q.notion) && d.figure) return {figure:d.figure}
   switch (q.notion) {
     case 'associer': return {terms:d.terms, options:shuffled(q.answer.split(' ; '),random)}
     case 'ordre': {

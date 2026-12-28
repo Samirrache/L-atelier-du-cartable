@@ -1,3 +1,4 @@
+import { spaceFigure } from './diagrams.js'
 import { initRewards,congratulate } from './rewards.js'
 import { listen,listenStory } from './speech.js'
 import { initLibrary,reading } from './lessons.js'
@@ -144,6 +145,7 @@ function responseForm(view, story, submit) {
 
 export function correction(item) {
   const box = node('div',null,'session-correction')
+  if (item.visual?.figure) box.append(spaceFigure(item.visual.figure))
   box.append(node('strong',item.correct?'Bonne réponse !':'À revoir',item.correct?'right':'wrong'),
     node('p','Ta réponse · '+item.submitted),node('b','Réponse attendue · '+item.expected),
     node('p',item.explanation,'explanation'))

@@ -1,3 +1,4 @@
+import { spaceFigure } from './diagrams.js'
 import { listen } from './speech.js'
 import { reading } from './lessons.js'
 import { node, button } from './elements.js'
@@ -268,6 +269,10 @@ export function exercise(form,view) {
   if (!visual) return false
   const box = node('div',null,'workshop')
   form.append(box)
+  if (visual.figure) {
+    box.append(spaceFigure(visual.figure))
+    return false
+  }
   const answer = node('input')
   Object.assign(answer,{type:'hidden',name:'answer',value:view.draft?.fields[0] ?? ''})
   const controls = []

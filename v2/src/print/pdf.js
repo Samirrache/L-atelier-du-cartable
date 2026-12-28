@@ -31,7 +31,7 @@ export async function makePDF(pages) {
         }
         sheet.drawText(value,{font,size,x,y,color})
       } else {
-        sheet.drawLine({start:{x,y},end:{x:555,y},thickness:0.75,color})
+        sheet.drawLine({start:{x,y},end:{x:item.x2??555,y:item.y2===undefined?y:height-item.y2},thickness:item.weight??0.75,color})
       }
     }
   }

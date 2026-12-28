@@ -1,3 +1,4 @@
+import { spaceTopic } from '../content/space.js'
 import { cycleTopic } from '../content/numbers2.js'
 // Les valeurs attendues proviennent du générateur partagé avec les fiches.
 // Aucun calcul ni code saisi par l’élève n’est exécuté.
@@ -25,6 +26,8 @@ const unitNames = {
   ...Object.fromEntries(['livre','carte','sac','chaise','perle','badge'].flatMap(unit=>
     [unit,unit+'s'].map(label=>[label,[unit,unit+'s']]))),
   '€':['€','euro','euros'], centimes:['centime','centimes','c','ct','cts'],
+  cl:['cl','centilitre','centilitres'], dl:['dl','décilitre','décilitres'], kg:['kg','kilogramme','kilogrammes'],
+  mm:['mm','millimètre','millimètres'], dm:['dm','décimètre','décimètres'],
   cm:['cm','centimètre','centimètres'], 'cm²':['cm²','cm2','cm^2','centimètre carré','centimètres carrés'],
   m:['m','mètre','mètres'], g:['g','gramme','grammes'], min:['min','minute','minutes'],
   h:['h','heure','heures'], '°':['°','degré','degrés'], billes:['bille','billes'], enfants:['enfant','enfants'],
@@ -59,6 +62,13 @@ function french({notion, data}, text, expected) {
 export function isCorrect(question, input) {
   const text = normalize(responseText(input))
   const expected = normalize(question.answer)
+  if (spaceTopic(question.notion)) {
+    if (question.data.time) {
+      const match=text.match(/^(\d{1,2}) *(?:h|:) *(\d{1,2})$/)
+      return !!match && Number(match[1])===question.data.time[0] && Number(match[2])===question.data.time[1]
+    }
+    return quantity(text,expected,question.notion)
+  }
   if (cycleTopic(question.notion)) {
     if (typeof question.data.unit==='string') return quantity(text,expected,question.notion)
     if (question.notion==='numeration' && question.data.spell) {

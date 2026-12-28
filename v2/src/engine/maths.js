@@ -1,3 +1,5 @@
+import { spaceTopic } from '../content/space.js'
+import { spaceBank } from './space.js'
 import { cycleTopic } from '../content/numbers2.js'
 import { numbers2 } from './numbers2.js'
 // Les banques sont finies et énumérables. Les montants, fractions et
@@ -10,6 +12,7 @@ const result = (data, prompt, answer, explanation, key = data) =>
 function pair(a, b) { return [Math.min(a,b), Math.max(a,b)] }
 
 export function maths(id, grade, level) {
+  if (spaceTopic(id)) return spaceBank(id,grade,level)
   if (cycleTopic(id)) return numbers2(id,grade,level)
   const cp = grade === 'CP'
   const small = grade === 'CE1'

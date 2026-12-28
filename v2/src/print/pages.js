@@ -1,3 +1,4 @@
+import { drawing } from '../engine/figures.js'
 import { subjects } from '../content/catalogue.js'
 
 export const width = 595.28
@@ -80,17 +81,27 @@ export function paginate(questions, options, measure) {
       const steps = ['problem','ordering','column','fraction','visual'].includes(question.type) ||
         ['equation','pythagore','division','proportion','remise','monnaie','somme','developper'].includes(question.notion)
       const space = answers ? 0 : (young ? 32 : 24)*(steps ? 2 : 1)*(roomy ? 1.6 : 1)
-      const block = leading*(prompts.length+details.length)+space+20
+      const figure=question.data?.figure
+      const picture=figure?144:0
+      const block = picture+leading*(prompts.length+details.length)+space+20
       if (y+block > 775 && y>top) start()
       // Pour une consigne exceptionnellement longue, couper uniquement entre
       // deux lignes, en gardant la zone de réponse avec la dernière ligne.
       function row(part,bold,color,last) {
-        if (y+leading+(last?space:0)>769) start()
+        if (y+leading+(last?space+picture:0)>769) start()
         text(part,left,y+=leading,size,bold,color)
       }
       text(String(i+1)+'.',40,y+leading,size,true,accent)
       if (scoring) text('1 pt',514,y+leading,10)
       prompts.forEach((part,j)=>row(part,true,ink,j===prompts.length-1))
+      if (figure) {
+        const ox=left+Math.max(0,(limit-300)/2),oy=y+7
+        for (const part of drawing(figure).items) {
+          const pos=part.value?{}:{x2:part.x2+ox,y2:part.y2+oy}
+          page.items.push({...part,x:part.x+ox,y:part.y+oy,...pos,color:ink})
+        }
+        y+=picture
+      }
       details.forEach(part=>row(part,false,accent,false))
       if (space) {
         if (steps) line(y+space/2,rule,left)
@@ -116,10 +127,10 @@ export function preview(pages) {
     svg.setAttribute('viewBox',`0 0 ${width} ${height}`)
     svg.setAttribute('role','group')
     svg.setAttribute('aria-label',label+' · Page '+(i+1))
-    for (const {x,y,value,size,bold,color} of items) {
+    for (const {x,y,value,size,bold,color,x2=555,y2=y,weight=0.75} of items) {
       const el = document.createElementNS(ns,value ? 'text' : 'line')
       const attributes = value ? {x,y,fill:color,'font-size':size,'font-weight':bold ? 800 : 400} :
-        {x1:x,x2:555,y1:y,y2:y,stroke:color,'stroke-width':0.75}
+        {x1:x,x2,y1:y,y2,stroke:color,'stroke-width':weight}
       for (const [key,val] of Object.entries(attributes)) el.setAttribute(key,val)
       if (value) el.textContent = value
       svg.append(el)

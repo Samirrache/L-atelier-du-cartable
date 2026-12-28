@@ -1,3 +1,4 @@
+import { drawing } from '../engine/figures.js'
 import { node } from './elements.js'
 
 function vector(tag,attrs,parent,text) {
@@ -10,6 +11,18 @@ function vector(tag,attrs,parent,text) {
 
 function diagram(width,height,label) {
   return vector('svg',{viewBox:'0 0 '+width+' '+height,role:'img','aria-label':label,class:'diagram'})
+}
+
+export function spaceFigure(spec) {
+  const {items,alt}=drawing(spec)
+  const svg=diagram(300,134,alt)
+  svg.style.backgroundColor='white'
+  svg.style.color='#193a63'
+  for (const {x,y,x2,y2,weight,value,size} of items) {
+    if (value) vector('text',{x,y,fill:'currentColor','font-size':size},svg,value)
+    else vector('line',{x1:x,y1:y,x2,y2,stroke:'currentColor','stroke-width':weight},svg)
+  }
+  return svg
 }
 
 export function fraction({parts,filled}) {
