@@ -184,6 +184,7 @@ test('mémoire isolée, épuisement honnête, exploration et suppression', async
 test('deux onglets ne comptent pas deux fois une nouveauté', async ({page,context}) => {
   await page.goto('/#parents')
   await create(page,'Lune')
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
   const other = await context.newPage()
   await Promise.all([page,other].map(async p=>{
     await open(p)

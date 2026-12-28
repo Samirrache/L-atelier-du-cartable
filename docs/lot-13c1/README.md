@@ -33,6 +33,8 @@ Depuis `v2`, les contrôles reproductibles sont les suivants.
 - `node scripts/audit-cycle2.mjs --check` retrouve les **55 169 entrées historiques, 1 071 banques**, et leur empreinte validée `b7e73769e967277279e7d19e75182347739e78c38a458637cc1b9f64f78fb00b`. `node scripts/prepare-cycle3.mjs --check` retrouve les exports du jalon 13C.0. La comparaison Git contrôle les originaux 13A et la V1.
 - `npm run check` couvre la suite de livraison et les nouveaux parcours automatisés hors connexion, dont la fraction en entraînement, l’évaluation de 6e, la génération A4 et la séparation des corrigés. [Tests navigateur](../../v2/tests/browser/numbers3.spec.js)
 
+La première CI a mis en évidence deux préconditions manquantes dans les tests de reprise. La fixture IndexedDB autorise désormais les modules des deux cycles. Le test de concurrence sur les fiches attend l’activation du service worker avant d’ouvrir le second onglet. Les deux générations et écritures restent concurrentes. [Premier passage CI](https://github.com/Samirrache/L-atelier-du-cartable/actions/runs/52299690890)
+
 ## Réserves et reprise
 
 Les réserves de 13B.5 et 13C.0 restent ouvertes. Elles concernent la voix française locale réellement audible, les essais sur appareils physiques, les lecteurs d’écran, l’impression physique, les visas enseignants, l’exhaustivité historique de 13A et les scénarios de terrain liés au stockage, à la restauration et au transfert. Les contrôles hors connexion et PDF sont réalisés en navigateur automatisé. Les parcours vocaux restent soumis à leur arbitrage préalable. Budget engagé de **0 €**. La PR nº 5 demeure en brouillon. La production 13C.2 attend la validation du chef de projet. [Réserves et recette](../lot-13b5/Recette-cycle2.md)
