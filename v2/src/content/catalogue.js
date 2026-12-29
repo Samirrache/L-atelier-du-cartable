@@ -1,3 +1,18 @@
+import { dataTopics4 } from './data4.js'
+import { readingGrades4,readingTopics4 } from './reading4.js'
+import { languageGrades4,languageTopics4 } from './language4.js'
+import { spaceTopics4 } from './space4.js'
+import { topics4 } from './numbers4.js'
+import { readingTopics,readingTopic,readingClasses } from './reading-cycle.js'
+import { languageTopics,languageTopic,languageClasses } from './language-cycle.js'
+import { literacyTopics,literacyTopic } from './literacy.js'
+import { frenchTopics,frenchTopic } from './french-cycle.js'
+import { spaceTopics,spaceTopic } from './space.js'
+import { topics2,cycleTopic } from './numbers2.js'
+import { topics3,numberTopic } from './numbers3.js'
+import { spaceTopics3,spaceTopic3 } from './space3.js'
+import { dataTopics,dataTopic } from './data-cycle.js'
+import { pilotNote } from './pilot.js'
 import { grades } from '../domain/family.js'
 
 import { alignment } from './references.js'
@@ -10,9 +25,9 @@ export const subjects = {
 export const difficulties = ['Facile', 'Intermédiaire', 'Difficile']
 
 export const chapters = {
-  numbers: 'Nombres et calculs', problems: 'Problèmes', measures: 'Grandeurs et mesures',
+  writing:'Écriture', data:'Organisation et gestion de données', chance:'Probabilités', logic:'Pensée informatique', numbers: 'Nombres et calculs', problems: 'Problèmes', measures: 'Grandeurs et mesures',
   geometry: 'Géométrie', algebra: 'Calcul littéral', reading: 'Lecture et lexique',
-  grammar: 'Étude de la langue', world: 'Espace et temps', science: 'Sciences',
+  oral: 'Oral', grammar: 'Étude de la langue', world: 'Espace et temps', science: 'Sciences',
 }
 
 const primary = grades.slice(0, 5)
@@ -58,9 +73,23 @@ const definitions = [
   ['conjugaison', 'Conjuguer un verbe', grades.slice(1), 'grammar', 'francais'],
   ['reperes', 'Repères dans le temps et l’espace', grades, 'world', 'culture'],
   ['sciences', 'Observer et comprendre', grades, 'science', 'culture'],
-  ['analyse', 'Analyse grammaticale', grades.slice(1), 'grammar', 'francais', 'à vérifier'],
+  ['analyse', 'Analyse grammaticale', grades, 'grammar', 'francais', 'à vérifier'],
   ['homophones', 'Homophones', grades.slice(1), 'grammar', 'francais', 'à vérifier'],
-  ['audio', 'Compréhension orale', grades, 'reading', 'francais', 'à développer'],
+  ['trajet', 'Problème du bus', grades.slice(0,3), 'problems'],
+  ...readingTopics.map(t=>[t.id,t.label,readingClasses,t.chapter,'francais']),
+  ...readingTopics4.map(t=>[t.id,t.label,readingGrades4,t.chapter,'francais']),
+  ...literacyTopics.map(t=>[t.id,t.label,t.classes,t.chapter,'francais']),
+  ...frenchTopics.map(t=>[t.id,t.label,t.classes,t.chapter,"francais"]),
+  ...spaceTopics.map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ...topics2.map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ...topics4.map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ...topics3.map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ...spaceTopics4.map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ...spaceTopics3.map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ...languageTopics.map(t=>[t.id,t.label,languageClasses,t.chapter,'francais']),
+  ...languageTopics4.map(t=>[t.id,t.label,languageGrades4,t.chapter,'francais']),
+  ...[...dataTopics,...dataTopics4].map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ['audio', 'Compréhension orale', grades, 'oral', 'francais', 'à développer'],
 ]
 
 export function catalogue(grade) {
@@ -68,11 +97,14 @@ export function catalogue(grade) {
   if (index < 0) throw new RangeError('Classe inconnue')
   return definitions.filter(([, , levels]) => levels.includes(grade))
     .map(([id, label, , chapter, subject = 'maths', status = 'disponible']) => {
+      const pilot=pilotNote(id,grade) || cycleTopic(id) || spaceTopic(id) || frenchTopic(id) || literacyTopic(id) || numberTopic(id) || spaceTopic3(id) || dataTopic(id) || languageTopic(id) || readingTopic(id)
+      if (pilot) status='disponible'
       return {
-        id, label:grade==='6e' && id==='priorites' ? 'Calculs avec parenthèses' : label,
-        chapter, subject, grade, status, version, year,
+        ...(id==='trajet' && {activity:true}),
+        id, label:id==='puissancescycle4' && grade==='5e'?'Carrés et cubes':grade==='CP' && id==='colonne'?'Addition en colonnes · fin de CP':grade==='6e' && id==='priorites' ? 'Calculs avec parenthèses' : label,
+        chapter, subject, grade, status, version:pilot ? (id==='trajet'?2:1) : ['complement','developper'].includes(id)?4:version, year,
         ...alignment(grade,subject,chapter,id,status),
-        origin: id === 'arrondi' ? 'V2' : 'V1 adaptée',
+        origin: (pilot || id === 'arrondi') ? 'V2' : 'V1 adaptée',
       }
     })
 }

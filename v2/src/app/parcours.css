@@ -1,0 +1,9 @@
+.path-links, .path-actions { display:flex; flex-wrap:wrap; gap:.6rem; }
+.path-links { margin-block:1rem; }
+.path-links a { display:inline-flex; align-items:center; min-height:44px; }
+.path-chapters { display:grid; gap:.75rem; margin-block:1rem; }
+.path-chapters details > summary { cursor:pointer; min-height:44px; line-height:1.5; font-weight:750; }
+.path-topic { margin-block:1rem; padding-block:.8rem; border-top:1px solid currentColor; }
+.path-topic h3 { margin:0 0 .5rem; overflow-wrap:anywhere; }
+.path-topic p { margin:.25rem 0; }
+.path-actions button { min-height:44px; max-width:100%; overflow-wrap:anywhere; }

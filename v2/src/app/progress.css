@@ -1,0 +1,62 @@
+#pending.progress-heading {
+  color: #1e3a8a; background: #e0eafe; max-width: 680px; margin: auto;
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between;
+}
+#pending.progress-heading p { font-weight: 750; margin: 0; }
+#progress .filters { display: grid; gap: 10px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+#progress .filters label { margin: 0; min-width: 0; }
+#progress select { min-height: 46px; text-overflow: ellipsis; }
+#progress .refine, #progress .rules { margin-top: 8px; color: #1e40af; }
+#progress summary { font: 800 1rem/1.5 Nunito,sans-serif; }
+#progress .toggle { display: flex; align-items: center; gap: 10px; margin: 4px 0; min-height: 44px; }
+#progress .toggle input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #1e40af; }
+#progress .selection, #progress .context { color: #1e40af; font-weight: 800; }
+#progress .totals { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 16px 0; }
+#progress .totals > div { border-radius: 16px; text-align: center; padding: 12px 3px; background: #ede9fe; }
+#progress .totals > div:nth-child(2) { background: #e0f2fe; }
+#progress .totals > div:nth-child(3) { background: #dcfce7; }
+#progress .totals strong { display: block; font: 550 1.85rem Fredoka,sans-serif; }
+#progress .totals span { font-size: .95rem; font-weight: 750; }
+#progress .mode-line { margin-block: 10px; display: grid; grid-template-columns: 9em 1fr auto; gap: 12px; align-items: center; }
+#progress meter { width: 100%; height: 20px; min-width: 0; }
+#progress meter::-webkit-meter-optimum-value { background: #2563eb; }
+#progress .victory, #progress .change, #progress .caution { padding: 14px; border-radius: 14px; color: #1e3a8a; background: #e0eafe; font-weight: 750; }
+#progress .caution { background: #fef3c7; color: #713f12; }
+#progress .skill { border-block-start: 1px solid #cbd5e1; padding: 18px 0; margin-top: 10px; }
+#progress h4 { font: 550 1.18rem Fredoka,sans-serif; margin-top: 4px; }
+#progress h5 { font-weight: 850; }
+#progress .observation { margin-block: 10px; padding: 14px; background: #f5f7fb; border-radius: 14px; }
+#progress .estimate { display: inline-block; padding: 5px 12px; border-radius: 12px; font-weight: 800; background: #e0f2fe; color: #1e3a8a; }
+#progress .support { background: #ffedd5; color: #7c2d12; }
+#progress .learning { background: #ede9fe; color: #4c1d95; }
+#progress .consolidated { background: #dcfce7; color: #166534; }
+#progress .journal details { border-top: 1px solid #cbd5e1; margin-top: 10px; }
+#progress .stamp { display: block; font-size: .94rem; font-weight: 650; color: #475569; }
+#progress .session-correction { border-radius: 14px; background: #f5f7fb; padding: 12px; }
+#progress .journal strong { font-size: 1.05rem; }
+#progress, #family-progress { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  #progress .filters { grid-template-columns: 1fr; }
+  #progress .totals { gap: 4px; }
+  #progress .totals span { font-size: .84rem; }
+  #progress .mode-line { grid-template-columns: 1fr auto; gap: 0 8px; }
+  #progress meter { grid-column: 1 / -1; grid-row: 2; }
+}
+@media print {
+  body:has(#progress:not([hidden])) { background: white; display: block; min-height: 0; }
+  body:has(#progress:not([hidden])) > :not(main),
+  #progress .progress-tools, #progress .journal, #progress button, #progress .back-home { display: none !important; }
+  #pending.progress-heading { max-width: none; padding: 12mm 12mm 3mm; }
+  #progress { max-width: none; padding: 0 12mm 12mm; }
+  #progress .panel { padding: 0; margin: 6mm 0; box-shadow: none; }
+  #progress .observation, #progress .victories { break-inside: avoid; }
+  #progress h3, #progress h4, #progress .context, #progress .skill > p { break-after: avoid; }
+  #progress .skill { padding-block: 2mm; }
+}
+#progress .progress-tools h3 { margin: 0 0 14px; }
+#progress .timeline { color: #1e40af; }
+#progress .timeline li { border-top: 1px solid #cbd5e1; padding-block: 8px; color: #334155; }
+#progress .timeline li b { display: block; }
+@media print {
+  #progress .timeline { display: none; }
+}

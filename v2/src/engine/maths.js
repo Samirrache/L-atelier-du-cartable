@@ -1,3 +1,13 @@
+import { spaceTopic } from '../content/space.js'
+import { spaceBank } from './space.js'
+import { cycleTopic } from '../content/numbers2.js'
+import { numberTopic } from '../content/numbers3.js'
+import { numbers3 } from './numbers3.js'
+import { spaceTopic3 } from '../content/space3.js'
+import { geometry3 } from './space3.js'
+import { dataTopic } from '../content/data-cycle.js'
+import { dataBank } from './data-cycle.js'
+import { numbers2 } from './numbers2.js'
 // Les banques sont finies et énumérables. Les montants, fractions et
 // décimaux sont construits en unités entières avant mise en forme.
 const decimal = (n, scale) => (n / scale).toString().replace('.', ',')
@@ -8,6 +18,11 @@ const result = (data, prompt, answer, explanation, key = data) =>
 function pair(a, b) { return [Math.min(a,b), Math.max(a,b)] }
 
 export function maths(id, grade, level) {
+  if (spaceTopic(id)) return spaceBank(id,grade,level)
+  if (cycleTopic(id)) return numbers2(id,grade,level)
+  if (numberTopic(id)) return numbers3(id,grade,level)
+  if (spaceTopic3(id)) return geometry3(id,grade,level)
+  if (dataTopic(id)) return dataBank(id,grade,level)
   const cp = grade === 'CP'
   const small = grade === 'CE1'
   const cm = grade.startsWith('CM')
@@ -20,6 +35,13 @@ export function maths(id, grade, level) {
   const tables = small ? [[2,10],[3,5],[4,6,7,8,9]] : [[2,5,10],[3,4,6],[7,8,9]]
   const products = id==='produit' && !cm ? tables[level].flatMap(p=>
     sequence(10,j=>[p,j+1]).filter(([,q])=>!tables.slice(0,level).some(row=>row.includes(q)))) : []
+  // Décompositions positives de 2 à 5. Conserver les quatre signatures de 5.
+  if (id==='complement' && level===0) return [5,4,3,2].flatMap(target=>
+    sequence(target-1,i=>complement(target,i+1)))
+  function complement(target,start) {
+    return result({target,start}, `Complète : ${start} + … = ${target}.`, target-start,
+      `On cherche ce qui manque : ${target} − ${start} = ${target-start}.`)
+  }
   const make = i => {
     // Parcourir aussi le haut des grands intervalles sans figer le second terme.
     const span = max - min + 1
@@ -38,10 +60,9 @@ export function maths(id, grade, level) {
         return result({a,b}, `Il y a ${a} bille${a>1?'s':''} dans un sac et ${b} bille${b>1?'s':''} dans une boîte. Combien y a-t-il de billes en tout ?`,
           n, `On réunit les deux collections : ${a} + ${b} = ${n} billes.`, pair(a,b))
       case 'complement': {
-        const target = [5,10,20][level]
+        const target = level===1 ? 10 : 20
         const start = level===2 ? 11+i%9 : 1 + i % (target-1)
-        return result({target,start}, `Complète : ${start} + … = ${target}.`, target-start,
-          `On cherche ce qui manque : ${target} − ${start} = ${target-start}.`)
+        return complement(target,start)
       }
       case 'comparaison':
         return result({n,b}, `Écris < ou > : ${i%2 ? n : b} … ${i%2 ? b : n}.`, i%2 ? '>' : '<',

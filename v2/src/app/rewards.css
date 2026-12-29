@@ -1,0 +1,36 @@
+#rewards .reward-intro { padding: 20px 4px 12px; }
+#rewards .reward-intro p { margin: 5px 0; }
+#rewards .panel { padding-block: 10px; }
+.medal-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)); }
+.medal-grid:empty { display: none; }
+.medal-card {
+  background: white; border-radius: var(--radius); padding: 16px;
+  box-shadow: 0 3px 12px #24364b09; display: flex; flex-direction: column;
+}
+.medal-card > div, .reward-guide > div, .reward-note, .reward-settings label {
+  display: flex; gap: 12px; align-items: center;
+}
+.medal-card svg, .reward-note svg { width: 68px; flex: none; }
+.medal-kind {
+  display: inline-block; padding: 2px 10px; margin-bottom: 4px; border-radius: 14px;
+  color: #1e3a8a; background: #e0f2fe; font-weight: 800; font-size: .86rem;
+}
+.medal-date { margin-top: auto; color: #166534; font-weight: 800; font-size: .94rem; }
+.medal-card summary { font: 800 .98rem/1.5 Nunito, sans-serif; padding-bottom: 0; color: #1e40af; }
+.reward-guide > div { padding: 14px 0; border-top: 1px solid #e2e8f0; }
+.reward-guide svg { width: 50px; flex: none; }
+#rewards .reward-guide p { margin: 4px 0; }
+.reward-settings label { min-height: 44px; cursor: pointer; }
+#rewards .reward-settings input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #1e40af; }
+.reward-note { margin-top: 14px; padding: 12px 16px 6px; background: #dcfce7; color: #14532d; border-radius: 16px; }
+.reward-note strong { font: 550 1.18rem Fredoka, sans-serif; }
+.reward-note span { display: block; font-weight: 700; }
+.reward-note a { display: inline-flex; align-items: center; min-height: 44px; color: #1e40af; text-decoration: underline; font-weight: 800; }
+@media (prefers-reduced-motion: no-preference) {
+  .reward-note.celebrate svg { animation: greet .38s ease-out; }
+  @keyframes greet { from { transform: rotate(-9deg) scale(.86); } 65% { transform: rotate(3deg) scale(1.04); } }
+}
+@media (max-width: 420px) {
+  .reward-note { padding-inline: 10px; gap: 8px; }
+  .reward-note svg { width: 48px; }
+}

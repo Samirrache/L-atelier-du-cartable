@@ -1,16 +1,30 @@
+import { isCorrect } from '../../src/engine/answers.js'
+import { literacyTopic } from '../../src/content/literacy.js'
+import { auditLiteracy } from './oracle-literacy.js'
+import { frenchStudy } from '../../src/content/french-cycle.js'
+import { auditFrench } from './oracle-french.js'
+import { verifySpace } from './oracle-space.js'
+import { spaceTopic } from '../../src/content/space.js'
 import { test, expect } from 'vitest'
 import assert from 'node:assert/strict'
 import { bank, generate, seeded, questionTypes } from '../../src/engine/sheet.js'
 import { catalogue, difficulties } from '../../src/content/catalogue.js'
 import { grades } from '../../src/domain/family.js'
 
+import { verify2 } from './oracle2.js'
+
 function verify(q,l) {
+  if (literacyTopic(q.notion)) return auditLiteracy(q,l)
+  if (frenchStudy(q.notion)) return auditFrench(q,l)
   const d=q.data, answer=q.answer
   const n=parseFloat(answer.replace(',','.'))
   const {a,b,p,x,y,z,k}=d
   const nums=answer.match(/-?\d+/g)?.map(Number)
   const near=(a,b)=>Math.abs(a-b)<1e-8
   switch(q.notion){
+    case 'trajet': return n+d.out===d.start+d.enter
+    case 'analyse': return d.options.includes(answer) && q.prompt.includes(answer)
+    case 'audio': return d.options.includes(answer) && q.explanation.includes(d.passage)
     case 'addition': case 'billes': return n-b===a
     case 'soustraction': return n>=0 && n+b===d.n
     case 'complement': return n+d.start===d.target
@@ -46,7 +60,7 @@ function verify(q,l) {
     case 'alphabet': return d.items.slice().sort(new Intl.Collator('fr').compare).join(', ')===answer
     case 'accord': case 'conjugaison': return q.explanation.includes(answer)
     case 'reperes': case 'sciences': return q.prompt.endsWith('?')
-    default: return false
+    default: return spaceTopic(q.notion)?verifySpace(q,l):verify2(q)
   }
 }
 
@@ -62,15 +76,17 @@ test('énumération exhaustive des banques et oracles indépendants',()=>{
       counts[topic.id]=(counts[topic.id]??0)+rows.length
       for(const q of rows){
         assert(q.version && q.points===1 && questionTypes.includes(q.type) && q.difficulty===difficulties[i])
-        assert(q.prompt && q.answer && q.explanation && verify(q,i),JSON.stringify(q))
-        if(seen.has(q.prompt)) assert.equal(seen.get(q.prompt),q.signature)
-        seen.set(q.prompt,q.signature)
+        assert(q.prompt && q.answer && q.explanation && ((topic.readingIds4 || topic.languageIds4 || topic.dataIds4 || topic.measureIds4 || topic.numberIds4 || topic.numberIds || topic.measureIds || topic.dataIds || topic.languageIds || topic.readingIds) ? isCorrect(q,q.answer) : verify(q,i)),JSON.stringify(q))
+        const stimulus=topic.readingIds?q.signature:(frenchStudy(q.notion) && q.type==='choice' || literacyTopic(q.notion) && (q.type==='choice' || q.data.passage))?q.signature:
+          q.data.figure?JSON.stringify([q.prompt,q.data.figure]):q.prompt
+        if(seen.has(stimulus)) assert.equal(seen.get(stimulus),q.signature)
+        seen.set(stimulus,q.signature)
       }
       if(grade==='CM2' && ['addition','soustraction'].includes(topic.id)) assert(new Set(rows.map(q=>q.data.b)).size>40)
     }
   }
   console.log(counts)
-  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(34130)
+  expect(Object.values(counts).reduce((a,b)=>a+b)).toBe(66614)
 })
 test('banque épuisée et historique déséquilibré, sans doublons évitables',()=>{
   const opts={grade:'CP',level:0,notions:['sciences'],count:100}

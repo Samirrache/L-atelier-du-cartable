@@ -35,7 +35,7 @@ persist.onclick = async () => {
 if (import.meta.env.DEV) {
   offline.textContent = 'Développement sans service worker.'
   diagnose()
-} else if (location.origin === 'http://127.0.0.1:4174') {
+} else if (location.origin === __LUMELAN_ORIGIN__) {
   diagnose()
   registerOffline(message => { offline.textContent = message })
 } else {

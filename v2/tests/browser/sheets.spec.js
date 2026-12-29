@@ -43,7 +43,10 @@ async function download(page,name) {
   const file = await event
   const path = 'test-results/'+name+'.pdf'
   await file.saveAs(path)
-  await checkPdf(await readFile(path),await page.locator('#pages svg').count())
+  const bytes=await readFile(path)
+  await checkPdf(bytes,await page.locator('#pages svg').count())
+  expect((await PDFDocument.load(bytes)).getTitle()).toContain('Lumélan')
+  for(const sheet of await page.locator('#pages svg').all()) await expect(sheet).toContainText('Lumélan')
 }
 
 async function records(page) {
@@ -154,14 +157,14 @@ test('mémoire isolée, épuisement honnête, exploration et suppression', async
   await create(page,'Nuage')
   const before = await registry(page)
   await open(page)
-  await setup(page,'CP','maths',['complement'],6,'0')
+  await setup(page,'CP','maths',['complement'],12,'0')
   await generate(page)
-  await expect(page.locator('#stats')).toContainText('4 inédite(s). 2 reprise(s)')
+  await expect(page.locator('#stats')).toContainText('10 inédite(s). 2 reprise(s)')
   expect(await registry(page)).toEqual(before)
   await page.reload()
   await setup(page,'CP','maths',['complement'],4,'0')
   await generate(page)
-  await expect(page.locator('#stats')).toContainText('0 inédite(s)')
+  await expect(page.locator('#stats')).toContainText('dont 0 inédite(s)')
   await page.locator('.switch').click()
   await page.getByRole('button',{name:/Moka/}).click()
   await page.locator('[href="#fiches"]').click()
@@ -181,14 +184,15 @@ test('mémoire isolée, épuisement honnête, exploration et suppression', async
 test('deux onglets ne comptent pas deux fois une nouveauté', async ({page,context}) => {
   await page.goto('/#parents')
   await create(page,'Lune')
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
   const other = await context.newPage()
   await Promise.all([page,other].map(async p=>{
     await open(p)
-    await setup(p,'CP','maths',['complement'],4,'0')
+    await setup(p,'CP','maths',['complement'],10,'0')
   }))
   await Promise.all([page,other].map(generate))
   const stats = await Promise.all([page,other].map(p=>p.locator('#stats').innerText()))
-  expect(stats.filter(s=>s.includes('4 inédite(s)'))).toHaveLength(1)
-  expect(stats.filter(s=>s.includes('0 inédite(s)'))).toHaveLength(1)
-  expect(Object.values((await records(page))[0].value)).toEqual([2,2,2,2])
+  expect(stats.filter(s=>s.includes('dont 10 inédite(s)'))).toHaveLength(1)
+  expect(stats.filter(s=>s.includes('dont 0 inédite(s)'))).toHaveLength(1)
+  expect(Object.values((await records(page))[0].value)).toEqual(Array(10).fill(2))
 })

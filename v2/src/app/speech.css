@@ -1,0 +1,29 @@
+button.listen {
+  display:inline-flex; gap:8px; justify-content:center; align-items:center; min-height:44px;
+  margin-block:4px; padding:8px 13px; border-radius:14px; background:#e0eafe;
+  color:#1e3a8a; font:800 .98rem/1.35 Nunito,sans-serif; max-width:100%;
+}
+button.listen img { width:22px; flex:none; }
+button.listen:hover, button.listen[aria-expanded=true] { background:#bfdbfe; }
+.speech-panel {
+  padding:12px; margin:6px 0 12px; border:1px solid #93c5fd; background:white;
+  border-radius:16px; color:#24364b; font:650 .98rem/1.45 Nunito,sans-serif;
+}
+.speech-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.speech-actions .listen:first-child { background:#1d4ed8; color:white; }
+.speech-actions .listen:disabled { background:#e2e8f0; color:#475569; }
+.speech-fields:not([hidden]) { display:flex; flex-wrap:wrap; gap:8px; margin-block:8px; }
+.speech-fields label { flex:1 1 100px; min-width:0; margin:0; }
+.speech-fields label:last-child { flex-grow:3; flex-basis:145px; }
+.speech-fields select { font-size:1rem; min-width:0; min-height:44px; text-overflow:ellipsis; }
+.speech-status { color:#475569; }
+.speaking { background:#fef3c7; outline:2px solid #b45309; outline-offset:2px; border-radius:5px; }
+@media print {
+  button.listen, .speech-panel { display:none !important; }
+  .speaking { outline:none; background:transparent; }
+}
+/* Garder toute la grille de coloriage au-dessus de la navigation basse. */
+#games .game-board.paint > .listen {
+  float:right; margin:0 0 6px 10px; width:44px; padding:11px;
+}
+#games .speech-panel, #games .color-key { clear:both; }

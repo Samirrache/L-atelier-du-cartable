@@ -1,0 +1,51 @@
+{
+  "browser": "156.0.8078.79",
+  "precache": 3465435,
+  "files": 67,
+  "cold": [
+    718
+  ],
+  "offline": [
+    208,
+    256,
+    225,
+    296,
+    260
+  ],
+  "heapStart": 15022680,
+  "route": [
+    60
+  ],
+  "exercise": [
+    76
+  ],
+  "next": [
+    83,
+    72,
+    76,
+    94,
+    103,
+    76,
+    90,
+    77,
+    73
+  ],
+  "result": [
+    76
+  ],
+  "paper": [
+    108
+  ],
+  "pdfBytes": 14177,
+  "pdf": [
+    522,
+    223,
+    212
+  ],
+  "heapEnd": 19460092,
+  "storage": {
+    "caches": 4937615,
+    "indexedDB": 73728,
+    "serviceWorkerRegistrations": 41129
+  }
+}

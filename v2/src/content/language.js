@@ -1,3 +1,14 @@
+import { readingTopic } from './reading-cycle.js'
+import { readingBank } from './reading-bank.js'
+import { languageTopic } from './language-cycle.js'
+import { languageBank } from '../engine/language-cycle.js'
+import { literacyTopic } from './literacy.js'
+import { literacyBank } from './literacy-bank.js'
+import { frenchStudy } from './french-cycle.js'
+import { grammarBank } from './french-grammar.js'
+import { wordsBank } from './french-words.js'
+import { analysis } from './pilot.js'
+import { listening } from './listening.js'
 import verbs from './verbs.json' with { type: 'json' }
 
 const nouns = [
@@ -60,6 +71,12 @@ function conjugation(grade, level) {
 }
 
 export function language(id, grade, level) {
+  if (readingTopic(id)) return readingBank(id,grade,level)
+  if (literacyTopic(id)) return literacyBank(id,grade,level)
+  if (frenchStudy(id)) return grammarBank(id,grade,level) ?? wordsBank(id,grade,level)
+  if (languageTopic(id)) return languageBank(id,grade,level)
+  if (id==='analyse') return analysis(grade,level)
+  if (id==='audio') return listening(grade,level)
   switch (id) {
     case 'conjugaison': return conjugation(grade,level)
     case 'accord': {

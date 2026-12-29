@@ -1,0 +1,25 @@
+#parents :is(#backup,#guide,#contact) summary { color:#1e3a8a; }
+#backup h3 { margin-top:18px; }
+#backup .family-notice h3, #backup-preview h3 { margin-top:0; }
+.family-notice, #backup-preview {
+  padding:16px; border-radius:16px; background:var(--sky,#e0f2fe); margin-block:12px;
+}
+#backup-preview { background:var(--sand,#fef3c7); }
+#backup-preview ul { list-style:disc; padding-left:22px; }
+#backup-date, #replace-warning, #backup-status { font-weight:800; }
+#parents :is(#backup,#contact) label:has(input[type=checkbox]) {
+  display:flex; align-items:center; gap:12px; min-height:48px;
+}
+#parents :is(#backup,#contact) input[type=checkbox] {
+  width:24px; height:24px; margin:0; flex:none;
+}
+#contact textarea {
+  display:block; width:100%; padding:10px; font-weight:500;
+  border:1px solid #64748b; border-radius:12px; margin-top:6px;
+}
+#backup .file-choice { position:relative; max-width:100%; margin-inline:0; }
+#backup-file { position:absolute; inset:0; opacity:0; height:100%; margin:0; cursor:pointer; }
+.file-choice:focus-within { outline:3px solid var(--focus,#1e40af); outline-offset:3px; }
+#backup button:disabled { cursor:not-allowed; border:2px dashed currentColor; }
+#technical section { background:var(--surface,white); }
+#technical #persist { background:var(--solid,#1e40af); color:white !important; }

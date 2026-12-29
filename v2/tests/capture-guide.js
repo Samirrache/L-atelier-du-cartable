@@ -1,0 +1,62 @@
+// Avec la prévisualisation du build V2 sur le port 4174, hors CI.
+// Profil fictif isolé, captures recadrées sur les commandes décrites.
+import { chromium } from 'playwright'
+import { create } from './browser/family.js'
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+const context=await browser.newContext({baseURL:'http://127.0.0.1:4174',viewport:{width:390,height:844},
+  locale:'fr-FR',reducedMotion:'reduce',deviceScaleFactor:1.5})
+try {
+  const p=await context.newPage()
+  p.setDefaultTimeout(6500)
+  const go=hash=>p.goto('/#'+hash)
+  const click=selector=>p.locator(selector).click()
+  const capture=async (name,selector)=>{
+    await p.evaluate(()=>document.fonts.ready)
+    const path='public/guide/'+name+'.png'
+    if (selector) await p.locator(selector).screenshot({path})
+    else await p.screenshot({path})
+  }
+  await go('parents')
+  await p.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await context.setOffline(true)
+  await create(p,'Lune','CP','Panda')
+  await go('accueil')
+  await capture('accueil')
+  await go('profils')
+  await capture('profils','#profiles')
+  await go('entrainement')
+  await capture('modes','#session-modes')
+  await p.fill('#session-count','1')
+  await click('#session-setup button')
+  await p.locator('#session-stage [name=answer]').fill('0')
+  await click('#session-stage .action')
+  await p.waitForSelector('.session-score')
+  await go('progression')
+  await capture('progres','#progress .progress-tools')
+  await go('erreurs')
+  await capture('carnet','#notebook .book-heading')
+  await go('fiches')
+  await capture('fiche','#print-options')
+  await go('parents')
+  await click('#display-options')
+  await capture('lecture','#accessibility')
+  await click('#display-close')
+  await click('#homework > summary')
+  await p.getByRole('button',{name:'Préparer un devoir'}).click()
+  await p.locator('.task-editor [value=addition]').check()
+  await p.getByRole('button',{name:'Enregistrer le devoir'}).click()
+  await p.waitForSelector('#planner article')
+  await capture('devoir','#planner article')
+  await click('#backup summary')
+  await capture('copie','#backup')
+  const event=p.waitForEvent('download')
+  await click('#export-backup')
+  const download=await event
+  await p.locator('#backup-file').setInputFiles(await download.path())
+  await capture('restauration','#backup-preview')
+  await click('#cancel-backup')
+  await click('#about + details > summary')
+  await capture('stockage','#technical')
+  await click('#contact summary')
+  await capture('contact','#contact')
+} finally { await browser.close() }

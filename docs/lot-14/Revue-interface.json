@@ -1,0 +1,725 @@
+{
+  "browser": "156.0.8078.79",
+  "results": [
+    {
+      "route": "accueil",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "profils",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "annee",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "explorer",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "lecons",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "entrainement",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "evaluation",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "fiches",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "devoirs",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "erreurs",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "revisions",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "jeux",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "progression",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "reussites",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "parents",
+      "width": 320,
+      "height": 680,
+      "theme": "dark",
+      "size": "200",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "accueil",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "profils",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "annee",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "explorer",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "lecons",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "entrainement",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "evaluation",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "fiches",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "devoirs",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "erreurs",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "revisions",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "jeux",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "progression",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "reussites",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "parents",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "accueil",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "profils",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "annee",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "explorer",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "lecons",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "entrainement",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "evaluation",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "fiches",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "devoirs",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "erreurs",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "revisions",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "jeux",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "progression",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "reussites",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "parents",
+      "width": 768,
+      "height": 1024,
+      "theme": "soft",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "accueil",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "profils",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "annee",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "explorer",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "lecons",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "entrainement",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "evaluation",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "fiches",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "devoirs",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "erreurs",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "revisions",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "jeux",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "progression",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "reussites",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    },
+    {
+      "route": "parents",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "size": "100",
+      "overflow": {
+        "page": 0,
+        "controls": []
+      },
+      "violations": []
+    }
+  ]
+}

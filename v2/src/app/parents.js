@@ -1,7 +1,18 @@
+import { initTransfers } from './transfers.js'
+import { draftGeneration } from './drafts.js'
+import { initDisplay } from './accessibility.js'
+import { initHomework } from './homework.js'
+import { speechProfile } from './speech.js'
+import { schoolPeriod } from '../domain/periods.js'
+import { initNotebook } from './notebook.js'
+import { initProgress } from './progress.js'
+import { initGames } from './games.js'
 import { avatars, grades } from '../domain/family.js'
 import { makeLock, attempt } from '../domain/pin.js'
 import { storageMessage } from '../storage/database.js'
+import { initInteractive } from './interactive.js'
 import { initSheets } from './sheets.js'
+import { parcours } from './parcours.js'
 import { navigate } from './navigation.js'
 
 const el = selector => document.querySelector(selector)
@@ -38,12 +49,17 @@ function setupFields() {
     wrapper.append(radio, image(value))
     animals.append(wrapper)
   }
-  for (const dialog of document.querySelectorAll('dialog')) {
+  for (const dialog of document.querySelectorAll('main dialog')) {
     dialog.querySelector('.cancel').onclick = () => dialog.close()
     dialog.onclose = () => {
       dialog.querySelector('form')?.reset()
       const alert = dialog.querySelector('[role=alert]')
       if (alert) alert.textContent = ''
+      if (dialog.id==='progress-confirm') {
+        delete dialog.dataset.profile
+        el('#progress-title').textContent=''
+        dialog.querySelector('.danger').onclick=null
+      }
       if (dialog === key) {
         key.querySelector('code').textContent = ''
         el('#accept-key').onclick = null
@@ -59,12 +75,31 @@ export async function startFamily(db) {
   let epoch = 0
   let pending = false
   const channel = db && 'BroadcastChannel' in window ? new BroadcastChannel('cartable-v2-family') : null
-  const syncSheets = initSheets(db)
+  draftGeneration(db?.generation)
+  const transfers=initTransfers(db,()=>channel?.postMessage('restored'))
+  const syncDisplay = initDisplay(db,()=>channel?.postMessage('display'))
+  const syncSheets = initSheets(db,()=>syncInteractive.resume())
+  const syncInteractive = initInteractive(db,()=>{
+    syncProgress.refresh()
+    channel?.postMessage('progress')
+  },()=>channel?.postMessage('started'),()=>channel?.postMessage('delays'),()=>channel?.postMessage('reward-settings'))
+  const syncTasks=initHomework(db,syncInteractive.homework,()=>channel?.postMessage('homework'))
+  const syncProgress = initProgress(db,syncInteractive.requestIdeas)
+  const syncBook = initNotebook(db,syncInteractive.requestIdeas)
+  const syncGames = initGames(db)
+  const syncParcours=parcours(syncInteractive.requestLesson,syncInteractive.requestTopic,syncSheets.selectTopic)
   setupFields()
 
   function render() {
     const current = !guest && state.children.find(item => item.id === state.active)
+    syncDisplay(current || null)
+    speechProfile(db,current || null)
+    syncInteractive(current || null)
     syncSheets(current || null)
+    syncParcours(current || null)
+    syncGames(current || null)
+    syncProgress(current || null)
+    syncBook(current || null)
     el('#hello').textContent = current ? 'Bonjour ' + current.name + ' !' : 'Bonjour !'
     el('#level').textContent = current ? current.grade + ' · Mon espace' : 'Mode invité'
     el('.avatar').src = avatarPath(current ? current.avatar : 'backpack')
@@ -74,6 +109,59 @@ export async function startFamily(db) {
     const locked = Boolean(state.lock && state.lock.id !== unlockedId)
     unlock.hidden = !locked
     el('#settings').hidden = locked || el('#parents').hidden
+    transfers(!el('#settings').hidden,guest,unlockedId ?? undefined)
+    syncTasks(current || null,state.children,!el('#settings').hidden,unlockedId ?? undefined)
+    const progress = el('#family-progress')
+    progress.hidden = !current || el('#settings').hidden
+    progress.querySelector('p').textContent = progress.hidden ? '' : 'Profil actif · '+current.name
+    el('#see-progress').onclick = ()=>location.hash='progression'
+    const toggle=el('#toggle-ideas')
+    const enabled=current?.suggestions!==false
+    toggle.textContent=progress.hidden?'':(enabled?'Désactiver':'Activer')+' les suggestions'
+    const protection=unlockedId ?? undefined
+    toggle.onclick=progress.hidden?null:()=>run(async stillHere=>{
+      if (!stillHere() || progress.hidden) return
+      await save({type:'personalization',id:current.id,revision:current.revision,enabled:!enabled,protection})
+      if (stillHere()) feedback.textContent=enabled?'Suggestions désactivées.':'Suggestions disponibles sur demande.'
+    })
+    const calendar=el('#calendar')
+    const zone=el('#zone'), period=el('#period')
+    const hint=calendar.querySelector('[role=status]')
+    if (progress.hidden || calendar.dataset.owner!==current.id) calendar.open=false
+    calendar.dataset.owner=progress.hidden?'':current.id
+    zone.value=progress.hidden?'':current.zone ?? ''
+    period.value=progress.hidden?'0':String(current.period ?? 0)
+    function preview() {
+      const term=schoolPeriod({zone:zone.value,period:Number(period.value)},new Date())
+      hint.textContent=progress.hidden?'':term?'Période '+term+(period.value==='0'?' · automatique':' · choix manuel'):
+        zone.value?'Vacances ou date hors calendrier. Aucun repère automatique.':'Aucun repère sélectionné.'
+    }
+    zone.onchange=period.onchange=preview
+    preview()
+    el('#save-calendar').onclick=progress.hidden?null:()=>run(async stillHere=>{
+      if (!stillHere() || progress.hidden) return
+      await save({type:'calendar',id:current.id,revision:current.revision,protection,
+        zone:zone.value,period:Number(period.value)})
+      if (stillHere()) hint.textContent='Calendrier enregistré. '+hint.textContent
+    })
+    const confirmation=el('#progress-confirm')
+    if (confirmation.open && confirmation.dataset.profile!==current?.id) confirmation.close()
+    el('#restart-progress').onclick = progress.hidden ? null : ()=>{
+      if (progress.hidden) return
+      const dialog = el('#progress-confirm')
+      const protection=state.lock?.id
+      dialog.dataset.profile=current.id
+      el('#progress-title').textContent='Recommencer le suivi de '+current.name+' ?'
+      dialog.querySelector('.danger').onclick = ()=>{
+        if (!dialog.open || progress.hidden) return
+        dialog.close()
+        run(async stillHere=>{
+          await save({type:'restartProgress',id:current.id,revision:current.revision,protection})
+          if (stillHere()) feedback.textContent='Nouveau départ enregistré. Les corrigés restent disponibles.'
+        })
+      }
+      dialog.showModal()
+    }
     el('#add').disabled = !db
     el('#configure').disabled = !db
     if (!db) feedback.textContent = 'Stockage indisponible. Seul le mode invité est disponible.'
@@ -283,7 +371,10 @@ export async function startFamily(db) {
   }
   el('#guest').onclick = () => {
     guest = true
+    syncDisplay(null,true)
     syncSheets(null,true)
+    syncInteractive(null,true)
+    syncGames(null,true)
     location.hash = 'accueil'
   }
   el('#add').onclick = () => editProfile()
@@ -294,11 +385,52 @@ export async function startFamily(db) {
     leave()
     report('Stockage indisponible. Rouvrez l’application.')
   })
-  if (channel) channel.onmessage = sync
-  window.addEventListener('focus', sync)
+  if (channel) channel.onmessage = event=>{
+    if (event.data==='restored') {
+      if (!guest) location.reload()
+      else {
+        const warning=node('p','Restauration dans un autre onglet. Terminez votre activité invitée, puis rechargez cette page pour accéder aux profils.','panel')
+        warning.setAttribute('role','alert')
+        el('main').prepend(warning)
+      }
+      return
+    }
+    if (event.data==='display') return syncDisplay.refresh()
+    if (event.data==='homework') return syncTasks.refresh()
+    if (event.data==='delays') return syncInteractive.reports()
+    if (event.data==='reward-settings') return syncInteractive.rewards()
+    if (event.data==='progress') syncInteractive.rewards()
+    if (event.data==='progress' || event.data==='started') {
+      syncProgress.refresh()
+      syncSheets.refresh()
+      syncTasks.refresh()
+      syncInteractive.invalidate()
+      syncBook.refresh()
+    }
+    else sync()
+  }
+  window.addEventListener('focus', ()=>{
+    if (!channel) {
+      syncDisplay.refresh()
+      syncSheets.refresh()
+      syncProgress.refresh()
+      syncInteractive.rewards()
+      syncBook.refresh()
+      syncTasks.refresh()
+      syncInteractive.checkActive()
+    }
+    sync()
+  })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && location.hash === '#parents') leave()
-    else if (!document.hidden) sync()
+    else if (!document.hidden) {
+      if (!channel) {
+        syncProgress.refresh()
+        syncSheets.refresh()
+        syncInteractive.checkActive()
+      }
+      sync()
+    }
   })
   window.addEventListener('pagehide', leave)
   window.addEventListener('pageshow', sync)

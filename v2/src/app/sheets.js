@@ -1,9 +1,13 @@
+import { paperPrompt } from '../content/choices.js'
+import { drawingDescription } from '../engine/figures.js'
+import { listen } from './speech.js'
 import { grades } from '../domain/family.js'
 import { catalogue, subjects, chapters, difficulties } from '../content/catalogue.js'
 import { maxQuestions, reportFor } from '../engine/sheet.js'
 import { sheetStore } from '../storage/sheets.js'
 import { storageMessage } from '../storage/database.js'
-import { paginate, preview } from '../print/pages.js'
+import { layoutPaper,loadPaperFonts } from '../print/layout.js'
+import { preview } from '../print/pages.js'
 
 const el = id => document.getElementById(id)
 const grade = el('paper-grade')
@@ -53,9 +57,8 @@ function report(questions) {
   el('copied').textContent = ''
 }
 
-export function initSheets(db) {
+export function initSheets(db,resume) {
   let draw
-  const metrics = document.createElement('canvas').getContext('2d')
   let current, result, pages, epoch = 0
   grades.forEach(value=>grade.add(new Option(value,value)))
   Object.entries(subjects).forEach(([key,label])=>subject.add(new Option(label,key)))
@@ -79,22 +82,26 @@ export function initSheets(db) {
     if (!result) return
     el('reading').replaceChildren(...result.questions.map(q=>{
       const li = document.createElement('li')
-      li.textContent = q.prompt + (el('mode').value==='sheet' ? '' : ' — '+q.answer+'. '+q.explanation)
+      const text=document.createElement('span')
+      text.textContent = paperPrompt(q) + (q.data?.figure ? " "+drawingDescription(q.data.figure) : "") + (el('mode').value==='sheet' ? '' : ' — '+q.answer+'. '+q.explanation)
+      li.append(text,listen('Écouter',()=>[text]))
       return li
     }))
-    pages = paginate(result.questions,printOptions(),(text,size,bold) => {
-      metrics.font = (bold?'800 ':'400 ')+size+'px Feuille'
-      return metrics.measureText(text).width
-    })
+    layoutPages()
+  }
+  function layoutPages() {
+    if (!result) return
+    pages = layoutPaper(result.questions,printOptions())
     el('pages').replaceChildren(...preview(pages))
   }
+  window.addEventListener('paperchange',layoutPages)
   builder.oninput = () => clear()
   grade.onchange = subject.onchange = refreshTopics
   el('print-options').oninput = layout
   el('again').onclick = () => builder.requestSubmit()
   builder.onsubmit = async event => {
     event.preventDefault()
-    if (submit.disabled) return
+    if (submit.disabled || builder.hidden) return
     const options = { grade:grade.value, level:Number(el('difficulty').value), count:amount.valueAsNumber, notions:selected() }
     if (!options.notions.length || options.count < options.notions.length) {
       error.textContent = 'Sélectionne au moins une notion et prévois au moins une question par notion.'
@@ -107,7 +114,7 @@ export function initSheets(db) {
     controls.forEach(item=>item.disabled=true)
     error.textContent = ''
     try {
-      await Promise.all([document.fonts.load('400 14px Feuille'), document.fonts.load('800 14px Feuille')])
+      await loadPaperFonts()
       if (token !== epoch) return
       const next = await draw(profileId, options)
       if (token !== epoch) return
@@ -119,6 +126,7 @@ export function initSheets(db) {
         `Cumul ${profileId ? 'du profil' : 'invité dans cet onglet'} : ${next.total} questions, ${next.unique} distinctes.`
       el('issue-index').replaceChildren(...next.questions.map((_,i)=>new Option('Question '+(i+1))))
       report(next.questions)
+      if (builder.hidden) return
       el('preview').hidden = false
       el('preview').querySelector('h3').focus()
       el('preview').scrollIntoView()
@@ -137,7 +145,7 @@ export function initSheets(db) {
       if (requested !== pages) return
       const link = document.createElement('a')
       link.href = URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))
-      link.download = 'fiche.pdf'
+      link.download = 'Lumelan-fiche.pdf'
       link.click()
       setTimeout(()=>URL.revokeObjectURL(link.href),30000)
     } catch (e) {
@@ -156,8 +164,46 @@ export function initSheets(db) {
       el('copied').textContent = 'Copiez le texte sélectionné avec votre appareil.'
     }
   }
-  return (profile, reset = false) => {
-    if (!reset && current?.id === profile?.id && current?.revision === profile?.revision && current !== undefined) return
+  // Le rapport de signalement et le PDF contiennent aussi la solution.
+  // Ne rouvrir aucun de ces supports avant la lecture de la séance active.
+  let check=0,visible=false,selection
+  async function verify() {
+    const token=++check
+    visible=!el('paper').hidden
+    builder.hidden=el('print-options').hidden=el('preview').hidden=true
+    if (!visible) return
+    const requested=selection
+    selection=null
+    const context=el('paper-context')
+    context.textContent='Vérification de la séance…'
+    try {
+      const session=await resume()
+      if (token!==check) return
+      if (session?.mode==='assessment' && ['question','feedback'].includes(session.status)) {
+        clear()
+        context.textContent='Les fiches et leurs corrigés seront disponibles après ton évaluation.'
+        return
+      }
+      context.textContent=current ? 'Explore toutes les classes sans modifier ton profil.' :
+        'Mode invité · Les questions déjà vues restent en mémoire dans cet onglet uniquement.'
+      if (requested) {
+        clear()
+        grade.value=requested.grade
+        subject.value=requested.subject
+        refreshTopics()
+        for(const box of el('topics').querySelectorAll('input')) box.checked=box.value===requested.id
+      }
+      builder.hidden=el('print-options').hidden=false
+      el('preview').hidden=!result
+    } catch {
+      if (token===check) context.textContent='Impossible de vérifier ta séance. Rouvre Mes fiches.'
+    }
+  }
+  function sync(profile, reset = false) {
+    if (!reset && current?.id === profile?.id && current?.revision === profile?.revision && current !== undefined) {
+      if (visible===el('paper').hidden) verify()
+      return
+    }
     draw = sheetStore(db)
     current = profile
     clear()
@@ -165,7 +211,12 @@ export function initSheets(db) {
     grade.value = profile?.grade ?? 'CP'
     subject.value = 'maths'
     refreshTopics()
-    el('paper-context').textContent = profile ? 'Explore toutes les classes sans modifier ton profil.' :
-      'Mode invité · Les questions déjà vues restent en mémoire dans cet onglet uniquement.'
+    verify()
   }
+  sync.refresh=()=>{if (visible) verify()}
+  sync.selectTopic=topic=>{
+    selection=topic
+    location.hash='fiches'
+  }
+  return sync
 }

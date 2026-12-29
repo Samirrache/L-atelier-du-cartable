@@ -1,0 +1,216 @@
+# Recette du lot 5 — Détail des 147 contrôles réussis
+
+[Retour au rapport de mission](../LOT_5C.md)
+
+Exécution locale sur le build V2, avec Node 24.22.3 et Chromium 156.0.8078.79. Les noms sont issus de Vitest et de la sortie Playwright. Les contrôles supplémentaires, les répétitions et les essais du contre-audit sont exclus des totaux.
+
+## Vitest — 76 réussites sur 76
+
+### [database.test.js](../../v2/tests/unit/database.test.js) · 9
+
+- ✓ isole la même clé pour plusieurs profils après réouverture
+- ✓ rejette une double validation entre deux connexions
+- ✓ migre sans réinitialiser les valeurs
+- ✓ annule toute la migration si une ligne est incompatible
+- ✓ refuse le retour à un schéma plus ancien
+- ✓ signale un autre onglet bloquant
+- ✓ préserve la dernière écriture après quota et échec de clonage
+- ✓ rejette les clés absentes, ambiguës ou surdimensionnées
+- ✓ fige la valeur avant toute mutation par un autre écran
+
+### [engine.test.js](../../v2/tests/unit/engine.test.js) · 3
+
+- ✓ énumération exhaustive des banques et oracles indépendants
+- ✓ banque épuisée et historique déséquilibré, sans doublons évitables
+- ✓ tirage déterministe, validation et couverture des notions
+
+### [family.test.js](../../v2/tests/unit/family.test.js) · 7
+
+- ✓ ajoute le registre au schéma 2 sans toucher aux instantanés
+- ✓ valide les neuf classes et les limites des champs
+- ✓ deux connexions créent simultanément sans écrasement ni plafond artificiel
+- ✓ préserve les données à travers la classe et supprime uniquement le profil confirmé
+- ✓ refuse la deuxième édition et la suppression non reconfirmée après modification
+- ✓ ne ressuscite pas un profil supprimé dans un autre onglet
+- ✓ sale chaque PIN, limite les tentatives et rejette une ancienne autorisation
+
+### [games.test.js](../../v2/tests/unit/games.test.js) · 12
+
+- ✓ search · 9 classes × 3 difficultés × 32 tirages, y compris hasard constant
+- ✓ crossword · 9 classes × 3 difficultés × 32 tirages, y compris hasard constant
+- ✓ mystery · 9 classes × 3 difficultés × 32 tirages, y compris hasard constant
+- ✓ logic · 9 classes × 3 difficultés × 32 tirages, y compris hasard constant
+- ✓ memory · 9 classes × 3 difficultés × 32 tirages, y compris hasard constant
+- ✓ riddle · 9 classes × 3 difficultés × 32 tirages, y compris hasard constant
+- ✓ paint · 9 classes × 3 difficultés × 32 tirages, y compris hasard constant
+- ✓ quiz · 9 classes × 3 difficultés × 32 tirages, y compris hasard constant
+- ✓ saisie invalide, version et paramètres inconnus, solution partielle
+- ✓ les jeux ne modifient ni les étapes, ni la note, ni l’archive de la séance
+- ✓ écritures périmées, relais tardif, validation concurrente et effacement du profil
+- ✓ un échec de sauvegarde garde le dernier état confirmé et permet de réessayer
+
+### [interactive.test.js](../../v2/tests/unit/interactive.test.js) · 10
+
+- ✓ les 393 banques acceptent leur corrigé et rejettent les valeurs parasites
+- ✓ les trois modes conservent les mêmes tirages, choix, décomptes et barèmes
+- ✓ nombres, unités et écritures imposées, sans arrondi caché ni évaluation de code
+- ✓ respect des accents, du pronom, des variantes et de l’ordre des mots
+- ✓ apprentissage immédiat, étapes explicites et dernière explication dans le bilan
+- ✓ practice sans fuite du corrigé, du score ni des signatures avant le bilan
+- ✓ assessment sans fuite du corrigé, du score ni des signatures avant le bilan
+- ✓ abandon non noté, seules les questions présentées entrent dans la mémoire
+- ✓ aucune transition implicite pour les erreurs, contrôles concurrents ou clics périmés
+- ✓ sélection multiple, tirage injectable, 100 réponses et sérialisation exacte
+
+### [programmes.test.js](../../v2/tests/unit/programmes.test.js) · 8
+
+- ✓ 131 contrôles documentaires, 25 pistes distinctes et catalogue publié reproductible
+- ✓ les trois paliers sont disjoints et une signature garde sa réponse entre les classes
+- ✓ cycle 2, limites de numération, décompositions, compléments et doubles usuels
+- ✓ cycle 3, bornes des calculs et méthodes autorisées au cours moyen
+- ✓ cycle 4, priorités et relatifs en 5e, puissances justifiées à partir de la 4e
+- ✓ français, accords réguliers, groupes verbaux, variantes et passé simple
+- ✓ les anciennes signatures de graphie et de priorité conservent leur sens
+- ✓ les 450 formes verbales suivent les radicaux, désinences et exceptions attendus
+
+### [review.test.js](../../v2/tests/unit/review.test.js) · 4
+
+- ✓ calendrier proposé pour les neuf classes, sans certification de programme
+- ✓ élision, accents, conditionnels et irrégularités des quinze verbes
+- ✓ une correction typographique ne réinitialise pas la mémoire des questions
+- ✓ diversité des banques et difficulté des exercices de français
+
+### [session-storage.test.js](../../v2/tests/unit/session-storage.test.js) · 15
+
+- ✓ reprise de l’explication après fermeture, changement de classe et de profil
+- ✓ deux connexions, une seule validation par étape et un seul bilan figé
+- ✓ une collision d’archive annule la dernière réponse dans la même transaction
+- ✓ quota simulé, reprise à la même question puis nouvel essai sans double compte
+- ✓ suppression dans un autre onglet, purge de la séance et des archives sans réapparition
+- ✓ aucune écriture invitée, aucune altération des fiches ni des séances futures
+- ✓ learning conserve une saisie sans réponse, point, nouvelle présentation ni fuite du corrigé
+- ✓ practice conserve une saisie sans réponse, point, nouvelle présentation ni fuite du corrigé
+- ✓ assessment conserve une saisie sans réponse, point, nouvelle présentation ni fuite du corrigé
+- ✓ séance 5A sans brouillon, division partielle, effacement et abandon
+- ✓ brouillon et suppression strictement limités au profil d’origine
+- ✓ un autre onglet interdit une validation, un abandon ou une écriture périmés
+- ✓ un brouillon arrivé entre la lecture et le commit protège la dernière saisie
+- ✓ livraison en double idempotente et annulation de la purge si l’archive échoue
+- ✓ choix invité en mémoire seulement et sans validation implicite
+
+### [workshop.test.js](../../v2/tests/unit/workshop.test.js) · 8
+
+- ✓ recalcul indépendant des 5 152 entrées ajoutées, unités et bornes
+- ✓ 519 banques, trois modes, projection, trois indices distincts ou aucune aide
+- ✓ épuisement borné, reprise après sérialisation des nouveaux supports
+- ✓ les réponses composées partielles restent incomplètes, les zéros sont significatifs
+- ✓ le véritable mode stocké interdit tout guidage forgé, y compris en invité
+- ✓ aides et étapes isolées, conflits et conservation après bilan sans pénalité
+- ✓ contrôles des limites, pas de brouillon guidé invalide ou de choix présélectionné
+- ✓ ancien format 5A bis sans visual ni aides conservé, y compris le brouillon
+
+## Playwright — 71 réussites sur 71
+
+### [about.spec.js](../../v2/tests/browser/about.spec.js) · 3
+
+- ✓ sources hors ligne depuis Parents, consultation volontaire au clavier et petit écran
+- ✓ les 131 fiches documentaires se consultent hors ligne sans archiver les originaux
+- ✓ le build et le manifeste de précache excluent la bibliothèque documentaire
+
+### [drafts.spec.js](../../v2/tests/browser/drafts.spec.js) · 9
+
+- ✓ learning en ligne puis hors connexion, rechargement, fermeture et redémarrage du navigateur
+- ✓ practice en ligne puis hors connexion, rechargement, fermeture et redémarrage du navigateur
+- ✓ assessment en ligne puis hors connexion, rechargement, fermeture et redémarrage du navigateur
+- ✓ division incomplète, arrière-plan, pause, abandon annulé puis confirmé
+- ✓ choix unique, deux profils isolés, reprise hors ligne et purge à la validation
+- ✓ frappes rapides regroupées, verrouillage pendant la pause, effacement et accessibilité
+- ✓ un ancien onglet ne peut ni noter ni effacer le brouillon plus récent
+- ✓ invité, brouillon conservé à la pause, jamais en base ni après rechargement
+- ✓ quota simulé, saisie préservée et pause possible après rétablissement du stockage
+
+### [games.spec.js](../../v2/tests/browser/games.spec.js) · 14
+
+- ✓ search · partie, reprise hors ligne, clavier, tactile, correction et A4
+- ✓ crossword · partie, reprise hors ligne, clavier, tactile, correction et A4
+- ✓ mystery · partie, reprise hors ligne, clavier, tactile, correction et A4
+- ✓ logic · partie, reprise hors ligne, clavier, tactile, correction et A4
+- ✓ memory · partie, reprise hors ligne, clavier, tactile, correction et A4
+- ✓ riddle · partie, reprise hors ligne, clavier, tactile, correction et A4
+- ✓ paint · partie, reprise hors ligne, clavier, tactile, correction et A4
+- ✓ quiz · partie, reprise hors ligne, clavier, tactile, correction et A4
+- ✓ invité, pause, essai sans pression, solution volontaire et sortie sans historique
+- ✓ deux profils, vraie fermeture d’onglet, sélection de couleur et abandon confirmé
+- ✓ deux onglets, refus d’un brouillon concurrent et récupération
+- ✓ mots croisés sur 14 lignes, corrigé sur la deuxième page A4
+- ✓ mot de huit lettres, grille 10 × 10 à 320 px et impression
+- ✓ rechargement immédiat hors ligne en cours de jeu, évaluation suspendue intacte
+
+### [interactive.spec.js](../../v2/tests/browser/interactive.spec.js) · 1
+
+- ✓ évaluation hors réseau, réouverture et validation concurrente dans IndexedDB natif
+
+### [navigation.spec.js](../../v2/tests/browser/navigation.spec.js) · 8
+
+- ✓ charte de référence et textes contractuels
+- ✓ référence visuelle 360x800
+- ✓ référence visuelle 390x844
+- ✓ référence visuelle 768x1024
+- ✓ référence visuelle 1440x900
+- ✓ parcours hors ligne, rubriques, historique et retour sans faux résultats
+- ✓ clavier et petits écrans
+- ✓ accessibilité automatisée accueil, rubrique et parents
+
+### [parents.spec.js](../../v2/tests/browser/parents.spec.js) · 9
+
+- ✓ tactile hors ligne, création, sélection, invité et fermeture
+- ✓ classe, saisie littérale et confirmation irréversible
+- ✓ PIN local, limitation persistante, modification, désactivation et secours
+- ✓ annuler la conservation de la clé ne crée aucun verrou
+- ✓ deux onglets, suppression pendant une édition et refus du formulaire périmé
+- ✓ clavier et accès verrouillé dans un autre onglet
+- ✓ invité sans profil, aucune écriture familiale ni pédagogique
+- ✓ concurrence native, deux créations puis deux éditions du même profil
+- ✓ persistance du profil après arrêt et redémarrage du navigateur hors ligne
+
+### [session-ui.spec.js](../../v2/tests/browser/session-ui.spec.js) · 7
+
+- ✓ 360 × 800 › trois parcours hors ligne, réponses, reprise et bilan
+- ✓ 768 × 1024 › trois parcours hors ligne, réponses, reprise et bilan
+- ✓ 1440 × 900 › trois parcours hors ligne, réponses, reprise et bilan
+- ✓ invité au clavier, plusieurs matières, contrôles de sélection et accessibilité à 320 px
+- ✓ division, pause, reprise depuis l’autre carte, abandon confirmé et absence de note
+- ✓ changement de profil, fermeture, réouverture hors ligne et affichage littéral
+- ✓ deux onglets, conflit sans double comptage, reprise au clavier puis suppression du profil
+
+### [sheets.spec.js](../../v2/tests/browser/sheets.spec.js) · 5
+
+- ✓ sélection multiple, aperçu, variantes A4, PDF local et signalement hors ligne
+- ✓ 100 questions sans coupure, impression A4 en noir et blanc et corrigé séparé
+- ✓ petit écran, validation, clavier, accessibilité et fiche de français
+- ✓ mémoire isolée, épuisement honnête, exploration et suppression
+- ✓ deux onglets ne comptent pas deux fois une nouveauté
+
+### [shell.spec.js](../../v2/tests/browser/shell.spec.js) · 5
+
+- ✓ installation, ressources locales, CSP, démarrage hors ligne
+- ✓ stockage refusé, aucun détail sensible dans la page
+- ✓ mise à jour corrompue, attente multi-onglets, préservation des données et caches tiers
+- ✓ critères Chromium dans un profil temporaire non privé
+- ✓ refuse une autre origine sans ouvrir de base ni installer de worker
+
+### [storage.spec.js](../../v2/tests/browser/storage.spec.js) · 1
+
+- ✓ IndexedDB natif, concurrence entre onglets et séparation de profils
+
+### [workshop.spec.js](../../v2/tests/browser/workshop.spec.js) · 9
+
+- ✓ learning › sept activités CP, interruptions hors ligne, indices et bilan
+- ✓ learning › fractions, rectangle, français et géométrie au collège
+- ✓ practice › sept activités CP, interruptions hors ligne, indices et bilan
+- ✓ practice › fractions, rectangle, français et géométrie au collège
+- ✓ assessment › sept activités CP, interruptions hors ligne, indices et bilan
+- ✓ assessment › fractions, rectangle, français et géométrie au collège
+- ✓ cadran au pointeur, sélection des minutes et reprise invitée au clavier
+- ✓ reprise du classement saisi, séparateurs alternatifs et conservation des étiquettes
+- ✓ guidage concurrent, abandon périmé, récupération et aucune correction en cours de série

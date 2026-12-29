@@ -1,0 +1,217 @@
+@font-face {
+  font-family: OpenDyslexic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/opendyslexic/files/opendyslexic-latin-400-normal.woff2");
+}
+@font-face {
+  font-family: OpenDyslexic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("@fontsource/opendyslexic/files/opendyslexic-latin-700-normal.woff2");
+}
+
+#display-options { margin: 0; padding: 9px 12px; }
+#display-options svg { display: inline-block; vertical-align: middle; margin-right: 4px; }
+header:has(#display-options:not([hidden])) { flex-wrap: wrap; }
+header:has(#display-options:not([hidden])) > div { min-width: 0; flex: 1 1 160px; }
+#accessibility { width: min(560px, 100% - 20px); max-width: 100%; overscroll-behavior: contain; scroll-padding: 12px; }
+#accessibility h2 { color: #1e3a8a; }
+.display-heading { display: flex; gap: 10px; align-items: start; justify-content: space-between; }
+#display-dismiss {
+  flex: none; width: 44px; height: 44px; font: 700 26px/1 Nunito,sans-serif;
+  border: 1px solid var(--edge,#64748b); border-radius: 50%;
+}
+#accessibility label { min-width: 0; margin: 0; }
+.display-grid {
+  display: grid; gap: 12px; margin-block: 16px;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr));
+}
+#accessibility > label {
+  display: flex; align-items: center; cursor: pointer; gap: 12px;
+  min-height: 48px; border-top: 1px solid #cbd5e1;
+}
+#accessibility input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: #1e40af; }
+#accessibility label + p { margin: 0 0 10px 36px; font-size: .93rem; }
+#display-close { color: white; background: #1d4ed8; }
+#display-reset { font-weight: 800; min-height: 44px; text-decoration: underline; margin: 8px 0 0; }
+#pages svg.dyslexic, .task-pages svg.dyslexic { font-family: OpenDyslexic, Feuille, sans-serif; }
+
+@media screen {
+  /* Les pastels ont des équivalents foncés. Les schémas et les encres A4
+     conservent un support clair, de même que les couleurs à manipuler. */
+  :root[data-theme=soft] {
+    --page: #f2eddf; --surface: #fffaf0; --ink: #34332c; --accent: #195644;
+    --sky: #dce9e5; --mint: #dcebd6; --sand: #f8e6c2; --lilac: #eae3ec; --rose: #f6e0db;
+    --edge: #56635b; --solid: #225c50; --focus: #124b42;
+  }
+  :root[data-theme=dark] {
+    color-scheme: dark;
+    --page: #101929; --surface: #1c293e; --ink: #f2f6ff; --accent: #c1ddff;
+    --sky: #233e60; --mint: #16433f; --sand: #4c3720; --lilac: #383259; --rose: #502e42;
+    --edge: #a7bdd9; --solid: #204fb4; --focus: #ffda78;
+  }
+  :root[data-contrast]:not([data-theme=dark]) {
+    --ink: #000; --accent: #002257; --edge: #000; --solid: #002257;
+    --page: #fff; --surface: #fff; --sky: #e4eeff; --mint: #e1f9ef;
+    --sand: #fff5ce; --lilac: #f0ecff; --rose: #ffecf6;
+  }
+  :root[data-contrast][data-theme=dark] {
+    --page: #000; --surface: #080d16; --ink: #fff; --accent: #fff3a7; --edge: #fff;
+  }
+  :root:is([data-theme],[data-contrast]) {
+    --blue: var(--accent);
+    & body, & :where(.task-editor,#planner .task-card,.observation,.session-correction,dialog code,#source-detail,#about footer) {
+      background-color: var(--page) !important;
+    }
+    & body, & body :where(:not(svg,svg *)) { color: var(--ink) !important; }
+    & :where(nav,.panel,dialog,.latest,.task-card,.lesson-link,.medal-card,.speech-panel,
+      .lesson-strip > span,.column-sum,.tile,.tick,.missing input,textarea,select,input:not([type=checkbox],[type=radio]),
+      #games .game-grid input,#games fieldset label,#games .search .game-grid > *,#session-stage .marble[aria-pressed=true]) {
+      background-color: var(--surface) !important;
+    }
+    & :where(.welcome,.welcome > span,.choice,.cards a,.cancel,.listen,.session-score,
+      #pending,.totals > div,.idea,.model,.game-choice,.game-live:not(:empty),.game-clue,.memory-card,.given,
+      .medal-kind,.task-welcome,.task-heading span,.about-intro,.victory,.estimate,.change,
+      #feedback:not(:empty),#stats,.workshop,.guide:has(input),.lesson-link:hover,.lesson-link:focus-visible,
+      .missing,.task-topics label,#interactive fieldset label,#topics .check,#games fieldset) {
+      background-color: var(--sky) !important;
+    }
+    & :where(.cards a:nth-child(2),.discover,.reward-note,.memo,.choice:nth-child(even),.game-result,
+      .consolidated,.encourage,.game-choice:nth-child(2),.game-choice:nth-child(7),.done .task-heading span,
+      .right,#chosen-idea:not(:empty),.totals > div:nth-child(3),#games .game-board .found) { background-color: var(--mint) !important; }
+    & :where(.cards a:nth-child(3),.cards a:nth-child(5),.review,.game-choice:nth-child(3),.game-choice:nth-child(5),#games-link,
+      .caution,.support,.clues:not(:empty),.tile.landing,.wrong,#review-intro,.lesson-strip > span:last-child,.speaking,
+      #games .letter[aria-pressed=true],.memory-card[aria-pressed=true]:not(.found)) { background-color: var(--sand) !important; }
+    & :where(.cards a:nth-child(4),.tag,.learning,.session-note,.game-choice:nth-child(4),.game-choice:nth-child(8),
+      .word-list span,.totals > div:first-child,#daily,.paused .task-heading span,.active .task-heading span) { background-color: var(--lilac) !important; }
+    & :where(.cards a:nth-child(6),.danger,.game-choice:nth-child(6),.book-heading,[role=alert]:not(:empty)) { background-color: var(--rose) !important; }
+    & body :where(h2,h3,summary,.cancel,.listen,.back-home,.secondary,#about a,nav [aria-current],.reward-note a) { color: var(--accent) !important; }
+    & body :is(.action,.back,#display-close,.speech-actions .listen:first-child,.tile[aria-pressed=true],.tick[aria-pressed=true]) {
+      background: var(--solid) !important; color: white !important; box-shadow: inset 0 0 0 1px var(--edge);
+    }
+    & body :where(input,select,textarea,.secondary,.tick,.tile,.square,.letter,.pixel,.memory-card,.sum,.marble),
+    & .tick::before, & .track::before, & .lesson-link::after { border-color: var(--edge) !important; }
+    & body :where(.choice[aria-pressed=true],.game-grid [aria-pressed=true],.memory-card[aria-pressed=true],label:has(input:checked):not(#animals label),#animals :checked + img) {
+      box-shadow: inset 0 0 0 2px var(--accent) !important;
+    }
+    & body :is(.angle,[class*="swatch-"]), & body :is(.angle,[class*="swatch-"]) * { color: #14243c !important; }
+
+    & .angle, & .diagram { background-color: white; border-radius: 5px; }
+    & .beads { background-color: #f4f8ff !important; }
+    & li::marker { color: var(--accent) !important; }
+    & .speaking { outline-color: var(--accent); }
+    & .session-progress progress::-webkit-progress-bar { background: var(--sky); }
+  }
+  :root[data-theme=dark] .listen img { filter: brightness(0) invert(1); }
+  :root[data-contrast] :is(button,a,.panel,input,select,textarea,summary) {
+    box-shadow: inset 0 0 0 2px var(--edge);
+  }
+  :root[data-size="125"] { font-size: 125%; }
+  :root[data-size="150"] { font-size: 150%; }
+  :root[data-size="175"] { font-size: 175%; }
+  :root[data-size="200"] { font-size: 200%; }
+  :root[data-letters=wide] { --tracking: .06em; }
+  :root[data-letters=extra] { --tracking: .12em; }
+  :root[data-lines=wide] { --leading: 1.75; }
+  :root[data-lines=extra] { --leading: 2; }
+  :root[data-dyslexic] body, :root[data-dyslexic] body :not(svg,svg *) {
+    font-family: OpenDyslexic, Nunito, sans-serif !important;
+    line-height: var(--leading,1.85) !important;
+  }
+  :root[data-letters] body :not(svg,svg *) { letter-spacing: var(--tracking) !important; }
+  :root[data-letters] svg { letter-spacing: normal !important; }
+  :root[data-lines] body :not(svg,svg *) { line-height: var(--leading) !important; }
+  :root:is([data-size],[data-dyslexic],[data-letters],[data-lines]) {
+    & :is(header,.latest,.welcome,.cards a,.medal-card > div,.reward-guide > div,.reward-note,.about-intro,.book-heading,.missing,.game-choice) { flex-wrap: wrap; }
+    & header > div { min-width: 0; flex: 1 1 60%; }
+    & nav { position: static; }
+    & nav a { padding: 10px 4px; }
+    & :is(.cards,.field-grid,.game-settings,.game-list,.memory-grid,.mode-grid,#session-topics,.matches label,
+      #daily div,.filters,.totals,.mode-line,#topics,.task-topics,.chapter,.ideas,.medal-grid,nav .frame) {
+      grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)) !important;
+    }
+    & :is(.mode-line,.matches label) { grid-template-columns: minmax(0,1fr) !important; }
+    & :is(.welcome > span,#children .row > span) { max-width: 100%; flex-shrink: 1; }
+    & :is(.action,.danger,.cancel) { max-width: 100%; margin-right: 0; }
+    & :is(.game-settings, .display-grid, .field-grid) label { min-width: 0; }
+    & body:has(#lessons:not([hidden])) { height: auto; }
+    & main:has(#lessons:not([hidden])) { overflow: visible; }
+    & #session-stage .column-board .carry input { font-size: 1em; }
+    & #session-stage .track, & #session-stage .ends { min-width: max(220px,9em); }
+    & #session-stage .tick, & #session-stage .ends > span { min-width: max(44px,1.8rem); }
+    & #session-stage .column-board :is(input,span) { width: max(44px,1.45em); }
+    & #session-stage .column-board .carry { padding-right: calc(max(44px,1.45em) + 2px); }
+    & #session-stage .marble { width: max(44px,3em); height: max(44px,3em); }
+    & #session-stage .marble[aria-pressed=true]::before { font-size: 1em; }
+    & #games .game-grid { --cell: max(44px, 2.5em); }
+    & #games .game-grid .square:has(small) > :not(small) { padding-top: 1em; }
+    & .lesson-strip.graduations { justify-content: start; overflow-x: auto; }
+    & .lesson-strip.graduations span { flex: 1 0 3em; }
+    & .angle { font-size: 16px; }
+    & .angle span { font-size: 1em; }
+  }
+  /* Ne jamais masquer une cible tactile derrière la barre basse. Les leçons
+     ont déjà leur propre zone de défilement et l’accueil reste inchangé. */
+  body:has(#home[hidden]) > nav { position: static; }
+  :root[data-quiet] {
+    & :is(header > img,header p,.family h2 img,.reward-note svg,.latest img,.welcome img,
+      #session-stage progress,.cards img) { display: none; }
+    & nav { position: static; }
+    & :is(.panel,.cards a,.latest) { box-shadow: none; }
+    & :is(.lesson-card,.session-prompt) { max-width: 52ch; margin-inline: auto; }
+  }
+  :root:is([data-still],[data-quiet]) * { transition: none !important; animation: none !important; }
+  :root:is([data-still],[data-quiet]) :is(.cards a,.latest) { transform: none; }
+  :root :focus-visible, :root #animals :focus-visible + img {
+    outline: 3px solid var(--focus,#1e40af) !important; outline-offset: 2px;
+    scroll-margin-block: 12px;
+  }
+  :root :is(nav,.game-grid) :focus-visible { outline-offset: -4px; }
+  :root #games .game-grid [class*="swatch-"]:focus-visible { outline-color: #14243c !important; }
+  :root :is(.action,.back,#display-close,.speech-actions .listen:first-child,.tile[aria-pressed=true],.tick[aria-pressed=true]):focus-visible { outline: 3px solid white !important; outline-offset: -5px; }
+  :is(select,textarea,input,fieldset,button,legend) { min-width: 0; max-width: 100%; }
+  select { min-height: 44px; text-overflow: ellipsis; }
+  #games .game-grid {
+    grid-template-columns: repeat(var(--columns),minmax(var(--cell,24px),1fr));
+    overflow: auto; scroll-padding: 3px;
+  }
+  #session-stage .workshop { overflow-x: auto; }
+  #session-stage .track, #session-stage .ends { min-width: 220px; }
+  #session-stage .column-board input { min-height: 44px; }
+  @media (max-width: 600px) {
+    header #display-options:not([hidden]) { margin-left: auto; }
+    body:has(#home[hidden]):has(#parents[hidden]):has(#profiles[hidden]) header {
+      & > img, & #display-options span:last-child { display: none; }
+      & #display-options { min-width: 46px; margin: 0; padding-inline: 6px; }
+      & #display-options svg { margin: 0; }
+    }
+    :root:is([data-size="175"],[data-size="200"]) {
+      & header > img { display: none; }
+      & header.frame > div { flex-basis: 100%; }
+      & header.frame h1, & #accessibility h2 { font-size: 1.05rem; }
+      & .display-heading { flex-wrap: wrap-reverse; }
+      & #display-dismiss { margin-left: auto; }
+      & #accessibility { padding-inline: 10px; }
+      & #accessibility label + p { margin-left: 0; }
+      & .frame { width: calc(100% - 20px); }
+    }
+    :root:is([data-size],[data-dyslexic],[data-letters],[data-lines]) {
+      & :is(#children .row,.game-settings, .display-grid) { grid-template-columns: minmax(0,1fr) !important; }
+      & #children .row > span { grid-area: auto; margin: 0; }
+      & #animals { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      & :is(.panel,.session-correction,.workshop) { padding-inline: 10px !important; }
+      & select { padding-inline: 4px; }
+    }
+  }
+}
+@media print {
+  #display-options, #accessibility { display: none !important; }
+  :root[data-dyslexic] :is(#library article,#progress,#game-print) :not(svg,svg *) {
+    font-family: OpenDyslexic, sans-serif !important;
+  }
+  :root[data-paper] :is(#library article,#progress) :is(p,li) {
+    font-size: 16pt; line-height: 1.9; letter-spacing: .04em;
+  }
+  :root[data-contrast] :is(#library article,#progress,#game-print) :not(svg,svg *) { color: black !important; }
+}

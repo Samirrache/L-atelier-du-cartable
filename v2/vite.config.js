@@ -1,7 +1,9 @@
+import { originDefinition } from './pwa/origin.js'
 import { defineConfig } from 'vite'
 import tailwind from '@tailwindcss/vite'
 
 export default defineConfig({
+  define: originDefinition(),
   plugins: [tailwind()],
   server: { host: '127.0.0.1', port: 5174, strictPort: true },
   preview: {
