@@ -40,6 +40,11 @@ test('sources hors ligne depuis Parents, consultation volontaire au clavier et p
     await expect(link).toHaveAttribute('rel','noopener noreferrer')
     await expect(link).toHaveAttribute('href',/^https:\/\/(eduscol|www)\.education\.gouv\.fr\//)
   }
+  const privacy=about.locator('xpath=following-sibling::details[1]')
+  await privacy.locator('summary').press('Enter')
+  await expect(privacy).toContainText('la boîte dédiée à Lumélan est hébergée par Gmail')
+  await expect(privacy).toContainText('au maximum 12 mois après leur clôture')
+  await expect(privacy).toContainText('lumelan.contact@gmail.com')
   await page.setViewportSize({width:360,height:800})
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
   const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
