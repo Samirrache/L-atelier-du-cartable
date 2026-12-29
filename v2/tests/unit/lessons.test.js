@@ -10,9 +10,9 @@ const all=grades.flatMap(library)
 const at=(grade,id)=>lessonFor(library(grade).find(t=>t.id===id))
 
 test('Rattachements versionnés avec ancrage local, sans attribution aux pistes non vérifiées',()=>{
-  expect(grades.map(g=>library(g).length)).toEqual([69,81,81,45,45,45,14,19,19])
+  expect(grades.map(g=>library(g).length)).toEqual([69,81,81,45,45,45,19,24,24])
   expect(all).toEqual(grades.flatMap(interactiveCatalogue).filter(t=>t.status==='disponible' && t.subject!=='culture'))
-  expect(new Set(all.map(t=>t.id)).size).toBe(137)
+  expect(new Set(all.map(t=>t.id)).size).toBe(142)
   for(const topic of all) {
     const {grade,subject,document,pages,review}=topic
     expect(documents[document]).toBeTruthy()
