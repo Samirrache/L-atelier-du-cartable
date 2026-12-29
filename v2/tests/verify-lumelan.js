@@ -7,8 +7,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { create } from './browser/family.js'
 
+// Option --lumelan pour vérifier une mise à jour depuis un build Lumélan.
 // Option --rc1 avec le dist de d2ddacf pour tester aussi le retour arrière.
 const rc=process.argv.includes('--rc1')
+const lumelan=rc || process.argv.includes('--lumelan')
 const old=process.argv[2]
 if (!old) throw new Error('Indiquer le dossier dist de la version précédente')
 const dir=mkdtempSync(join(tmpdir(),'lumelan-'))
@@ -54,7 +56,7 @@ const resume=async()=>{
 try {
   await go('parents')
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
-  await expect(page.locator('h1')).toHaveText(rc?'Lumélan':'L’Atelier du Cartable')
+  await expect(page.locator('h1')).toHaveText(lumelan?'Lumélan':'L’Atelier du Cartable')
   await create(page,'Brume','3e')
   await create(page,'Lune','CP','Panda')
   await click('#display-options')
@@ -85,7 +87,7 @@ try {
   await page.fill('#session-stage [name=answer]','17')
   await expect(page.locator('#session-stage .pause-note')).toContainText('enregistré sur cet appareil')
   const legacy=await backup()
-  expect(legacy.suggestedFilename()).toMatch(rc?/^Lumelan-V2-v1-/:/^Cartable-V2-v1-/)
+  expect(legacy.suggestedFilename()).toMatch(lumelan?/^Lumelan-V2-v1-/:/^Cartable-V2-v1-/)
   const before=await snapshot()
   console.log(before.family.children.length,'profils,',awards.length,'récompenses,',before.rows.map(r=>r.key.split('-')[0]))
   async function switchTo(build) {

@@ -16,7 +16,7 @@ function contact() {
       'Précisez la rubrique concernée.',
       'Écrivez quelques mots à l’équipe.',
     ][reason.selectedIndex]
-    result.value=[reason.value,version.checked?'Lumélan V2 · Lot 12 · RC1':'',message.value.trim()].filter(Boolean).join('\n\n')
+    result.value=[reason.value,version.checked?'Lumélan V2 · Prépublication':'',message.value.trim()].filter(Boolean).join('\n\n')
     status.textContent=''
   }
   reason.onchange=version.onchange=message.oninput=prepare

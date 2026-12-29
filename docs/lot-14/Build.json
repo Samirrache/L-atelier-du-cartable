@@ -1,0 +1,51 @@
+{
+  "entries": 71646,
+  "banks": 1488,
+  "digest": "14069892a45f71e6bde530d9ea5504770a997dd4e06bb76b4582b5719ae807db",
+  "files": 68,
+  "precache": 67,
+  "bytes": 4211746,
+  "workerBytes": 41986,
+  "largest": [
+    [
+      "/assets/pdf-B8Z3BXbW.js",
+      1131794,
+      502874
+    ],
+    [
+      "/assets/index-BP4iRvY6.js",
+      998421,
+      347770
+    ],
+    [
+      "/guide-parents.pdf",
+      749248,
+      671363
+    ],
+    [
+      "/guide/copie.png",
+      120932,
+      117166
+    ],
+    [
+      "/guide/accueil.png",
+      114149,
+      112212
+    ],
+    [
+      "/guide/contact.png",
+      101255,
+      95977
+    ],
+    [
+      "/guide/restauration.png",
+      88756,
+      86048
+    ],
+    [
+      "/guide/lecture.png",
+      78994,
+      74729
+    ]
+  ]
+}

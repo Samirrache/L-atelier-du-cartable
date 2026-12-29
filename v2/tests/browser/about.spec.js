@@ -23,8 +23,8 @@ test('sources hors ligne depuis Parents, consultation volontaire au clavier et p
   await expect(about).toHaveJSProperty('open',true)
   await expect(about.locator('footer')).toBeVisible()
   for (const text of ['Créé par Samir RACHEDI','2026-2027','14 décembre 2026','Version 2',
-    '109 notions de mathématiques, 43 de français et 2 thèmes de culture générale',
-    'non affiliée au ministère de l’Éducation nationale','restent à vérifier',
+    'Mentions','La 4e et la 3e suivent encore celui de 2020','109 notions de mathématiques, 43 de français et 2 thèmes de culture générale',
+    'non affiliée au ministère de l’Éducation nationale','La relecture enseignante',
     'Il ne remplace en aucun cas l’enseignement scolaire','la pratique de l’écriture manuscrite sur papier.',
     'Parce que chaque enfant mérite d’apprendre à son rythme.', 'Une application gratuite, sans publicité et sans abonnement.']) {
     await expect(about).toContainText(text)

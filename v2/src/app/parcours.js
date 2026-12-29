@@ -40,7 +40,8 @@ export function parcours(learn,exercise,sheet) {
         const group=topics.filter(t=>t.chapter===chapter)
         if(!group.length) continue
         const panel=node('details',null,'panel')
-        panel.append(node('summary',name+' · '+group.length+' activités'))
+        const unit=group.length===1?'activité':'activités'
+        panel.append(node('summary',name+' · '+group.length+' '+unit))
         for(const topic of group) {
           const row=node('section',null,'path-topic')
           const actions=node('div',null,'path-actions')
