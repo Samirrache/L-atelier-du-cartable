@@ -121,7 +121,7 @@ test('bibliothèque et illustrations accessibles, leçon seule sur une page A4',
   await action(page,'Toutes mes leçons').click()
   await page.setViewportSize({width:1440,height:900})
   await select(page,'3e')
-  await page.getByRole('button',{name:/Pythagore/}).click()
+  await page.getByRole('button',{name:'Théorème de Pythagore · dessin',exact:true}).click()
   await check(page,'geometrie')
   await page.evaluate(()=>{window.print=()=>{window.called=true}})
   await action(page,'Imprimer en A4').click()
