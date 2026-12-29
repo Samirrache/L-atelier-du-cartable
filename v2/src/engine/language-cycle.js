@@ -1,3 +1,5 @@
+import { languageTopic4 } from '../content/language4.js'
+import { languageBank4 } from './language4.js'
 import { languageClasses,languageModels,languageTopic } from '../content/language-cycle.js'
 import { conjugate,persons,times,verbs } from '../content/verb-paradigms.js'
 import { syntax } from '../content/language-syntax.js'
@@ -89,6 +91,7 @@ function participleTasks(grade,level){
 }
 
 export function languageBank(id,grade,level){
+  if(languageTopic4(id)) return languageBank4(id,grade,level)
   const gradeKey='mns'[languageClasses.indexOf(grade)]
   return languageModels(languageTopic(id),grade).flatMap(([model])=>{
     if(model==='paradigm') return paradigms(grade,level)

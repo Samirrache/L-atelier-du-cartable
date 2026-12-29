@@ -1,6 +1,7 @@
 import { spaceWorkshops4 } from '../content/space-workshops4.js'
 import { numberWorkshops3,numberWorkshops4 } from '../content/number-workshops.js'
 import { readingWorkshops } from '../content/reading-workshops.js'
+import { languageWorkshops4 } from '../content/language-workshops4.js'
 import { languageWorkshops } from '../content/language-workshops.js'
 import { literacyWorkshops } from '../content/literacy-workshops.js'
 import { workshopArticle,workshopMenu } from './literacy-workshops.js'
@@ -86,7 +87,7 @@ function article(topic) {
   const source=node('details',null,'lesson-source')
   source.append(node('summary','Repères pour les adultes'),
     node('p',documents[topic.document]+' · p. '+topic.pages.join(', ')+' · '+topic.year),
-    node('p',(['4e','3e'].includes(topic.grade)&&!topic.numberIds4 && !topic.measureIds4 && !topic.dataIds4?'Repère de cycle ou révision. Attribution annuelle à confirmer. ':'')+
+    node('p',(['4e','3e'].includes(topic.grade)&&!topic.numberIds4 && !topic.measureIds4 && !topic.dataIds4 && !topic.languageIds4?'Repère de cycle ou révision. Attribution annuelle à confirmer. ':'')+
       'Leçon v'+version+' · '+topic.review+'.'))
   card.append(node('p',topic.grade+' · '+subjects[topic.subject]+' · '+chapters[topic.chapter],'context'),
     title,node('p',rule),model,method,node('h4','Le piège à éviter'),node('p',caution),memo,source)
@@ -177,7 +178,7 @@ function browse(root,initial,practice,selected) {
   function render() {
     list.replaceChildren()
     const available=library(grade.value).filter(t=>t.subject===subject.value)
-    if (subject.value==='francais') workshopMenu(list,grade.value,showWorkshop,[...literacyWorkshops(grade.value),...languageWorkshops(grade.value),...readingWorkshops(grade.value)])
+    if (subject.value==='francais') workshopMenu(list,grade.value,showWorkshop,[...literacyWorkshops(grade.value),...languageWorkshops(grade.value),...languageWorkshops4(grade.value),...readingWorkshops(grade.value)])
     if (subject.value==='maths') workshopMenu(list,grade.value,showWorkshop,[...spaceWorkshops3(grade.value),...spaceWorkshops4(grade.value),...dataWorkshops(grade.value),...dataWorkshops4(grade.value),...numberWorkshops3(grade.value),...numberWorkshops4(grade.value)])
     for (const [key,label] of Object.entries(chapters)) {
       const topics=available.filter(t=>t.chapter===key)

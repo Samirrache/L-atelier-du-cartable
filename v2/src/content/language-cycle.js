@@ -1,3 +1,5 @@
+import { languageTopic4,languageNote4 } from './language4.js'
+
 export const languageClasses=['CM1','CM2','6e']
 
 // Références de l’annexe F3 dans l’ordre CM1, CM2, 6e.
@@ -83,7 +85,7 @@ export const languageTopics=[
 ]
 
 const topics=new Map(languageTopics.map(topic=>[topic.id,topic]))
-export const languageTopic=id=>topics.get(id)
+export const languageTopic=id=>topics.get(id) ?? languageTopic4(id)
 
 export function languageModels(topic,grade){
   const pos=languageClasses.indexOf(grade)
@@ -91,6 +93,7 @@ export function languageModels(topic,grade){
 }
 
 export function languageNote(id,grade){
+  if(languageTopic4(id)) return languageNote4(id,grade)
   const topic=languageTopic(id)
   if(!topic || !languageClasses.includes(grade)) return undefined
   const refs=languageModels(topic,grade).flatMap(([,refs])=>refs.map(ref=>ref.replace('*','')))
@@ -127,5 +130,5 @@ const cautions={
 export function languageLesson(id,grade){
   const [rule,example,diagram,first,next,summary]=languageTopic(id).guide
   const [classExample,classDiagram]=lessonExamples[id]?.[grade]??[example,diagram]
-  return {rule,example:classExample,diagram:classDiagram,steps:[first,next],summary,caution:cautions[id]}
+  return {rule,example:classExample,diagram:classDiagram,steps:[first,next],summary,caution:cautions[id] ?? "Vérifie le contexte avant d’appliquer la règle."}
 }

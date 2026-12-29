@@ -34,7 +34,7 @@ export function lessonFor(topic) {
   if (spaceTopic3(topic.id)?.classes.includes(topic.grade)) return {version:1,topic,...spaceLesson3(topic.id)}
   if (dataTopic(topic.id)?.classes.includes(topic.grade)) return {version:1,topic,...dataLesson(topic.id)}
   if (topic.readingIds) return {version:1,topic,...readingLesson(topic.id)}
-  if (topic.languageIds) return {version:1,topic,...languageLesson(topic.id,topic.grade)}
+  if (topic.languageIds || topic.languageIds4) return {version:1,topic,...languageLesson(topic.id,topic.grade)}
   if (index<0 || !Object.hasOwn(cards,topic.id)) return null
   return {version:1,topic,...cards[topic.id](index)}
 }

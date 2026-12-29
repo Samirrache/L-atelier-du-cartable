@@ -99,6 +99,14 @@ for lot,path,count in first:
     registry.extend((lot,row["ID ligne"],row["Objectif"],row["Limite ou observation"],path) for row in previous)
 registry.extend(("13D.3",code,base[code]["Objectif ou connaissance"],
                  "La formulation reste hors couverture annuelle autonome.", "lot-13d3/Objectifs-13D3.csv") for code in suspensions)
+assert len(registry)==43
+language_matrix="lot-13d4/Objectifs-13D4.csv"
+if (DOCS/language_matrix).exists():
+    language=[row for row in read(DOCS/language_matrix) if row["Couverture"]=="Suspendu"]
+    assert len(language)==45
+    registry.extend(("13D.4",row["ID ligne"],row["Objectif"],row["Limite ou observation"],language_matrix)
+                    for row in language)
+
 assert len({code for _,code,_,_,_ in registry})==len(registry)
 rows=[]
 for lot,code,objective,observation,path in registry:

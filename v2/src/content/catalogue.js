@@ -1,4 +1,5 @@
 import { dataTopics4 } from './data4.js'
+import { languageGrades4,languageTopics4 } from './language4.js'
 import { spaceTopics4 } from './space4.js'
 import { topics4 } from './numbers4.js'
 import { readingTopics,readingTopic,readingClasses } from './reading-cycle.js'
@@ -84,6 +85,7 @@ const definitions = [
   ...spaceTopics4.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...spaceTopics3.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...languageTopics.map(t=>[t.id,t.label,languageClasses,t.chapter,'francais']),
+  ...languageTopics4.map(t=>[t.id,t.label,languageGrades4,t.chapter,'francais']),
   ...[...dataTopics,...dataTopics4].map(t=>[t.id,t.label,t.classes,t.chapter]),
   ['audio', 'Compréhension orale', grades, 'oral', 'francais', 'à développer'],
 ]
