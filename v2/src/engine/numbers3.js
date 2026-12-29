@@ -1,3 +1,5 @@
+import { numberTopic4 } from '../content/numbers4.js'
+import { questions4 } from './numbers4.js'
 import { modelRefs, numberTopic } from '../content/numbers3.js'
 import { number } from './pronunciation.js'
 
@@ -593,6 +595,7 @@ function lineTask(start, step, i, display, kind, base=1) {
 }
 
 export function numbers3(id, grade, level) {
+  if (numberTopic4(id)?.classes.includes(grade)) return questions4(id,grade,level)
   const topic=numberTopic(id)
   if (!topic?.classes.includes(grade)) throw new RangeError('Notion indisponible pour cette classe')
   const seen=new Set(), result=[]

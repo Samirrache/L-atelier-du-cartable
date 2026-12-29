@@ -21,7 +21,7 @@ for (const grade of grades) {
   const paper = new Set(catalogue(grade).filter(topic => topic.status === 'disponible').map(topic => topic.id))
   const lessons = new Set(library(grade).map(topic => topic.id))
   const homework = new Set(available(grade).map(topic => topic.id))
-  const topics = interactiveCatalogue(grade)
+  const topics = interactiveCatalogue(grade).filter(topic=>!topic.numberIds4)
   assert.equal(new Set(topics.map(topic => topic.id)).size, topics.length, grade)
   for (const topic of topics) {
     const active = topic.status === 'disponible'

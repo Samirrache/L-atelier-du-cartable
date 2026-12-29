@@ -1,3 +1,5 @@
+import { numberTopic4,note4 } from './numbers4.js'
+
 // Les identifiants courts sont les suffixes des lignes M3 de 13A.
 // Un astérisque indique que le modèle ne vérifie qu’une partie de l’objectif.
 // La couverture se déduit des modèles réellement disponibles par classe.
@@ -143,13 +145,14 @@ export const topics3 = groups.map(([id, label, chapter, skill, guide, models]) =
   classes: numberClasses.filter((_, index) => Object.values(models).some(refs => refs[index])),
 }))
 const byId = new Map(topics3.map(t => [t.id, t]))
-export const numberTopic = id => byId.get(id)
+export const numberTopic = id => byId.get(id) ?? numberTopic4(id)
 export function modelRefs(topic, grade) {
   const index = numberClasses.indexOf(grade)
   return Object.entries(topic.models).flatMap(([model, byGrade]) => byGrade[index]
     ? [[model, byGrade[index].split(' ')]] : [])
 }
 export function note3(id, grade) {
+  if (numberTopic4(id)) return note4(id,grade)
   const topic = numberTopic(id)
   if (!topic?.classes.includes(grade)) return undefined
   const numberIds = [...new Set(modelRefs(topic, grade).flatMap(([, refs]) => refs.map(ref => 'M3-' + ref.replace('*', ''))))]
@@ -162,6 +165,11 @@ export function note3(id, grade) {
 }
 export function lesson3(id, grade) {
   const [rule, example, diagram, first, second, third] = numberTopic(id).guide
+  if (id==='puissancescycle4' && grade==='5e') {
+    return {rule, example, diagram, steps:['Repère la base et l’exposant.',
+      'Un carré multiplie deux facteurs égaux. Un cube en multiplie trois.'],
+      caution:'Calcule d’abord la puissance, puis ajoute ou soustrais.',summary:third}
+  }
   if (id === 'entierscycle3' && grade === 'CM1') {
     return { rule, example, diagram, steps: [first, second],
       caution: 'En début de CM1, entraîne-toi d’abord jusqu’à quatre chiffres.', summary: third }

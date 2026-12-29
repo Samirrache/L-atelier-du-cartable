@@ -1,3 +1,4 @@
+import { hints4 } from './numbers4.js'
 import { readingTopic } from './reading-cycle.js'
 import { languageTopic } from './language-cycle.js'
 import { literacyTopic } from './literacy.js'
@@ -63,6 +64,8 @@ export function hintsFor(view) {
   if (topic) return [topic.first,topic.next,topic.last ?? topic.caution]
   const reading=readingTopic(notion)
   if (reading) return reading.guide.slice(3,6)
+  const collegeHints=hints4(notion,view.grade??view.question.grade)
+  if (collegeHints) return collegeHints
   const numbers = numberTopic(notion) ?? spaceTopic3(notion) ?? dataTopic(notion) ?? languageTopic(notion)
   if (numbers) return numbers.guide.slice(3)
   if (cycleTopic(notion)) {

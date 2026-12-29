@@ -126,6 +126,28 @@ function ratioParts(text) {
 function sameFraction(left, right) {
   return !!left && !!right && left[0] * right[1] === right[0] * left[1]
 }
+// Les formats de 13D.1 conservent les correcteurs historiques.
+function signedRatio(text) {
+  const fraction=text.match(/^([+-]? *\d+) *\/ *([+-]? *\d+)$/)
+  if (fraction) {
+    const n=BigInt(fraction[1].replaceAll(' ',''))
+    const d=BigInt(fraction[2].replaceAll(' ',''))
+    return d===0n?null:d<0n?[-n,-d]:[n,d]
+  }
+  const match=text.match(/^([+-]?) *(.+)$/)
+  if (!match || /^[+-]/.test(match[2]) || match[2].includes('+')) return null
+  const parts=ratioParts(match[2])
+  return parts && [match[1]==='-'?-parts[0]:parts[0],parts[1]]
+}
+
+function solutionSet(text,expected) {
+  if (expected==='aucune') return ['aucune','aucune solution','∅'].includes(text)
+  const values=expected.split(' ; ')
+  const parts=text.split(/ *; */).map(value=>value.replace(/^x *= */, ''))
+  if (parts.length!==values.length) return false
+  return values.every(value=>parts.filter(part=>sameFraction(signedRatio(part),signedRatio(value))).length===1)
+}
+
 function numberAnswer({format, unit}, text, expected, notion) {
   switch (format) {
     case 'number': return unit ? quantity(text, expected + ' ' + unit, notion)
@@ -133,6 +155,8 @@ function numberAnswer({format, unit}, text, expected, notion) {
     case 'text': return text === expected
     case 'words': return text.replace(/[\s\-‐‑]+/gu,' ') === expected.replace(/[\s\-‐‑]+/gu,' ')
     case 'fraction': return sameFraction(fractionParts(text),fractionParts(expected))
+    case 'signed-ratio': return sameFraction(signedRatio(text),signedRatio(expected))
+    case 'solution-set': return solutionSet(text,expected)
     case 'ratio': return sameFraction(ratioParts(text),ratioParts(expected))
     case 'denominator': {
       const left = fractionParts(text), right = fractionParts(expected)

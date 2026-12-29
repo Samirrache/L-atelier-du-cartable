@@ -1,3 +1,4 @@
+import { topics4 } from './numbers4.js'
 import { readingTopics,readingTopic,readingClasses } from './reading-cycle.js'
 import { languageTopics,languageTopic,languageClasses } from './language-cycle.js'
 import { literacyTopics,literacyTopic } from './literacy.js'
@@ -76,6 +77,7 @@ const definitions = [
   ...frenchTopics.map(t=>[t.id,t.label,t.classes,t.chapter,"francais"]),
   ...spaceTopics.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...topics2.map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ...topics4.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...topics3.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...spaceTopics3.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...languageTopics.map(t=>[t.id,t.label,languageClasses,t.chapter,'francais']),
@@ -92,7 +94,7 @@ export function catalogue(grade) {
       if (pilot) status='disponible'
       return {
         ...(id==='trajet' && {activity:true}),
-        id, label:grade==='CP' && id==='colonne'?'Addition en colonnes · fin de CP':grade==='6e' && id==='priorites' ? 'Calculs avec parenthèses' : label,
+        id, label:id==='puissancescycle4' && grade==='5e'?'Carrés et cubes':grade==='CP' && id==='colonne'?'Addition en colonnes · fin de CP':grade==='6e' && id==='priorites' ? 'Calculs avec parenthèses' : label,
         chapter, subject, grade, status, version:pilot ? (id==='trajet'?2:1) : ['complement','developper'].includes(id)?4:version, year,
         ...alignment(grade,subject,chapter,id,status),
         origin: (pilot || id === 'arrondi') ? 'V2' : 'V1 adaptée',
