@@ -1,4 +1,5 @@
-import { originDefinition } from './origin.js'
+import { assetPath } from './pages-path.js'
+import { originDefinition, originForBuild } from './origin.js'
 import { build } from 'vite'
 import { createHash } from 'node:crypto'
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -8,10 +9,12 @@ for (const font of ['@fontsource-variable/nunito', '@fontsource-variable/fredoka
 }
 
 const assets = {}
+const origin = originForBuild(process.env.LUMELAN_ORIGIN)
 for (const path of readdirSync('dist', { recursive: true, withFileTypes: true })) {
   if (!path.isFile() || path.name === 'sw-v2.js') continue
   const file = path.parentPath + '/' + path.name
-  assets[file.slice(4).replaceAll('\\', '/')] = 'sha256-' +
+  const pathKey = assetPath(file.slice(4).replaceAll('\\', '/'), origin)
+  assets[pathKey] = 'sha256-' +
     createHash('sha256').update(readFileSync(file)).digest('base64')
 }
 const manifest = JSON.stringify(assets, Object.keys(assets).sort())

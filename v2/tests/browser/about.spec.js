@@ -29,7 +29,10 @@ test('sources hors ligne depuis Parents, consultation volontaire au clavier et p
     'Parce que chaque enfant mérite d’apprendre à son rythme.', 'Une application gratuite, sans publicité et sans abonnement.']) {
     await expect(about).toContainText(text)
   }
-  const links=about.locator('a')
+  const links=about.locator('#eduscol a, #bulletins a')
+  await expect(about.locator('a')).toHaveCount(13)
+  await expect(about.getByRole('link',{name:'lumelan.contact@gmail.com'})).toHaveAttribute('href','mailto:lumelan.contact@gmail.com')
+  await expect(about).toContainText('La revente des contenus originaux appartenant au créateur exige son autorisation.')
   await expect(links).toHaveCount(12)
   expect(await links.evaluateAll(items=>items.map(a=>a.href))).toEqual(Object.values(sources).map(s=>s.url))
   for(const link of await links.all()) {

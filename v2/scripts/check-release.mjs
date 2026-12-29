@@ -1,3 +1,5 @@
+import { assetPath } from '../pwa/pages-path.js'
+import { originForBuild } from '../pwa/origin.js'
 // Exécuter depuis v2 après compilation.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -34,10 +36,13 @@ const expectedVersion=createHash('sha256').update(JSON.stringify(assets)).update
 assert.equal(lines[1],`const version = "${expectedVersion}";`)
 const files=readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.isFile())
 const names=files.map(f=>f.parentPath.slice(4)+'/'+f.name).sort()
-assert.deepEqual(Object.keys(assets).sort(),names.filter(name=>name!=='/sw-v2.js'))
+const origin=originForBuild(process.env.LUMELAN_ORIGIN)
+assert(worker.includes(JSON.stringify(origin)),origin)
+const key=path=>assetPath(path,origin)
+assert.deepEqual(Object.keys(assets).sort(),names.filter(name=>name!=='/sw-v2.js').map(key).sort())
 const sizes=names.map(path=>{
   const data=readFileSync('dist'+path)
-  if(path!=='/sw-v2.js') assert.equal(assets[path],'sha256-'+createHash('sha256').update(data).digest('base64'),path)
+  if(path!=='/sw-v2.js') assert.equal(assets[key(path)],'sha256-'+createHash('sha256').update(data).digest('base64'),path)
   assert(!/\.(csv|xlsx|zip)$|^\/docs|^\/programmes/.test(path),path)
   if(path.endsWith('.html')) assert(data.toString().includes("default-src 'none'"),path)
   return [path,data.length,gzipSync(data).length]

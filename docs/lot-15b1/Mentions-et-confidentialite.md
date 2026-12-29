@@ -1,0 +1,17 @@
+# Mentions et confidentialité · décision attendue
+
+La rubrique « À propos » identifie Lumélan, le slogan « Éclairer chaque esprit. », la signature « Créé par Samir RACHEDI », le projet éducatif personnel, indépendant, gratuit et non commercial et l’adresse officielle `lumelan.contact@gmail.com`. Le guide et la rubrique « Nous contacter » invitent à copier le texte dans la messagerie de l’utilisateur. Le lien `mailto:` ouvre un brouillon volontaire sans joindre ni préremplir les données de l’enfant. La gratuité, le caractère personnel du projet et l’adresse électronique n’établissent pas à eux seuls la conformité des mentions.
+
+## Informations à confirmer par le chef de projet
+
+| Point | Éléments à confirmer avant l’ouverture |
+|:------|:----------------------------------------|
+| Éditeur et direction de publication | Confirmer l’identité civile de l’éditeur et la personne qui assume la direction de publication. Pour une personne physique, l’article 1-1 I de la LCEN prévoit notamment nom, prénoms, domicile et téléphone pour le régime de droit commun. Adresse et téléphone restent à renseigner par un canal privé. |
+| Édition à titre non professionnel | Confirmer l’application du régime et l’option retenue. L’article 1-1 II permet une publication limitée aux nom ou dénomination et adresse de l’hébergeur à fin de préserver l’anonymat, sous réserve de communiquer à celui-ci les éléments d’identification requis. La signature publique approuvée ne permet pas de présumer que cette voie répond aux besoins du projet. Faire valider le libellé et le mode de communication avant ouverture. |
+| Hébergeur | Relever la dénomination légale, l’adresse et le téléphone exacts de l’entité qui fournit le service selon les conditions acceptées. L’offre Pages est approuvée, l’entité contractante et ses coordonnées restent à confirmer. Confirmer l’existence éventuelle d’un prestataire de stockage visé par l’article 1-1 I, 5°. |
+| Journaux du fournisseur | Identifier les données techniques réellement traitées, les finalités, la base applicable, les destinataires, rôles, durées et éventuels transferts. Vérifier la configuration sans mesure d’audience. Aucun relevé du service réel à ce stade. |
+| Courriel volontaire | Confirmer le responsable, la base de traitement, les destinataires autorisés, le prestataire de messagerie, les durées, les transferts éventuels et le circuit des droits, dont la réclamation auprès de la CNIL. Publier l’information applicable. N’utiliser que les données nécessaires pour répondre. Rappeler de ne pas transmettre de données d’enfant ou de sauvegarde. |
+
+Les profils, réponses, réglages et progrès sont enregistrés dans le navigateur. Les exports sont des fichiers locaux en clair sous la garde de l’utilisateur. L’application n’exploite pas commercialement ces données. Un futur hébergeur peut traiter les informations de connexion indépendamment du stockage pédagogique. Un courriel envoyé volontairement implique un traitement de l’adresse et du contenu par les services de messagerie. Compléter l’information publique sur les traitements à partir des conditions réellement retenues, y compris les informations RGPD applicables aux journaux et au contact. Ne publier aucune adresse personnelle ou numéro sur la seule foi de la signature.
+
+Textes consultés pour préparer la décision · [LCEN, article 1-1](https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000049568614/2026-01-29) · [CNIL, mentions d’information](https://www.cnil.fr/fr/passer-laction/rgpd-exemples-de-mentions-dinformation).

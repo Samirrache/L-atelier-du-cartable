@@ -1,3 +1,4 @@
+import { assetPath } from './pages-path.js'
 import { openStorage } from '../src/storage/database.js'
 import { sessionKey, draftKey, gameKey, gameDraftKey, validDraft, contextOf } from '../src/storage/drafts.js'
 
@@ -27,12 +28,12 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request
   const url = new URL(request.url)
+  const path = assetPath(url.pathname, self.location.origin)
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.search ||
-      !(url.pathname === '/' || Object.hasOwn(assets, url.pathname))) {
+      !Object.hasOwn(assets, path)) {
     event.respondWith(Response.error())
     return
   }
-  const path = url.pathname === '/' ? '/index.html' : url.pathname
   event.respondWith((async () => {
     const cache = await caches.open(nameV2)
     const hit = await cache.match(path)
