@@ -67,6 +67,8 @@ function measureAnswer({format,unit},text,expected,notion) {
   if(!unit) return numberAnswer({format},text,expected,notion)
   const symbol=unit.toLocaleLowerCase('fr')
   const aliases=[symbol]
+  if(symbol==='km/h') aliases.push('km·h⁻¹','kilomètres par heure','kilomètre par heure')
+  if(symbol==='m/s') aliases.push('m·s⁻¹','mètres par seconde','mètre par seconde')
   const name=measureNames[symbol]
   if(name) aliases.push(name,name+'s')
   if(/[²³]$/.test(symbol)){

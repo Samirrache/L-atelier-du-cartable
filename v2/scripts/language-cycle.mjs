@@ -31,7 +31,7 @@ assert.equal(byId.size,122)
 
 const hash=createHash('sha256')
 let legacyEntries=0,legacyBanks=0
-for(const grade of grades)for(const topic of interactiveCatalogue(grade).filter(t=>t.status==='disponible'&&!t.languageIds && !t.readingIds && !t.numberIds4)){
+for(const grade of grades)for(const topic of interactiveCatalogue(grade).filter(t=>t.status==='disponible'&&!t.languageIds && !t.readingIds && !t.numberIds4 && !t.measureIds4)){
   hash.update(JSON.stringify([topic,lessonFor(topic)]))
   for(const level of [0,1,2]){
     const rows=bank(topic,level)

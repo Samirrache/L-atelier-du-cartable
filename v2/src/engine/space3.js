@@ -1,3 +1,5 @@
+import { spaceTopic4 } from '../content/space4.js'
+import { questionsSpace4 } from './space4.js'
 import { spaceModels,spaceTopic3 } from '../content/space3.js'
 import { polygons3 } from './space-drawing.js'
 
@@ -456,6 +458,7 @@ const models={
 }
 
 export function geometry3(id,grade,level) {
+  if(spaceTopic4(id)?.classes.includes(grade)) return questionsSpace4(id,grade,level)
   const topic=spaceTopic3(id)
   if(!topic?.classes.includes(grade)) throw new RangeError('Notion indisponible pour cette classe')
   const seen=new Set(),result=[]

@@ -13,7 +13,7 @@ import { guestSessions } from '../../src/storage/sessions.js'
 const options = {mode:'learning',grade:'CP',level:0,count:3,notions:['addition']}
 const conflict = {name:'ConflictError'}
 
-test('les 1230 banques acceptent leur corrigé et rejettent les valeurs parasites',()=>{
+test('les 1266 banques acceptent leur corrigé et rejettent les valeurs parasites',()=>{
   let total = 0
   for (const topic of grades.flatMap(catalogue).filter(t=>t.status==='disponible')) {
     for (const level of [0,1,2]) {
@@ -25,7 +25,7 @@ test('les 1230 banques acceptent leur corrigé et rejettent les valeurs parasite
       }
     }
   }
-  expect(total).toBe(61917)
+  expect(total).toBe(63380)
 })
 
 test('les trois modes conservent les mêmes tirages, choix, décomptes et barèmes', {timeout:60000}, ()=>{
@@ -63,7 +63,7 @@ test('les trois modes conservent les mêmes tirages, choix, décomptes et barèm
       }
     }
   }
-  expect(sessions).toBe(3690)
+  expect(sessions).toBe(3798)
 })
 
 test('nombres, unités et écritures imposées, sans arrondi caché ni évaluation de code',()=>{

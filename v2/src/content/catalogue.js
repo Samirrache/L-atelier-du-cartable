@@ -1,3 +1,4 @@
+import { spaceTopics4 } from './space4.js'
 import { topics4 } from './numbers4.js'
 import { readingTopics,readingTopic,readingClasses } from './reading-cycle.js'
 import { languageTopics,languageTopic,languageClasses } from './language-cycle.js'
@@ -79,6 +80,7 @@ const definitions = [
   ...topics2.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...topics4.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...topics3.map(t=>[t.id,t.label,t.classes,t.chapter]),
+  ...spaceTopics4.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...spaceTopics3.map(t=>[t.id,t.label,t.classes,t.chapter]),
   ...languageTopics.map(t=>[t.id,t.label,languageClasses,t.chapter,'francais']),
   ...dataTopics.map(t=>[t.id,t.label,t.classes,t.chapter]),

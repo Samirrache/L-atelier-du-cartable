@@ -1,3 +1,5 @@
+import { spaceTopic4,spaceNote4 } from './space4.js'
+
 // Suffixes des lignes M3 de 13A, dans l’ordre CM1, CM2, 6e.
 // L’astérisque indique une composante travaillée par la banque.
 export const spaceClasses = ['CM1','CM2','6e']
@@ -101,12 +103,13 @@ export const spaceTopics3=groups.map(([id,label,skill,guide,models])=>({
   classes:spaceClasses.filter((_,i)=>Object.values(models).some(refs=>refs[i])),
 }))
 const byId=new Map(spaceTopics3.map(t=>[t.id,t]))
-export const spaceTopic3=id=>byId.get(id)
+export const spaceTopic3=id=>byId.get(id) ?? spaceTopic4(id)
 export function spaceModels(topic,grade) {
   const index=spaceClasses.indexOf(grade)
   return Object.entries(topic.models).flatMap(([model,refs])=>refs[index]?[[model,refs[index].split(' ')]]:[])
 }
 export function spaceNote3(id,grade) {
+  if(spaceTopic4(id)) return spaceNote4(id,grade)
   const topic=spaceTopic3(id)
   if(!topic?.classes.includes(grade)) return undefined
   const measureIds=[...new Set(spaceModels(topic,grade).flatMap(([,refs])=>refs.map(ref=>'M3-'+ref.replace('*',''))))]
