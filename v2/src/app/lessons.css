@@ -81,3 +81,9 @@
   #library .literacy-adult-screen { display:none; }
   #library .literacy-adult-print { display:block; break-before:page; padding-top:12mm; }
 }
+
+/* Conserver le lignage avec les textes comparés, avant le saut vers le guide adulte. */
+@media print {
+  #library .multiple-passages > p { line-height:1.35; margin-block:1.5mm; }
+  #library .multiple-passages .literacy-writing-lines { margin-block:2mm; }
+}

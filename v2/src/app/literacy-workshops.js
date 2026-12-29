@@ -81,6 +81,7 @@ function reviewList(review) {
 }
 
 function separateReaderSheet(article,task) {
+  if(task.supportIds?.length>=2) article.classList.add('multiple-passages')
   article.append(...task.studentGuide.map(line=>node('p',line)),writingLines(task.lines))
   const adult=node('div',null,'literacy-model')
   adult.append(node('h4','Texte à lire et repères pour l’adulte'),

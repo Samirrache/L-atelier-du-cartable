@@ -6,6 +6,7 @@ import csv
 import json
 import subprocess
 import sys
+from review4 import review
 
 DOCS = Path("../docs")
 OUT = DOCS / "lot-13d3"
@@ -125,10 +126,12 @@ for lot,code,objective,observation,path in registry:
                  decision["Positionnement 2026–2027"],decision["Justification et borne"],observation,decision["Lien BO 2020"],
                  decision["Attendus consultés"],decision["Pages des attendus"],decision["Repères consultés"],
                  decision["Pages des repères"],path,"Suspendu · hors couverture annuelle",evidence,"13D.6"])
+review(rows)
 write("Registre-suspensions-cycle4.csv",
       ["Lot","ID ligne","ID source","Classe projetée","Domaine","Objectif","Placement 2026–2027","Motif et borne",
        "Observation du lot","Annexe BO 2020","Attendus","Pages des attendus","Repères","Pages des repères",
-       "Matrice de décision","Statut","Conditions de réexamen","Jalon de réexamen"],rows)
+       "Matrice de décision","Statut","Conditions de réexamen","Jalon de réexamen",
+       "Décision 13D.6","Pages relues 13D.6","Justification 13D.6","Renvois 13D.6","Couverture 13D.6","Suite"],rows)
 print(dict(bilan))
 print("Nouvelles banques",len(audited["inventory"])*3,"entrées",len(audited["items"]),"signatures",audited["distinct"])
 print("Suspensions",dict(Counter(row[0] for row in registry)))
