@@ -1,3 +1,5 @@
+import { readingTopic4 } from './reading4.js'
+import { readingBank4 } from './reading-bank4.js'
 import { choice,writing } from './french-grammar.js'
 import { cm1,cm2 } from './reading-passages-cm.js'
 import { sixieme } from './reading-passages-college.js'
@@ -13,6 +15,7 @@ function exercises(model,prompt,answer,explanation,options,variants,strictCase){
 }
 
 export function readingBank(id,grade,level){
+  if(readingTopic4(id)) return readingBank4(id,grade,level)
   if(id==='ecritscycle') return writingExercises(grade,level).map(args=>exercises(...args))
   return readingCorpus(grade).flatMap(({id,title,lines,quizzes})=>quizzes[level].map(
     ([model,prompt,answer,evidence,explanation,options,variants])=>{

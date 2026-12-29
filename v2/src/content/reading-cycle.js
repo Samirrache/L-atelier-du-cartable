@@ -1,3 +1,5 @@
+import { readingTopic4,readingNote4 } from './reading4.js'
+
 export const readingClasses=['CM1','CM2','6e']
 
 // Références F3 dans l’ordre CM1, CM2, 6e. Une étoile signale une tâche
@@ -42,13 +44,14 @@ export const readingTopics=[
   },
 ]
 const topics=new Map(readingTopics.map(t=>[t.id,t]))
-export const readingTopic=id=>topics.get(id)
+export const readingTopic=id=>topics.get(id) ?? readingTopic4(id)
 
 export function readingModels(topic,grade){
   const pos=readingClasses.indexOf(grade)
   return Object.entries(topic.models).flatMap(([model,byGrade])=>byGrade[pos]?[[model,byGrade[pos].split(' ')]]:[])
 }
 export function readingNote(id,grade){
+  if(readingTopic4(id)) return readingNote4(id,grade)
   const topic=readingTopic(id)
   if(!topic || !readingClasses.includes(grade)) return undefined
   const refs=readingModels(topic,grade).flatMap(([,refs])=>refs.map(ref=>ref.replace('*','')))

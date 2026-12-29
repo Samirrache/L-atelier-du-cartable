@@ -48,7 +48,7 @@ export function alignment(grade, subject, chapter, id, status) {
   }
   const available = status==='disponible'
   const note = available ? evidence(grade,subject,id,source) : {}
-  const cycleOnly = ['4e','3e'].includes(grade) && !note.numberIds4 && !note.measureIds4 && !note.dataIds4 && !note.languageIds4
+  const cycleOnly = ['4e','3e'].includes(grade) && !note.numberIds4 && !note.measureIds4 && !note.dataIds4 && !note.languageIds4 && !note.readingIds4
   const verification = !available ? 'Texte officiel à contrôler' :
     note.document==='calendar' ? 'P1 calendrier seulement · P2 à contrôler' :
     culture ? 'P1 contexte thématique uniquement' :

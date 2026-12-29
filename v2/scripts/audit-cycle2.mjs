@@ -144,7 +144,7 @@ for(const grade of grades) {
   const lessons=new Set(library(grade).map(t=>t.id))
   const homework=new Set(available(grade).map(t=>t.id))
   // Le périmètre de référence de 13B.5 précède les additions 13C.1.
-  for(const topic of interactiveCatalogue(grade).filter(t=>t.status==='disponible' && !t.numberIds && !t.measureIds && !t.dataIds && !t.languageIds && !t.readingIds && !t.numberIds4 && !t.measureIds4 && !t.dataIds4 && !t.languageIds4)) {
+  for(const topic of interactiveCatalogue(grade).filter(t=>t.status==='disponible' && !t.numberIds && !t.measureIds && !t.dataIds && !t.languageIds && !t.readingIds && !t.numberIds4 && !t.measureIds4 && !t.dataIds4 && !t.languageIds4 && !t.readingIds4)) {
     const lesson=lessonFor(topic)
     hash.update(JSON.stringify([topic,lesson]))
     const reported=[]

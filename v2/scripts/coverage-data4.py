@@ -106,6 +106,14 @@ if (DOCS/language_matrix).exists():
     assert len(language)==45
     registry.extend(("13D.4",row["ID ligne"],row["Objectif"],row["Limite ou observation"],language_matrix)
                     for row in language)
+reading_matrix="lot-13d5/Objectifs-13D5.csv"
+if (DOCS/reading_matrix).exists():
+    assert len(registry)==88
+    reading=[row for row in read(DOCS/reading_matrix) if row["Couverture"]=="Suspendu"]
+    assert len(reading)==3
+    registry.extend(("13D.5",row["ID ligne"],row["Objectif"],row["Limite ou observation"],reading_matrix)
+                    for row in reading)
+
 
 assert len({code for _,code,_,_,_ in registry})==len(registry)
 rows=[]

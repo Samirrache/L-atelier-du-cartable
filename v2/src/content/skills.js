@@ -1,4 +1,5 @@
 import { languageTopics4 } from './language4.js'
+import { readingTopics4 } from './reading4.js'
 import { dataTopics4 } from './data4.js'
 import { spaceTopics4 } from './space4.js'
 import { topics4 } from './numbers4.js'
@@ -12,7 +13,7 @@ import { spaceTopics3 } from './space3.js'
 import { dataTopics } from './data-cycle.js'
 // Regroupements descriptifs internes à l’application. Les acquis restent
 // estimés par notion et palier, jamais extrapolés à la compétence entière.
-const extra=skill=>[...topics2,...spaceTopics,...topics3,...topics4,...spaceTopics3,...spaceTopics4,...dataTopics,...dataTopics4,...languageTopics,...languageTopics4,...readingTopics].filter(t=>t.skill===skill).map(t=>t.id)
+const extra=skill=>[...topics2,...spaceTopics,...topics3,...topics4,...spaceTopics3,...spaceTopics4,...dataTopics,...dataTopics4,...languageTopics,...languageTopics4,...readingTopics,...readingTopics4].filter(t=>t.skill===skill).map(t=>t.id)
 export const skills = {
   syntax:['Repérer les mots et les groupes','analyse','classemot','groupesphrase','phraseordre','formestypes',...extra('syntax')],
   listening:['Comprendre un message entendu','audio','consignesentendues','textesentendus'],

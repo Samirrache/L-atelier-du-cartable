@@ -1,4 +1,5 @@
 import { dataTopics4 } from './data4.js'
+import { readingGrades4,readingTopics4 } from './reading4.js'
 import { languageGrades4,languageTopics4 } from './language4.js'
 import { spaceTopics4 } from './space4.js'
 import { topics4 } from './numbers4.js'
@@ -76,6 +77,7 @@ const definitions = [
   ['homophones', 'Homophones', grades.slice(1), 'grammar', 'francais', 'à vérifier'],
   ['trajet', 'Problème du bus', grades.slice(0,3), 'problems'],
   ...readingTopics.map(t=>[t.id,t.label,readingClasses,t.chapter,'francais']),
+  ...readingTopics4.map(t=>[t.id,t.label,readingGrades4,t.chapter,'francais']),
   ...literacyTopics.map(t=>[t.id,t.label,t.classes,t.chapter,'francais']),
   ...frenchTopics.map(t=>[t.id,t.label,t.classes,t.chapter,"francais"]),
   ...spaceTopics.map(t=>[t.id,t.label,t.classes,t.chapter]),

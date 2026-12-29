@@ -73,7 +73,7 @@ for(const {grade,topic,model} of links)
 const digest=createHash('sha256')
 let previousEntries=0,previousBanks=0
 for(const grade of grades) for(const topic of interactiveCatalogue(grade)){
-  if(topic.status!=='disponible' || topic.measureIds4 || topic.dataIds4 || topic.languageIds4) continue
+  if(topic.status!=='disponible' || topic.measureIds4 || topic.dataIds4 || topic.languageIds4 || topic.readingIds4) continue
   digest.update(JSON.stringify([topic,lessonFor(topic)]))
   for(const level of [0,1,2]){
     const rows=bank(topic,level)
