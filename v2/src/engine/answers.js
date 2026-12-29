@@ -186,6 +186,7 @@ function numberAnswer({format, unit}, text, expected, notion) {
 }
 
 function dataAnswer({format,input}, text, expected, notion) {
+  if(format==='text-list') return text.split(/ *[;,] */).join(' ; ')===expected
   if(format==='set'){
     if(expected==='aucun') return ['aucun','aucun résultat'].includes(text)
     const parts=value=>value.split(/ *[;,] */).toSorted()

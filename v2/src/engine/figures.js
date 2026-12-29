@@ -1,3 +1,4 @@
+import { dataFigure4 } from './data-figures4.js'
 import { spaceFigure4 } from './space-figures4.js'
 import { spaceDrawing } from './space-drawing.js'
 import { dataDrawing } from './data-figures.js'
@@ -21,7 +22,10 @@ export function drawing(spec) {
   const polar=(angle,r)=>[150+r*Math.sin(angle*Math.PI/180),66-r*Math.cos(angle*Math.PI/180)]
   const circle=r=>path(Array.from({length:73},(_,i)=>polar(i*5,r)))
   let alt=''
-  if (typeof kind==='string' && kind.startsWith('m4-')) {
+  if (typeof kind==='string' && kind.startsWith('c4data-')) {
+    alt=dataFigure4(spec,{line,label})
+    if(!alt) return unavailable
+  } else if (typeof kind==='string' && kind.startsWith('m4-')) {
     alt=spaceFigure4(spec,{line,label,path})
     if(!alt) return unavailable
   } else if (kind==='solid') {

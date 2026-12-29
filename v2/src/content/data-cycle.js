@@ -1,3 +1,5 @@
+import { dataTopic4,dataNote4 } from './data4.js'
+
 // Les suffixes désignent les lignes 13A des classes CM1, CM2 et 6e.
 // L’astérisque signale une tâche numérique couvrant une partie de l’objectif.
 export const dataClasses = ['CM1','CM2','6e']
@@ -52,12 +54,13 @@ export const dataTopics=definitions.map(([id,label,chapter,skill,guide,models])=
   classes:dataClasses.filter((_,index)=>Object.values(models).some(refs=>refs[index])),
 }))
 const topics=new Map(dataTopics.map(t=>[t.id,t]))
-export const dataTopic=id=>topics.get(id)
+export const dataTopic=id=>topics.get(id) ?? dataTopic4(id)
 export function dataModels(topic,grade){
   const pos=dataClasses.indexOf(grade)
   return Object.entries(topic.models).flatMap(([model,refs])=>refs[pos]?[[model,refs[pos].split(' ')]]:[])
 }
 export function dataNote(id,grade){
+  if(dataTopic4(id)) return dataNote4(id,grade)
   const topic=dataTopic(id)
   if(!topic?.classes.includes(grade)) return undefined
   const dataIds=[...new Set(dataModels(topic,grade).flatMap(([,refs])=>refs.map(ref=>'M3-'+ref.replace('*',''))))]
@@ -70,6 +73,6 @@ export function dataLesson(id){
     donneescycle3:'Dans un graphique, deux graduations successives peuvent représenter plusieurs unités.',
     probabilitescycle3:'Deux noms de résultats possibles peuvent recouvrir des nombres différents de jetons.',
     instructionscycle3:'Un chemin sûr vérifie chaque étape. Une case bloquée ne peut pas être traversée.',
-  }[id]
+  }[id] ?? 'La représentation, le contexte et l’unité fixent les bornes du raisonnement.'
   return {rule,example,diagram,steps:[first,next],summary,caution}
 }

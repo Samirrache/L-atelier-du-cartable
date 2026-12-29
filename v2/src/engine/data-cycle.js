@@ -1,3 +1,5 @@
+import { dataTopic4 } from '../content/data4.js'
+import { dataBank4 } from './data4.js'
 import { dataModels,dataTopic } from '../content/data-cycle.js'
 
 const sign=(a,b)=>a<b?'<':a>b?'>':'='
@@ -293,6 +295,7 @@ const models={
 export function dataBank(id,grade,level){
   const topic=dataTopic(id)
   if(!topic?.classes.includes(grade)) throw new RangeError('Notion indisponible pour cette classe')
+  if(dataTopic4(id)) return dataBank4(id,grade,level)
   const seen=new Set(),result=[]
   for(let tier=0;tier<=level;tier++) for(const [model] of dataModels(topic,grade)){
     for(let i=0;i<16;i++){

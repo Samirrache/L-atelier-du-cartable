@@ -25,7 +25,7 @@ test('les 1266 banques acceptent leur corrigé et rejettent les valeurs parasite
       }
     }
   }
-  expect(total).toBe(63380)
+  expect(total).toBe(65759)
 })
 
 test('les trois modes conservent les mêmes tirages, choix, décomptes et barèmes', {timeout:60000}, ()=>{
@@ -63,7 +63,7 @@ test('les trois modes conservent les mêmes tirages, choix, décomptes et barèm
       }
     }
   }
-  expect(sessions).toBe(3798)
+  expect(sessions).toBe(3906)
 })
 
 test('nombres, unités et écritures imposées, sans arrondi caché ni évaluation de code',()=>{

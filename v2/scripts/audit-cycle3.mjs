@@ -102,7 +102,7 @@ for(const grade of grades){
   for(const t of topics.values()){
     const key=grade+'/'+t.id, school=t.subject!=='culture'
     const title=[grade,subjects[t.subject],chapters[t.chapter],t.id,t.label]
-    if(t.numberIds4 || t.measureIds4) continue
+    if(t.numberIds4 || t.measureIds4 || t.dataIds4) continue
     if(t.status!=='disponible'){
       if(audit) inventory.push([...title,'Historique',t.status,'—','—','—','','','','','','','',''])
       continue
@@ -201,7 +201,7 @@ assert.equal(seenBanks.size,banks.size)
 console.log({totals,all,pools,entries,distinct:signatures.size,models:models.size,workshops,runs,variants,digest})
 
 // Recompter À propos par classe et position, indépendamment du filtre par source.
-const notices=grades.flatMap(catalogue).filter(t=>t.status==='disponible' && !t.numberIds4 && !t.measureIds4)
+const notices=grades.flatMap(catalogue).filter(t=>t.status==='disponible' && !t.numberIds4 && !t.measureIds4 && !t.dataIds4)
 const annual=notices.filter(t=>grades.slice(0,7).includes(t.grade) && t.subject!=='culture')
 const scope=['maths','francais','culture'].map(sub=>new Set(notices.filter(t=>t.subject===sub).map(t=>t.id)).size)
 const counts=['Acquisition','Révision'].map(position=>annual.filter(t=>t.position===position).length)
